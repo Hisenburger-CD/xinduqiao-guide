@@ -10,11 +10,11 @@
   const I = X.ICONS;
 
   const AREAS = [
-    { key: 'all', label: '全区', lat: 30.05, lng: 101.52 },
-    { key: '甲根坝', label: '甲根坝', lat: 29.875, lng: 101.565 },
-    { key: '姑弄村', label: '姑弄村', lat: 30.152, lng: 101.496 },
-    { key: '新都桥镇', label: '新都桥镇', lat: 30.050, lng: 101.492 },
-    { key: '塔公草原', label: '塔公草原', lat: 30.290, lng: 101.525 }
+    { key: 'all', label: '全区', lat: 30.10, lng: 101.53 },
+    { key: '甲根坝', label: '甲根坝', lat: 29.835, lng: 101.580 },
+    { key: '姑弄村', label: '姑弄村', lat: 30.357, lng: 101.505 },
+    { key: '新都桥镇', label: '新都桥镇', lat: 30.047, lng: 101.492 },
+    { key: '塔公草原', label: '塔公草原', lat: 30.328, lng: 101.522 }
   ];
 
   // Haversine 粗算距离（用于排序及离线兜底）
@@ -150,10 +150,12 @@
     return { ...withDist[0], reason: '附近最近且无需排队' };
   }
 
-  // 默认出发点放在甲根坝 G248 真实公路上，进图立刻看到真实弯道导航线
-  let userLoc = store.get('userLoc', { lat: 29.880, lng: 101.560, label: '甲根坝附近', isGps: false });
-  if (userLoc.label === '甲根坝附近' && Math.abs(userLoc.lng - 101.528) < 0.002) {
-    userLoc = { lat: 29.880, lng: 101.560, label: '甲根坝附近', isGps: false };
+  // 默认出发点放在新都桥镇中心（真实 WGS-84 坐标），支持一键切真实 GPS 或任意片区
+  let userLoc = store.get('userLoc', { lat: 30.04671, lng: 101.49180, label: '新都桥镇', isGps: false });
+  if (!userLoc.isGps && (userLoc.label === '甲根坝附近' || userLoc.label === '姑弄村口')) {
+    userLoc = userLoc.label === '甲根坝附近'
+      ? { lat: 29.84651, lng: 101.55703, label: '甲根坝镇', isGps: false }
+      : { lat: 30.35716, lng: 101.50491, label: '姑弄村', isGps: false };
     store.set('userLoc', userLoc);
   }
   const instances = {};
@@ -588,10 +590,10 @@
             );
           }
         },
-        { text: '设为：甲根坝（体验满座一键换店）', fn: () => setMockLoc(29.880, 101.560, '甲根坝附近') },
-        { text: '设为：姑弄村（雅拉雪山谷）', fn: () => setMockLoc(30.145, 101.494, '姑弄村口') },
-        { text: '设为：新都桥镇中心', fn: () => setMockLoc(30.049, 101.491, '新都桥镇') },
-        { text: '设为：塔公草原', fn: () => setMockLoc(30.299, 101.529, '塔公草原') }
+        { text: '设为：新都桥镇中心', fn: () => setMockLoc(30.04671, 101.49180, '新都桥镇') },
+        { text: '设为：甲根坝镇（木朗/俄色林）', fn: () => setMockLoc(29.84651, 101.55703, '甲根坝镇') },
+        { text: '设为：姑弄村（雅拉雪山谷）', fn: () => setMockLoc(30.35716, 101.50491, '姑弄村') },
+        { text: '设为：塔公草原（WAWU/塔公寺）', fn: () => setMockLoc(30.32143, 101.52065, '塔公草原') }
       ]);
     };
 

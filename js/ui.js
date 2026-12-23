@@ -91,7 +91,7 @@
   function navTo(name, lng, lat) {
     const n = encodeURIComponent(name);
     actionSheet(`导航到「${name}」`, [
-      { text: '高德地图（推荐）', fn: () => { location.href = `https://uri.amap.com/marker?position=${lng},${lat}&name=${n}&callnative=1`; } },
+      { text: '高德地图（推荐）', fn: () => { location.href = `https://uri.amap.com/marker?position=${lng},${lat}&name=${n}&coordinate=wgs84&callnative=1`; } },
       { text: '腾讯地图', fn: () => { location.href = `https://apis.map.qq.com/uri/v1/marker?marker=coord:${lat},${lng};title:${n}&referer=xdq`; } },
       { text: 'Apple 地图', fn: () => { location.href = `https://maps.apple.com/?ll=${lat},${lng}&q=${n}`; } }
     ]);
