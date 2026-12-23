@@ -2,6 +2,90 @@
  * 四大页面专属样式：实况、吃住咖（含互动地图）、风物卡、商家工作台
  * ========================================================= */
 
+.partner-pill {
+  height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: var(--fill); color: var(--label); display: inline-flex; align-items: center; gap: 3px;
+}
+.partner-pill:active { transform: scale(.93); }
+
+/* ---------- 智能动态攻略卡片 ---------- */
+.smart-box {
+  margin: 4px 16px 12px; padding: 14px; background: var(--surface); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+}
+.smart-head h2 { font-size: 17px; font-weight: 800; }
+.smart-head small { font-size: 12px; color: var(--secondary); display: block; margin-top: 2px; }
+.smart-label { font-size: 11px; font-weight: 700; color: var(--secondary); margin: 11px 0 5px; }
+.chip-row.tight { padding: 0; gap: 6px; }
+.smart-plan {
+  margin: 0 16px 14px; background: var(--surface); border-radius: var(--r-lg);
+  overflow: hidden; box-shadow: var(--shadow-card); animation: rise .35s var(--spring);
+}
+.sp-head {
+  padding: 14px 15px; color: #fff;
+  background: linear-gradient(135deg, #172554, #2563EB);
+}
+.sp-head.snow { background: linear-gradient(135deg, #334155, #475569); }
+.sp-head.cloudy { background: linear-gradient(135deg, #1E3A5F, #0284C7); }
+.sp-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .2); }
+.sp-head h3 { font-size: 17px; font-weight: 800; margin-top: 6px; }
+.sp-alert { padding: 10px 14px; font-size: 12px; line-height: 1.5; background: rgba(234, 140, 0, .1); color: var(--label); border-bottom: .5px solid var(--sep); }
+.sp-stops { padding: 4px 14px 10px; }
+.sp-stop {
+  display: flex; gap: 11px; padding: 11px 0; border-bottom: .5px dashed var(--sep); cursor: pointer; align-items: flex-start;
+}
+.sp-stop:last-child { border: none; }
+.sp-time {
+  flex: none; min-width: 54px; text-align: center; padding: 4px 6px; border-radius: 8px;
+  background: var(--fill); font-size: 11px; font-weight: 800; font-family: var(--rounded); color: var(--blue);
+}
+.sp-body { flex: 1; min-width: 0; }
+.sp-body b { font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sp-tag { font-size: 10px; padding: 1px 6px; border-radius: 5px; background: rgba(0, 122, 255, .11); color: var(--blue); font-weight: 700; }
+.sp-body p { font-size: 12px; color: var(--secondary); margin-top: 3px; line-height: 1.45; }
+
+/* ---------- 三层景点卡片（大众/小众/野生） ---------- */
+.tier-badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; color: #fff; }
+.tier-badge.classic { background: #2563EB; }
+.tier-badge.niche { background: #16A34A; }
+.tier-badge.wild { background: #EA8C00; }
+.spot-meta-grid { display: flex; flex-wrap: wrap; gap: 5px; padding: 10px 14px 12px; }
+.spot-meta-grid span { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 7px; background: var(--fill); color: var(--label); }
+.spot-meta-grid span.warn { background: rgba(225, 29, 72, .12); color: var(--red); }
+
+/* ---------- 本地人一句话亮点 ---------- */
+.shop-highlight {
+  margin: 0 14px 10px; padding: 7px 10px; border-radius: 10px;
+  background: rgba(0, 122, 255, .07); font-size: 12px; color: var(--label); line-height: 1.45;
+}
+
+/* ---------- 规范骑马标杆专区 ---------- */
+.horse-banner {
+  margin: 6px 16px 12px; padding: 18px; border-radius: var(--r-lg); color: #fff;
+  background: linear-gradient(135deg, #1E3A2F 0%, #15803D 65%, #22C55E 100%);
+  box-shadow: 0 14px 30px -14px rgba(21, 128, 61, .55);
+}
+.hb-tag { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .5px; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .2); }
+.horse-banner h2 { font-size: 20px; font-weight: 800; margin-top: 8px; }
+.hb-trust { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 11.5px; font-weight: 600; opacity: .94; }
+.horse-card {
+  margin: 0 16px 14px; background: var(--surface); border-radius: var(--r-lg);
+  overflow: hidden; box-shadow: var(--shadow-card); cursor: pointer;
+}
+.hc-cover { height: 158px; position: relative; background: #2c4a3e center / cover no-repeat; }
+.hc-cover::after { content: ""; position: absolute; inset: 42% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, .68)); }
+.hc-top { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 2; display: flex; justify-content: space-between; }
+.hc-team { font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(0, 0, 0, .48); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.hc-cap { position: absolute; left: 14px; right: 14px; bottom: 11px; z-index: 2; color: #fff; }
+.hc-cap b { display: block; font-size: 17px; font-weight: 800; }
+.hc-cap small { font-size: 12px; opacity: .9; }
+.hc-body { padding: 12px 14px 14px; }
+.hc-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.hc-badges span { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: rgba(22, 163, 74, .11); color: var(--green); }
+.hc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: .5px solid var(--sep); }
+.hc-price b { font-size: 22px; font-family: var(--rounded); color: var(--orange); }
+.hc-price small { font-size: 11px; color: var(--secondary); margin-left: 3px; }
+
 /* ================== 1. 实况页 ================== */
 .hero-card {
   position: relative; margin: 12px 16px 2px; height: 236px; border-radius: var(--r-xl);

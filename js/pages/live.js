@@ -1,5 +1,5 @@
 /* =========================================================
- * Tab 1：实况（首屏看山卡片 + Stories + 看山动态 / 自驾动线 / 生存指南）
+ * Tab 1：此刻（首屏实景概览 + Stories + 智能实时攻略引擎 + 看山动态 + 路况补给）
  * ========================================================= */
 (() => {
   'use strict';
@@ -8,12 +8,17 @@
   const I = X.ICONS;
 
   let activeSpotFilter = 'all';
+  const smartState = {
+    weather: store.get('smartWeather', 'sunny'),
+    vehicle: store.get('smartVehicle', 'sedan'),
+    duration: store.get('smartDuration', '1d')
+  };
 
   function renderHero() {
     const spots = X.getSpots();
     const d = new Date();
     $('#liveDateShort').textContent = `${d.getMonth() + 1}/${d.getDate()} 星期${'日一二三四五六'[d.getDay()]}`;
-    const yz = spots.find((s) => s.id === 'yuzixi') || spots[0];
+    const wm = X.WEATHER_MODES[smartState.weather] || X.WEATHER_MODES.sunny;
     const zd = spots.find((s) => s.id === 'zheduo');
     const latest = Math.max(0, ...spots.map((s) => s.ts || 0));
     $('#updatedAt').textContent = '更新于 ' + (latest ? fmtTime(latest) : X.META.updatedAt);
@@ -21,16 +26,16 @@
     $('#heroCard').innerHTML = `
       <div class="hero-inner">
         <div class="hero-top">
-          <span class="glass-pill">📍 新都桥 · 海拔 3460m</span>
+          <span class="glass-pill">📍 新都桥 · 3460m</span>
           <span class="glass-pill">🌅 日落金山 ${X.META.sunset}</span>
         </div>
         <div class="hero-mid">
-          <h2>今日看山 · ${X.LEVEL[yz.level].t}</h2>
-          <p>鱼子西/贡嘎 ${yz.text}</p>
+          <h2>此刻新都桥 · ${esc(wm.badge)}</h2>
+          <p>${esc(wm.summary)}</p>
           <div class="hero-stats">
-            <div class="hs"><small>新都桥气温</small><b>${X.META.temp} ${X.META.weather}</b></div>
-            <div class="hs"><small>日照金山概率</small><b>${yz.level === 'good' ? X.META.gonggaProb + '%' : yz.level === 'ok' ? '50%' : '20%'}</b></div>
-            <div class="hs"><small>折多山路况</small><b>${zd?.level === 'bad' ? '⚠️ 有暗冰' : '✅ 畅通'}</b></div>
+            <div class="hs"><small>实时天气</small><b>${esc(wm.temp)}</b></div>
+            <div class="hs"><small>日照金山概率</small><b>${esc(wm.prob)}</b></div>
+            <div class="hs"><small>折多山路况</small><b>${smartState.weather === 'snow' || zd?.level === 'bad' ? '⚠️ 有暗冰' : '✅ 畅通'}</b></div>
           </div>
         </div>
       </div>`;
@@ -41,7 +46,7 @@
     $('#stories').innerHTML =
       `<button class="story" data-story-post>
         <span class="ring none"><span class="av" style="background-image:url('assets/cover.jpg')"></span><i class="plus">+</i></span>
-        <small>发实况</small>
+        <small>发实况/点位</small>
       </button>` +
       spots.map((s, i) => `
         <button class="story" data-story="${i}">
@@ -49,15 +54,45 @@
             <span class="av" style="background-image:url('${s.img}')"></span>
             <i class="st-dot ${s.level}"></i>
           </span>
-          <small>${esc(s.name.replace('垭口', ''))}</small>
+          <small>${esc(s.name.replace(/观景台|（.*）|·.*/g, '').trim())}</small>
         </button>`).join('');
+  }
+
+  function renderSmartGuide() {
+    $('#weatherPicker').innerHTML = Object.entries(X.WEATHER_MODES).map(([k, v]) => `
+      <button class="chip ${smartState.weather === k ? 'on' : ''}" data-sw="${k}">${esc(v.label)}</button>`).join('');
+    $('#vehiclePicker').innerHTML = X.VEHICLES.map((v) => `
+      <button class="chip blue ${smartState.vehicle === v.id ? 'on' : ''}" data-sv="${v.id}">${esc(v.label)}</button>`).join('');
+    $('#durationPicker').innerHTML = X.DURATIONS.map((d) => `
+      <button class="chip green ${smartState.duration === d.id ? 'on' : ''}" data-sd="${d.id}">${esc(d.label)}</button>`).join('');
+
+    const plan = X.buildSmartGuide(smartState);
+    $('#smartResult').innerHTML = `
+      <div class="smart-plan">
+        <div class="sp-head ${smartState.weather}">
+          <span class="sp-badge">${esc(plan.badge)} · 基于实时路况与车型推荐</span>
+          <h3>${esc(plan.title)}</h3>
+        </div>
+        <div class="sp-alert">${esc(plan.alert)}</div>
+        <div class="sp-stops">
+          ${plan.stops.map((st) => `
+            <div class="sp-stop" data-plan-act="${st.act}" data-plan-id="${st.id}">
+              <span class="sp-time">${esc(st.time)}</span>
+              <div class="sp-body">
+                <b>${esc(st.title)} <span class="sp-tag">${esc(st.tag)}</span></b>
+                <p>${esc(st.reason)}</p>
+              </div>
+              ${I.chev}
+            </div>`).join('')}
+        </div>
+      </div>`;
   }
 
   function toggleLike(id, forceOn = false) {
     const likes = store.get('spotLikes', {});
     const on = forceOn ? true : !likes[id];
     likes[id] = on; store.set('spotLikes', likes);
-    const base = X.SPOTS.find((s) => s.id === id)?.likes || 60;
+    const base = X.getSpots().find((s) => s.id === id)?.likes || 60;
     const cnt = base + (on ? 1 : 0);
     $$(`[data-like="${id}"]`).forEach((b) => {
       b.classList.toggle('on', on);
@@ -73,11 +108,13 @@
     const likes = store.get('spotLikes', {}), saved = store.get('spotSaved', {}), seen = store.get('seenStories', []);
 
     $('#spotFilter').innerHTML = [
-      `<button class="chip ${activeSpotFilter === 'all' ? 'on' : ''}" data-sf="all">全部点位 (${spots.length})</button>`,
-      ...spots.map((s) => `<button class="chip ${activeSpotFilter === s.id ? 'on' : ''}" data-sf="${s.id}">${X.LEVEL[s.level].e} ${esc(s.name.replace('垭口', ''))}</button>`)
+      `<button class="chip ${activeSpotFilter === 'all' ? 'on' : ''}" data-sf="all">全部 (${spots.length})</button>`,
+      `<button class="chip ${activeSpotFilter === 'classic' ? 'on' : ''}" data-sf="classic">🏔️ 大众经典</button>`,
+      `<button class="chip ${activeSpotFilter === 'niche' ? 'on' : ''}" data-sf="niche">🌿 小众秘境</button>`,
+      `<button class="chip ${activeSpotFilter === 'wild' ? 'on' : ''}" data-sf="wild">🧭 野生机位</button>`
     ].join('');
 
-    const list = activeSpotFilter === 'all' ? spots : spots.filter((s) => s.id === activeSpotFilter);
+    const list = activeSpotFilter === 'all' ? spots : spots.filter((s) => s.tier === activeSpotFilter);
     $('#feedList').innerHTML = list.map((s) => {
       const idx = spots.findIndex((x) => x.id === s.id);
       const liked = !!likes[s.id], isSaved = !!saved[s.id];
@@ -88,12 +125,15 @@
           <button class="ring sm ${seen.includes(s.id) ? 'seen' : ''}" data-story="${idx}">
             <span class="av" style="background-image:url('${s.img}')"></span>
           </button>
-          <div class="ph-t"><b>${esc(s.by)}</b><small>${esc(s.name)} · ${esc(s.area)} · ${fmtTime(s.ts)}</small></div>
+          <div class="ph-t" data-spot-detail="${s.id}" style="cursor:pointer">
+            <b>${esc(s.name)} <span class="tier-badge ${s.tier}" style="font-size:9.5px;vertical-align:middle">${X.TIER[s.tier]}</span></b>
+            <small>${esc(s.by)} · ${fmtTime(s.ts)}</small>
+          </div>
           <span class="lv-chip ${s.level}">${X.LEVEL[s.level].e} ${X.LEVEL[s.level].t}</span>
         </div>
         <div class="post-media" data-dbl="${s.id}" style="background-image:url('${s.img}')">
           <div class="media-scrim"></div>
-          <span class="alt-badge">海拔 ${s.alt}m</span>
+          <span class="alt-badge">${esc(s.vehicle)} · ${s.alt}m</span>
           <div class="sticker">${esc(s.text)}</div>
           <div class="burst">${I.heart}</div>
         </div>
@@ -102,7 +142,7 @@
           <button data-cmt="${s.id}">${I.comment}<span>${cmts.length}</span></button>
           <button data-share="${s.id}" aria-label="转发">${I.send}</button>
           <span class="sp"></span>
-          <button class="post-nearby" data-nearby="${esc(s.area)}">附近吃住咖 →</button>
+          <button class="post-nearby" data-spot-detail="${s.id}">通行与攻略 →</button>
           <button class="${isSaved ? 'on' : ''}" data-save="${s.id}" aria-label="收藏实况">${I.bookmark}</button>
         </div>
         <div class="post-body">
@@ -116,7 +156,10 @@
     }).join('');
   }
 
-  function renderRoute() {
+  function renderGuide() {
+    $('#newsList').innerHTML = X.NEWS.map((n) => `
+      <div class="alert-row"><span class="alert-tag ${n.type}">${esc(n.tag)}</span><span>${esc(n.text)}</span></div>`).join('');
+
     const R = X.ROUTE, W = 340, H = 122, P = 28;
     const pts = R.map((r, i) => [P + i * (W - 2 * P) / (R.length - 1), 24 + (4400 - r.alt) / 1000 * 66]);
     const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
@@ -129,34 +172,6 @@
         <text class="t-alt" x="${p[0]}" y="${p[1] - 9}" text-anchor="middle">${R[i].alt}m</text>
         <text class="t-name" x="${p[0]}" y="${H - 6}" text-anchor="middle">${esc(R[i].name)}</text>`).join('')}
     </svg>`;
-
-    const colors = ['#6366F1', '#2563EB', '#0EA5E9', '#16A34A', '#EA8C00'];
-    $('#routeList').innerHTML = R.map((r, i) => {
-      const cnt = X.SHOPS.filter((s) => s.area === r.name).length;
-      return `<div class="route-node">
-        <span class="rn-idx" style="background:${colors[i % colors.length]}">${i + 1}</span>
-        <div class="rn-body">
-          <div class="rn-head">
-            <b>${esc(r.name)}</b>
-            <span class="rn-road">${r.road} · ${r.alt}m</span>
-            <span class="rn-st ${r.status}">${esc(r.statusText)}</span>
-          </div>
-          <p class="rn-desc">${r.drive}${r.km ? ` · 距折多山 ${r.km}km` : ''} — ${esc(r.desc)}</p>
-          <div class="rn-acts">
-            <button class="primary" data-rnav="${i}">一键导航</button>
-            ${cnt ? `<button data-nearby="${esc(r.name)}">看沿线吃住咖 (${cnt}家)</button>` : ''}
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  function renderGuide() {
-    $('#newsList').innerHTML = X.NEWS.map((n) => `
-      <div class="alert-row">
-        <span class="alert-tag ${n.type}">${esc(n.tag)}</span>
-        <span>${esc(n.text)}</span>
-      </div>`).join('');
 
     const done = store.get('survivalDone', []);
     const pct = Math.round((done.length / X.SURVIVAL.length) * 100);
@@ -180,7 +195,7 @@
       </div>`).join('');
   }
 
-  function renderAll() { renderHero(); renderStories(); renderFeed(); renderRoute(); renderGuide(); }
+  function renderAll() { renderHero(); renderStories(); renderSmartGuide(); renderFeed(); renderGuide(); }
 
   function init() {
     X.UI.segmented($('#liveSeg'), (v) => {
@@ -188,9 +203,33 @@
     });
 
     $('#stories').addEventListener('click', (e) => {
-      if (e.target.closest('[data-story-post]')) { X.UI.openPostSpotSheet(renderAll); return; }
+      if (e.target.closest('[data-story-post]')) {
+        X.UI.actionSheet('本地人实时发布', [
+          { text: '📷 5 秒更新景点此刻实况', fn: () => X.UI.openPostSpotSheet(() => { renderAll(); X.Spots.render(); }) },
+          { text: '🧭 上传新景点（大众/小众/野生机位）', fn: () => X.UI.openAddSpotSheet(() => { renderAll(); X.Spots.render(); }) }
+        ]);
+        return;
+      }
       const b = e.target.closest('[data-story]');
       if (b) X.UI.openStory(+b.dataset.story);
+    });
+
+    $('#live-smart').addEventListener('click', (e) => {
+      const sw = e.target.closest('[data-sw]');
+      if (sw) { smartState.weather = sw.dataset.sw; store.set('smartWeather', smartState.weather); haptic(5); renderHero(); renderSmartGuide(); return; }
+      const sv = e.target.closest('[data-sv]');
+      if (sv) { smartState.vehicle = sv.dataset.sv; store.set('smartVehicle', smartState.vehicle); haptic(5); renderSmartGuide(); return; }
+      const sd = e.target.closest('[data-sd]');
+      if (sd) { smartState.duration = sd.dataset.sd; store.set('smartDuration', smartState.duration); haptic(5); renderSmartGuide(); return; }
+
+      const stop = e.target.closest('[data-plan-act]');
+      if (stop) {
+        const act = stop.dataset.planAct, id = stop.dataset.planId;
+        if (act === 'spot') X.UI.openSpotDetail(id);
+        else if (act === 'shop') X.UI.openShopDetail(id);
+        else if (act === 'horse') X.Play.openHorseDetail(id);
+        else if (act === 'service') X.Play.openBookSheet(id);
+      }
     });
 
     $('#spotFilter').addEventListener('click', (e) => {
@@ -203,11 +242,10 @@
       const st = e.target.closest('[data-story]'); if (st) { X.UI.openStory(+st.dataset.story); return; }
       const lk = e.target.closest('[data-like]'); if (lk) { toggleLike(lk.dataset.like); return; }
       const cm = e.target.closest('[data-cmt]'); if (cm) { X.UI.openCommentsSheet(cm.dataset.cmt, renderFeed); return; }
-      const nb = e.target.closest('[data-nearby]'); if (nb) { X.Places.filterByArea(nb.dataset.nearby); return; }
       const sh = e.target.closest('[data-share]');
       if (sh) {
         const s = X.getSpots().find((x) => x.id === sh.dataset.share);
-        if (s) { await copy(`【此刻·新都桥实况】${s.name}（${s.alt}m）：${X.LEVEL[s.level].t} · ${s.text}。建议：${s.tip}`); X.UI.island('实况已复制', '可直接粘贴发到小红书或自驾群'); }
+        if (s) { await copy(`【此刻·新都桥实况】[${X.TIER[s.tier]}] ${s.name}（${s.alt}m）：${X.LEVEL[s.level].t} · ${s.text}。通行：${s.vehicle}。`); X.UI.island('实况已复制', '可直接发到自驾群或小红书'); }
         return;
       }
       const sv = e.target.closest('[data-save]');
@@ -215,7 +253,7 @@
         const id = sv.dataset.save, saved = store.get('spotSaved', {});
         saved[id] = !saved[id]; store.set('spotSaved', saved);
         sv.classList.toggle('on', saved[id]); haptic(8);
-        if (saved[id]) X.UI.island('已收藏实况', '无网络也可查看穿衣与路况建议');
+        if (saved[id]) X.UI.island('已收藏实况', '离线可看穿衣与通行建议');
         return;
       }
       const media = e.target.closest('[data-dbl]');
@@ -223,18 +261,10 @@
         const id = media.dataset.dbl, now = Date.now();
         if (lastTap.id === id && now - lastTap.t < 320) {
           toggleLike(id, true);
-          const burst = $('.burst', media);
-          burst.classList.remove('go'); void burst.offsetWidth; burst.classList.add('go');
+          const burst = $('.burst', media); burst.classList.remove('go'); void burst.offsetWidth; burst.classList.add('go');
           lastTap = { id: null, t: 0 };
         } else lastTap = { id, t: now };
       }
-    });
-
-    $('#routeList').addEventListener('click', (e) => {
-      const nav = e.target.closest('[data-rnav]');
-      if (nav) { const r = X.ROUTE[+nav.dataset.rnav]; X.UI.navTo(r.name, r.lng, r.lat); return; }
-      const nb = e.target.closest('[data-nearby]');
-      if (nb) X.Places.filterByArea(nb.dataset.nearby);
     });
 
     $('#survivalList').addEventListener('click', (e) => {

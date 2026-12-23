@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="此刻新都桥" />
-  <title>此刻·新都桥 | 川西自驾吃住咖与实时看山指南</title>
+  <title>此刻·新都桥 | 川西自驾看山 · 野生景点 · 规范骑马 · 特色吃住逛</title>
   <link rel="preload" as="image" href="assets/cover.jpg" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -20,7 +20,7 @@
 <body>
 <div id="stage">
 
-  <!-- ================= TAB 1：实况 ================= -->
+  <!-- ================= TAB 1：此刻（实时决策攻略 + 看山动态） ================= -->
   <section class="page active" id="page-live">
     <header class="topbar">
       <div class="topbar-brand">
@@ -29,10 +29,8 @@
       </div>
       <div class="topbar-actions">
         <span class="net-pill" id="netPill"></span>
-        <button class="icon-btn" id="btnTopPost" aria-label="发实况" title="商家 5 秒发实况">
-          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>
-        </button>
-        <button class="icon-btn" id="btnTopFav" aria-label="我的离线收藏" title="离线收藏">
+        <button class="partner-pill" id="btnOpenPartner" title="商家合作与谈店工具">🤝 商家</button>
+        <button class="icon-btn" id="btnTopFav" aria-label="离线收藏" title="我的离线收藏">
           <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.8-4.7-9.7-9.6C1 7.4 3.4 4 6.9 4c2.1 0 3.8 1.2 5.1 3 1.3-1.8 3-3 5.1-3 3.5 0 5.9 3.4 4.6 6.9-1.9 4.9-9.7 9.6-9.7 9.6z"/></svg>
           <span class="badge-dot" id="favBadge" style="display:none">0</span>
         </button>
@@ -40,54 +38,115 @@
     </header>
     <div class="ptr" id="ptr"><div class="spinner"></div></div>
 
-    <!-- 首屏紧凑实景封面卡片 -->
+    <!-- 首屏紧凑实景概览卡 -->
     <div class="hero-card" id="heroCard"></div>
 
-    <!-- Instagram Stories 实况动态环 -->
+    <!-- Instagram Stories 实况动态环（+ 本地人发实况/新增机位） -->
     <div class="stories" id="stories"></div>
 
-    <!-- 清晰的首页三级内容切换：看山动态 / 自驾动线 / 生存指南 -->
+    <!-- 三级清晰切换：智能攻略 / 看山动态 / 路况生存 -->
     <div class="seg-wrap">
       <div class="seg-ctrl" id="liveSeg">
-        <button data-v="feed" class="on">看山动态</button>
-        <button data-v="route">自驾动线</button>
-        <button data-v="guide">生存指南</button>
+        <button data-v="smart" class="on">实时攻略</button>
+        <button data-v="feed">看山动态</button>
+        <button data-v="guide">路况补给</button>
       </div>
     </div>
 
-    <!-- 子面板 A：Instagram 风格看山 Feed -->
-    <div class="sub-panel active" id="live-feed">
+    <!-- 子面板 A：基于天气/路况/车型的智能动态攻略引擎 -->
+    <div class="sub-panel active" id="live-smart">
+      <div class="smart-box">
+        <div class="smart-head">
+          <div>
+            <h2>此刻怎么玩 · 智能推荐</h2>
+            <small>随今日天气、折多山路况与您的车型动态变化</small>
+          </div>
+        </div>
+        <div class="smart-label">模拟 / 切换今日实时天气场景</div>
+        <div class="chip-row tight" id="weatherPicker"></div>
+        <div class="smart-label">您的交通方式</div>
+        <div class="chip-row tight" id="vehiclePicker"></div>
+        <div class="smart-label">停留时间</div>
+        <div class="chip-row tight" id="durationPicker"></div>
+      </div>
+      <div id="smartResult"></div>
+    </div>
+
+    <!-- 子面板 B：Instagram 风格看山实况 Feed -->
+    <div class="sub-panel" id="live-feed">
       <div class="chip-row" id="spotFilter"></div>
       <div id="feedList"></div>
-      <p class="footnote center">由新都桥本地商家实地维护 · 无滤镜 · 下拉刷新最新实况</p>
+      <p class="footnote center">本地商家与向导实时直拍 · 零滤镜 · 下拉可刷新</p>
     </div>
 
-    <!-- 子面板 B：G318 / S434 自驾动线 -->
-    <div class="sub-panel" id="live-route">
-      <div class="section-bar"><h2>海拔剖面图</h2><span>折多山 → 新都桥 → 塔公 / 甲根坝</span></div>
-      <div class="group chart-card" id="altChart"></div>
-      <div class="section-bar"><h2>沿线节点与路况</h2><span>点击可导航或看附近店</span></div>
-      <div class="route-tl" id="routeList"></div>
-    </div>
-
-    <!-- 子面板 C：川西生存指南 -->
+    <!-- 子面板 C：路况预警 + 海拔剖面 + 自检与加油充电 -->
     <div class="sub-panel" id="live-guide">
       <div class="section-bar"><h2>实时路况与预警</h2><span id="updatedAt"></span></div>
       <div class="alert-list" id="newsList"></div>
 
-      <div class="section-bar"><h2>自驾出发前自检</h2><span id="chkProgress"></span></div>
+      <div class="section-bar"><h2>G318 / S434 海拔剖面</h2><span>折多山 → 新都桥 → 塔公 / 甲根坝</span></div>
+      <div class="group chart-card" id="altChart"></div>
+
+      <div class="section-bar"><h2>川西自驾出发前自检</h2><span id="chkProgress"></span></div>
       <div class="group pad" id="survivalList"></div>
 
-      <div class="section-bar"><h2>加油 · 充电 · 吸氧补给</h2><span>新都桥镇核心点</span></div>
+      <div class="section-bar"><h2>加油 · 电车快充 · 急救吸氧</h2><span>一键导航</span></div>
       <div class="group" id="supplyList"></div>
     </div>
   </section>
 
-  <!-- ================= TAB 2：吃住咖 ================= -->
+  <!-- ================= TAB 2：景点（大众 / 小众 / 野生 + 动线图 + 本地人传点位） ================= -->
+  <section class="page" id="page-spots">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <h1>探索景点</h1>
+        <small id="spotTotalCount"></small>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn ink sm pressable" id="btnAddSpot">+ 传新点位</button>
+        <div class="view-toggle" id="spotsViewToggle">
+          <button data-v="list" class="on">列表</button>
+          <button data-v="map">动线图</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 三层景点分类：大众经典 / 小众秘境 / 野生机位 -->
+    <div class="cat-pills" id="spotTierPills">
+      <button data-v="all" class="on">✨ 全部景点</button>
+      <button data-v="classic">🏔️ 大众经典</button>
+      <button data-v="niche">🌿 小众秘境</button>
+      <button data-v="wild">🧭 野生机位</button>
+    </div>
+
+    <!-- 按车型通行门槛快筛 -->
+    <div class="chip-row" id="spotCarFilter">
+      <button class="chip on" data-car="all">全部车型</button>
+      <button class="chip blue" data-car="sedan">🚗 轿车可直达</button>
+      <button class="chip blue" data-car="good">🟢 此刻能见雪山</button>
+      <button class="chip blue" data-car="free">🆓 免费点位</button>
+    </div>
+
+    <div id="spotsListWrap"></div>
+
+    <div class="map-shell" id="spotsMapWrap" style="display:none">
+      <div class="map-box">
+        <svg class="map-svg" id="spotMapSvg" viewBox="0 0 360 280"></svg>
+        <div class="map-legend">
+          <span><i style="background:#2563EB"></i>大众经典</span>
+          <span><i style="background:#16A34A"></i>小众秘境</span>
+          <span><i style="background:#EA8C00"></i>野生机位</span>
+        </div>
+      </div>
+      <div id="spotMapPreview"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3：吃住逛（特色酒店 · 特色餐馆 · 宝藏咖啡 · 特色好店） ================= -->
   <section class="page" id="page-places">
     <header class="topbar">
       <div class="topbar-brand">
-        <h1>吃住咖</h1>
+        <h1>吃住逛</h1>
         <small id="shopCount"></small>
       </div>
       <div class="view-toggle" id="placesViewToggle">
@@ -99,215 +158,128 @@
     <div class="places-bar">
       <label class="search-box">
         <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>
-        <input id="shopSearch" type="search" placeholder="搜店名、地暖、供氧、酥油茶…" autocomplete="off" />
+        <input id="shopSearch" type="search" placeholder="搜特色酒店、藏餐、藏香好店、供氧地暖…" autocomplete="off" />
       </label>
     </div>
 
-    <!-- 一级分类 -->
     <div class="cat-pills" id="shopCat">
       <button data-v="all" class="on">全部</button>
-      <button data-v="stay">🛏️ 民宿</button>
-      <button data-v="cafe">☕ 咖啡</button>
-      <button data-v="food">🍲 餐馆</button>
+      <button data-v="stay">🏨 特色酒店</button>
+      <button data-v="food">🍲 特色餐馆</button>
+      <button data-v="cafe">☕ 宝藏咖啡</button>
+      <button data-v="shop">🛍️ 特色好店</button>
       <button data-v="fav">❤️ 离线收藏</button>
     </div>
 
-    <!-- 二级自驾动线区域筛选 -->
     <div class="route-filter" id="routeFilter"></div>
-
-    <!-- 三级川西实用标签多选 + 只看营业中 -->
     <div class="chip-row" id="tagChips"></div>
 
-    <!-- 视图 A：卡片列表 -->
     <div id="placesListWrap"></div>
 
-    <!-- 视图 B：G318-S434 交互式 SVG 动线地图 -->
     <div class="map-shell" id="placesMapWrap" style="display:none">
       <div class="map-box">
         <svg class="map-svg" id="routeMapSvg" viewBox="0 0 360 280"></svg>
         <div class="map-legend">
-          <span><i style="background:#2563EB"></i>民宿</span>
-          <span><i style="background:#D97706"></i>咖啡</span>
+          <span><i style="background:#2563EB"></i>酒店</span>
           <span><i style="background:#E11D48"></i>餐馆</span>
-          <span><i style="background:#94A3B8"></i>休息中</span>
+          <span><i style="background:#D97706"></i>咖啡</span>
+          <span><i style="background:#7C3AED"></i>好店</span>
         </div>
       </div>
       <div id="mapPreview"></div>
     </div>
   </section>
 
-  <!-- ================= TAB 3：风物卡 ================= -->
-  <section class="page" id="page-pass">
+  <!-- ================= TAB 4：玩乐（规范骑马标杆专区 + 越野旅拍 + 风物卡福利） ================= -->
+  <section class="page" id="page-play">
     <header class="topbar">
       <div class="topbar-brand">
-        <h1>新都桥风物卡</h1>
-        <small>联盟通票</small>
+        <h1>本地玩乐</h1>
+        <small>明码标价 · 本地认证</small>
       </div>
       <div class="topbar-actions">
-        <button class="btn ghost sm" id="btnPassReset">重置演示</button>
+        <button class="btn ghost sm" id="btnMyBookings">我的预约</button>
       </div>
     </header>
 
-    <!-- 双档位切换 -->
     <div class="seg-wrap">
-      <div class="seg-ctrl" id="tierSeg">
-        <button data-v="lite" class="on">¥68 轻享版</button>
-        <button data-v="pro">¥99 畅玩版</button>
+      <div class="seg-ctrl" id="playSeg">
+        <button data-v="horse" class="on">🐎 规范骑马</button>
+        <button data-v="exp">🚙 越野·旅拍</button>
+        <button data-v="pass">🎫 风物卡</button>
       </div>
     </div>
 
-    <!-- 3D 钱包卡片 -->
-    <div class="pass-wrap">
-      <div class="pass-tilt" id="passTilt">
-        <div class="pass-inner" id="passInner">
-          <div class="pass-face pass-front" id="passFront"></div>
-          <div class="pass-face pass-back">
-            <div class="pass-qr" id="passQR"></div>
-            <p style="font-weight:700;margin-top:8px">向商家出示此核销码</p>
-            <small style="color:#68707C;font-size:12px">轻点卡片翻回正面</small>
-          </div>
+    <!-- 子面板 A：规范骑马标杆专区 -->
+    <div class="sub-panel active" id="play-horse">
+      <div class="horse-banner">
+        <div class="hb-tag">新都桥规范骑马认证联盟</div>
+        <h2>拒绝路边乱要价 · 放心骑高原马</h2>
+        <div class="hb-trust">
+          <span>✓ 本地牧民实名挂牌</span>
+          <span>✓ 一价全含不加价</span>
+          <span>✓ 含头盔与意外险</span>
         </div>
       </div>
-    </div>
-    <p class="footnote center">轻点卡面翻转出示二维码 · 滑动感受金属光泽</p>
-
-    <!-- 风物卡子视图 -->
-    <div class="seg-wrap">
-      <div class="seg-ctrl" id="passSubSeg">
-        <button data-v="vouchers" class="on">卡内权益</button>
-        <button data-v="history">核销记录</button>
-        <button data-v="services">本地服务</button>
-      </div>
+      <div id="horseList"></div>
+      <p class="footnote center">所有认证马队由新都桥本地发起人实名核验，若遇中途乱加价平台全额先行赔付。</p>
     </div>
 
-    <div class="sub-panel active" id="pass-vouchers">
-      <div id="voucherList"></div>
-      <div class="section-bar"><h2>支持核销的联盟商家</h2><span id="allianceCount"></span></div>
-      <div class="h-scroll" id="allianceShops"></div>
-    </div>
-
-    <div class="sub-panel" id="pass-history">
-      <div id="redeemHistory"></div>
-    </div>
-
-    <div class="sub-panel" id="pass-services">
+    <!-- 子面板 B：越野拼车 / 藏装旅拍 / 航拍 / 围炉烤肉 + 我的预约 -->
+    <div class="sub-panel" id="play-exp">
       <div id="serviceList"></div>
       <div class="section-bar"><h2>我的预约意向</h2><span id="intentCount"></span></div>
       <div id="intentList"></div>
     </div>
-  </section>
 
-  <!-- ================= TAB 4：商家工作台 ================= -->
-  <section class="page" id="page-partner">
-    <header class="topbar">
-      <div class="topbar-brand">
-        <h1>商家联盟</h1>
-        <small>创始招募</small>
-      </div>
-    </header>
-
-    <div class="partner-hero" id="partnerHero"></div>
-
-    <div class="seg-wrap">
-      <div class="seg-ctrl" id="partnerSeg">
-        <button data-v="pitch" class="on">招商测算</button>
-        <button data-v="stand">立牌定制</button>
-        <button data-v="crm">洽谈跟进</button>
-      </div>
-    </div>
-
-    <!-- 子面板 A：招商与客流测算 -->
-    <div class="sub-panel active" id="partner-pitch">
-      <div class="group-label">三步免费加入联盟</div>
-      <div class="group">
-        <div class="cell" style="--inset:60px"><span class="cell-icon" style="background:#2563EB">1</span><div class="cell-body"><div class="cell-title">前期完全免费入驻</div><div class="cell-sub">本地团队上门实拍无滤镜门头、房间与窗外雪山</div></div></div>
-        <div class="cell" style="--inset:60px"><span class="cell-icon" style="background:#EA8C00">2</span><div class="cell-body"><div class="cell-title">前台摆放亚克力立牌</div><div class="cell-sub">游客扫码查雪山实况，顺带发现周边联盟吃住咖</div></div></div>
-        <div class="cell" style="--inset:60px"><span class="cell-icon" style="background:#16A34A">3</span><div class="cell-body"><div class="cell-title">联盟客流互导闭环</div><div class="cell-sub">民宿客 → 咖啡厅 → 餐馆互相导流，直连微信零高佣</div></div></div>
+    <!-- 子面板 C：新都桥风物卡通票 -->
+    <div class="sub-panel" id="play-pass">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 16px 8px">
+        <div class="seg-ctrl" id="tierSeg" style="flex:1;margin-right:10px">
+          <button data-v="lite" class="on">¥68 轻享版</button>
+          <button data-v="pro">¥99 畅玩版</button>
+        </div>
+        <button class="btn ghost sm" id="btnPassReset">重置</button>
       </div>
 
-      <div class="group-label">客流互导测算器</div>
-      <div class="group pad">
-        <div class="slider-row"><span>本店日均接待游客</span><b id="calcInVal"></b></div>
-        <input type="range" class="ios" id="calcIn" min="5" max="200" value="35" />
-        <div class="slider-row"><span>前台立牌扫码率</span><b id="calcRateVal"></b></div>
-        <input type="range" class="ios" id="calcRate" min="5" max="60" value="25" />
-        <div class="stats3" id="calcOut"></div>
-      </div>
-
-      <div class="group-label">实地谈店话术锦囊（点击一键复制）</div>
-      <div id="pitchList"></div>
-    </div>
-
-    <!-- 子面板 B：自定义立牌预览与导出 -->
-    <div class="sub-panel" id="partner-stand">
-      <div class="group">
-        <div class="cell">
-          <div class="cell-body"><input class="ipt" id="standShopInput" maxlength="16" placeholder="输入店名预览专属立牌（如：雪山之窗民宿）" /></div>
+      <div class="pass-wrap">
+        <div class="pass-tilt" id="passTilt">
+          <div class="pass-inner" id="passInner">
+            <div class="pass-face pass-front" id="passFront"></div>
+            <div class="pass-face pass-back">
+              <div class="pass-qr" id="passQR"></div>
+              <p style="font-weight:700;margin-top:8px">向商家出示核销码</p>
+              <small style="color:#68707C;font-size:12px">轻点卡片翻回正面</small>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="chip-row" id="standThemeRow" style="justify-content:center;padding-top:10px">
-        <button class="chip on" data-st="ice">冰川透亮款</button>
-        <button class="chip" data-st="dark">暗夜黑金款</button>
-        <button class="chip" data-st="gold">藏式暖金款</button>
-      </div>
-      <div class="stand-stage">
-        <div class="stand ice" id="standPreview">
-          <div class="stand-shop" id="standShopLabel">新都桥创始联盟样板店</div>
-          <div class="stand-title">此刻·新都桥</div>
-          <div class="stand-qr" id="standQR"></div>
-          <div class="stand-sub">扫码看今天能不能看到雪山<br />附近真营业吃住咖 · 本地人推荐</div>
-          <div class="stand-foot">不宰客 · 无滤镜 · 弱网可离线</div>
-        </div>
-        <div class="stand-base"></div>
-      </div>
-      <div style="padding:10px 16px 0">
-        <button class="btn ink full pressable" id="btnExportStand">导出高清立牌图（PNG）</button>
-      </div>
-      <p class="footnote center">保存后可直接发给广告打印店制作 10×15cm 亚克力桌面立牌</p>
-    </div>
+      <p class="footnote center">轻点卡面翻转出示二维码 · 骑马 / 喝咖 / 吃汤锅 / 订房一卡通用</p>
 
-    <!-- 子面板 C：实地洽谈备忘 CRM -->
-    <div class="sub-panel" id="partner-crm">
-      <div class="group">
-        <div class="cell"><input class="ipt" id="memoName" placeholder="商家名称（如：姑弄村藏式民宿）" /></div>
-        <div class="cell" style="gap:8px">
-          <select id="memoType" class="ipt" style="width:auto;font-weight:600">
-            <option value="民宿">🛏️ 民宿</option>
-            <option value="咖啡">☕ 咖啡</option>
-            <option value="餐馆">🍲 餐馆</option>
-          </select>
-          <select id="memoStage" class="ipt" style="width:auto;color:var(--blue);font-weight:600">
-            <option value="0">待拜访</option>
-            <option value="1">已约喝茶</option>
-            <option value="2">已实拍</option>
-            <option value="3">已摆立牌</option>
-          </select>
-        </div>
-        <div class="cell"><textarea class="ipt" id="memoText" rows="2" placeholder="老板微信、春节营业档期、窗外视野备注…"></textarea></div>
+      <div class="section-bar"><h2>卡内独立权益</h2><button id="btnToggleHistory">查看核销记录 →</button></div>
+      <div id="voucherList"></div>
+      <div id="redeemHistoryWrap" style="display:none">
+        <div class="section-bar"><h2>核销记录</h2><button id="btnCloseHistory">收起</button></div>
+        <div id="redeemHistory"></div>
       </div>
-      <div style="display:flex;gap:10px;padding:12px 16px 4px">
-        <button class="btn ink pressable" style="flex:1" id="btnMemoSave">保存跟进</button>
-        <button class="btn tinted pressable" id="btnMemoCopy">复制汇总</button>
-      </div>
-      <div class="chip-row" id="memoFilterRow"></div>
-      <div class="group" id="memoList"></div>
-      <p class="footnote" id="memoHint">轻点状态标签可切换进度 · 左滑删除 · 数据保存在本机</p>
+      <div class="section-bar"><h2>适用联盟商家</h2><span id="allianceCount"></span></div>
+      <div class="h-scroll" id="allianceShops"></div>
     </div>
   </section>
 
-  <!-- ================= 悬浮胶囊底部导航 ================= -->
+  <!-- ================= 悬浮胶囊底部导航（100% 面向游客） ================= -->
   <nav class="tabbar" id="tabbar">
     <button data-tab="live" class="on">
-      <svg viewBox="0 0 28 28"><path d="M2.5 23 10 10l4.2 7 3.3-5 8 11z"/><circle cx="20.5" cy="6.5" r="2.5"/></svg><span>实况</span>
+      <svg viewBox="0 0 28 28"><path d="M2.5 23 10 10l4.2 7 3.3-5 8 11z"/><circle cx="20.5" cy="6.5" r="2.5"/></svg><span>此刻</span>
+    </button>
+    <button data-tab="spots">
+      <svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10"/><polygon points="11.5,11.5 19.5,8.5 16.5,16.5 8.5,19.5"/></svg><span>景点</span>
     </button>
     <button data-tab="places">
-      <svg viewBox="0 0 28 28"><path d="M4 13 14 4.5 24 13v10a1.5 1.5 0 0 1-1.5 1.5H17v-7h-6v7H5.5A1.5 1.5 0 0 1 4 23z"/></svg><span>吃住咖</span>
+      <svg viewBox="0 0 28 28"><path d="M4 13 14 4.5 24 13v10a1.5 1.5 0 0 1-1.5 1.5H17v-7h-6v7H5.5A1.5 1.5 0 0 1 4 23z"/></svg><span>吃住逛</span>
     </button>
-    <button data-tab="pass">
-      <svg viewBox="0 0 28 28"><path d="M3.5 8.5a2 2 0 0 0 2-2h17a2 2 0 0 0 2 2v3a2.5 2.5 0 0 0 0 5v3a2 2 0 0 0-2 2h-17a2 2 0 0 0-2-2v-3a2.5 2.5 0 0 0 0-5z"/></svg><span>风物卡</span>
-    </button>
-    <button data-tab="partner">
-      <svg viewBox="0 0 28 28"><circle cx="10.5" cy="9" r="3.6"/><path d="M3.5 22.5c0-4 3-6.6 7-6.6s7 2.6 7 6.6z"/><circle cx="19.5" cy="10" r="2.8"/><path d="M19.5 22.5h5c0-3.6-2.2-5.8-5.6-5.8"/></svg><span>商家</span>
+    <button data-tab="play">
+      <svg viewBox="0 0 28 28"><path d="M3.5 8.5a2 2 0 0 0 2-2h17a2 2 0 0 0 2 2v3a2.5 2.5 0 0 0 0 5v3a2 2 0 0 0-2 2h-17a2 2 0 0 0-2-2v-3a2.5 2.5 0 0 0 0-5z"/></svg><span>玩乐</span>
     </button>
   </nav>
 </div>
@@ -339,15 +311,16 @@
   </div>
 </div>
 
-<!-- 模块化脚本加载（双击 index.html 与 HTTP 访问均可用） -->
 <script src="data/spots.js"></script>
 <script src="data/shops.js"></script>
 <script src="data/pass.js"></script>
+<script src="data/guide.js"></script>
 <script src="js/store.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/pages/live.js"></script>
+<script src="js/pages/spots.js"></script>
 <script src="js/pages/places.js"></script>
-<script src="js/pages/pass.js"></script>
+<script src="js/pages/play.js"></script>
 <script src="js/pages/partner.js"></script>
 <script src="js/app.js"></script>
 </body>

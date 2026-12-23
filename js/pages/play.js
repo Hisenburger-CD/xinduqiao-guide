@@ -1,0 +1,301 @@
+/* =========================================================
+ * Tab 4：本地玩乐（规范骑马标杆专区 + 越野旅拍预约 + 风物卡双档核销）
+ * ========================================================= */
+(() => {
+  'use strict';
+  const X = window.XDQ;
+  const { $, $$, esc, haptic, store, fmtTime, shake, qrSVG } = X.S;
+
+  let playSegCtrl;
+  let activeTier = store.get('passTier', 'lite');
+
+  const getUsedMap = () => store.get('voucherUsed', {});
+  const getHistory = () => store.get('redeemLogs', []);
+  const getIntents = () => store.get('svcIntents', []);
+
+  /* ---------- 1. 规范骑马标杆专区 ---------- */
+  function renderHorses() {
+    $('#horseList').innerHTML = X.HORSE_ROUTES.map((h) => `
+      <article class="horse-card" data-horse="${h.id}">
+        <div class="hc-cover" style="background-image:url('${h.img}')">
+          <div class="hc-top">
+            <span class="hc-team">${esc(h.teamNo)}</span>
+            <span class="hc-team">${esc(h.duration)}</span>
+          </div>
+          <div class="hc-cap">
+            <b>${esc(h.name)}</b>
+            <small>📍 ${esc(h.area)} · ${esc(h.level)}</small>
+          </div>
+        </div>
+        <div class="hc-body">
+          <div class="hc-badges">${h.badges.map((b) => `<span>✓ ${esc(b)}</span>`).join('')}</div>
+          <div class="hc-foot">
+            <div class="hc-price"><b>¥${h.price}</b><small>${esc(h.unit)}</small></div>
+            <button class="btn ink sm pressable">透明预约 →</button>
+          </div>
+        </div>
+      </article>`).join('');
+  }
+
+  function openHorseDetail(id) {
+    const h = X.HORSE_ROUTES.find((x) => x.id === id); if (!h) return;
+    let n = 2, day = '明天';
+    X.UI.openSheet(`
+      <div class="detail-hero" style="background-image:url('${h.img}')">
+        <button class="circle-close" data-close aria-label="关闭">${X.ICONS.x}</button>
+        <div class="detail-hero-cap">
+          <span class="hc-team" style="margin-bottom:6px;display:inline-block">${esc(h.teamNo)}</span>
+          <h2>${esc(h.name)}</h2>
+          <p>📍 ${esc(h.area)} · ${esc(h.duration)} · ${esc(h.level)}</p>
+        </div>
+      </div>
+      <div class="group-label">透明费用包含（承诺 0 隐形消费 · 绝不中途加价）</div>
+      <div class="group pad">
+        ${h.includes.map((it) => `<p style="font-size:13.5px;line-height:1.8">✅ ${esc(it)}</p>`).join('')}
+      </div>
+      <div class="group-label">骑行路线与安全说明</div>
+      <div class="group pad">
+        <p style="font-size:13px;font-weight:700">🗺️ ${esc(h.route)}</p>
+        <p style="font-size:12.5px;color:var(--secondary);margin-top:6px;line-height:1.55">💡 ${esc(h.note)}</p>
+      </div>
+      <div class="group-label">在线预约（平台不提前收费，到场核验马队编号后支付）</div>
+      <div class="seg-wrap" style="padding-top:0"><div class="seg-ctrl" id="hsDay"><button data-v="今天">今天</button><button data-v="明天" class="on">明天</button><button data-v="后天">后天</button></div></div>
+      <div class="group" id="hsGroup">
+        <div class="cell"><div class="cell-body"><div class="cell-title">骑马人数</div></div><span class="cell-detail" id="hsN" style="margin-right:10px">2 人</span>
+          <div class="stepper"><button id="hsMinus">−</button><i></i><button id="hsPlus">+</button></div></div>
+        <div class="cell"><input class="ipt" id="hsContact" placeholder="您的微信号或手机号（必填）" /></div>
+      </div>
+      <div class="cta-bar">
+        <div class="p"><small>明码标价 · 到场付款</small><b id="hsTotal">¥${h.price * 2}</b></div>
+        <button class="btn ink pressable" id="hsSubmit">提交规范骑马预约 →</button>
+      </div>`, { full: true });
+
+    X.UI.segmented($('#hsDay'), (v) => { day = v; });
+    const upd = () => { $('#hsN').textContent = n + ' 人'; $('#hsTotal').textContent = '¥' + (h.price * n); haptic(5); };
+    $('#hsMinus').onclick = () => { if (n > 1) { n--; upd(); } };
+    $('#hsPlus').onclick = () => { if (n < 10) { n++; upd(); } };
+    $('#hsSubmit').onclick = () => {
+      const ct = $('#hsContact').value.trim();
+      if (!ct) { shake($('#hsGroup')); $('#hsContact').focus(); return; }
+      const list = getIntents();
+      list.unshift({ svc: `🐎 ${h.name}`, day, n, ct, note: `${h.teamNo} · 合计 ¥${h.price * n}`, ts: Date.now() });
+      store.set('svcIntents', list);
+      X.UI.closeSheet(); renderServices();
+      setTimeout(() => X.UI.island('规范骑马预约成功', `${day} · ${n} 人 · 马队长将加您微信确认`), 240);
+    };
+  }
+
+  /* ---------- 2. 越野旅拍 & 我的预约 ---------- */
+  function renderServices() {
+    $('#serviceList').innerHTML = X.SERVICES.map((s) => `
+      <div class="svc-card">
+        <span class="svc-ico">${s.emoji}</span>
+        <div class="svc-body">
+          <h4>${esc(s.name)}<span class="svc-tag">${esc(s.badge)}</span></h4>
+          <p>${esc(s.desc)}</p>
+          <div class="svc-foot">
+            <b>${esc(s.price)}</b>
+            <button class="btn ink sm pressable" data-book="${s.id}">预约意向</button>
+          </div>
+        </div>
+      </div>`).join('');
+
+    const intents = getIntents();
+    $('#intentCount').textContent = intents.length ? `${intents.length} 条记录` : '暂无预约';
+    $('#intentList').innerHTML = intents.length
+      ? `<div class="group">${intents.map((it, idx) => `
+        <div class="cell">
+          <div class="cell-body">
+            <div class="cell-title">${esc(it.svc)}</div>
+            <div class="cell-sub">${esc(it.day)} · ${it.n} 人 · 联系：${esc(it.ct)}${it.note ? ' · ' + esc(it.note) : ''}</div>
+          </div>
+          <button class="btn ghost sm" data-cancel-intent="${idx}" style="color:var(--red)">取消</button>
+        </div>`).join('')}</div>`
+      : '<div class="empty" style="padding:26px"><p>规范骑马与越野旅拍提交预约后，可在这里随时查看或取消</p></div>';
+  }
+
+  function openBookSheet(svcId) {
+    const s = X.SERVICES.find((x) => x.id === svcId); if (!s) return;
+    let n = 2, day = '明天';
+    X.UI.openSheet(`
+      <div class="sheet-head"><button class="link" data-close>取消</button><h3>预约本地向导</h3><button class="link strong" id="svcSubmit">提交</button></div>
+      <div style="text-align:center;padding:16px 20px 6px">
+        <div style="font-size:44px">${s.emoji}</div>
+        <h3 style="margin-top:4px;font-size:18px">${esc(s.name)}</h3>
+        <p style="color:var(--orange);font-weight:700;margin-top:4px">${esc(s.price)}</p>
+      </div>
+      <div class="group-label">计划出发日期</div>
+      <div class="seg-wrap" style="padding-top:0"><div class="seg-ctrl" id="svcDay"><button data-v="今天">今天</button><button data-v="明天" class="on">明天</button><button data-v="后天">后天</button></div></div>
+      <div class="group-label">人数与联系方式</div>
+      <div class="group" id="svcFormGroup">
+        <div class="cell"><div class="cell-body"><div class="cell-title">出行人数</div></div><span class="cell-detail" id="svcN" style="margin-right:10px">2 人</span>
+          <div class="stepper"><button id="svcMinus">−</button><i></i><button id="svcPlus">+</button></div></div>
+        <div class="cell"><input class="ipt" id="svcContact" placeholder="您的微信号或手机号（必填）" /></div>
+        <div class="cell"><input class="ipt" id="svcNote" placeholder="备注：如民宿接送位置（选填）" /></div>
+      </div>
+      <p class="footnote">提交后本地严选向导直接联系您确认，平台不预收定金。</p>`);
+
+    X.UI.segmented($('#svcDay'), (v) => { day = v; });
+    const upd = () => { $('#svcN').textContent = n + ' 人'; haptic(5); };
+    $('#svcMinus').onclick = () => { if (n > 1) { n--; upd(); } };
+    $('#svcPlus').onclick = () => { if (n < 12) { n++; upd(); } };
+    $('#svcSubmit').onclick = () => {
+      const ct = $('#svcContact').value.trim();
+      if (!ct) { shake($('#svcFormGroup')); $('#svcContact').focus(); return; }
+      const list = getIntents();
+      list.unshift({ svc: `${s.emoji} ${s.name}`, day, n, ct, note: $('#svcNote').value.trim(), ts: Date.now() });
+      store.set('svcIntents', list);
+      X.UI.closeSheet(); renderServices();
+      setTimeout(() => X.UI.island('预约意向已提交', `${day} · ${n} 人 · 已存入「我的预约」`), 240);
+    };
+  }
+
+  /* ---------- 3. 风物卡 ---------- */
+  function renderPass() {
+    const tier = X.PASS_TIERS[activeTier];
+    const usedMap = getUsedMap();
+    const total = tier.vouchers.reduce((a, v) => a + v.qty, 0);
+    const used = tier.vouchers.reduce((a, v) => a + (usedMap[v.id] || 0), 0);
+    const left = Math.max(0, total - used);
+
+    const front = $('#passFront');
+    front.className = `pass-face pass-front ${activeTier === 'pro' ? 'pro' : ''}`;
+    front.innerHTML = `
+      <div class="pass-shine"></div>
+      <div class="pass-row"><span>此刻·新都桥联盟</span><span style="font-family:ui-monospace,monospace">${tier.no}</span></div>
+      <div class="pass-name">${esc(tier.name)}</div>
+      <div class="pass-desc">${esc(tier.desc)}</div>
+      <div class="pass-bottom">
+        <div class="pass-price-tag"><b>¥${tier.price}</b><s>原价 ¥${tier.origPrice}</s></div>
+        <span class="pass-left-pill">剩余 ${left} / ${total} 次权益</span>
+      </div>`;
+    $('#passQR').innerHTML = qrSVG(`${tier.no}-${used}`);
+
+    $('#voucherList').innerHTML = tier.vouchers.map((v) => {
+      const u = usedMap[v.id] || 0, rem = Math.max(0, v.qty - u);
+      return `<div class="voucher-card">
+        <span class="vc-badge ${rem ? '' : 'done'}">${rem ? `×${rem}` : '已用'}</span>
+        <div class="vc-body"><b>${esc(v.title)}</b><small>${esc(v.desc)}</small></div>
+        <button class="btn ${rem ? 'ink' : 'ghost'} sm pressable" ${rem ? '' : 'disabled'} data-redeem="${v.id}">${rem ? '去核销' : '已核销'}</button>
+      </div>`;
+    }).join('');
+
+    const logs = getHistory();
+    $('#redeemHistory').innerHTML = logs.length
+      ? `<div class="group">${logs.map((l) => `
+        <div class="cell">
+          <div class="cell-body"><div class="cell-title">${esc(l.voucher)}</div><div class="cell-sub">核销商家：${esc(l.shop)} · ${esc(l.tier)}</div></div>
+          <span class="cell-detail" style="font-size:12px">${fmtTime(l.ts)}</span>
+        </div>`).join('')}</div>`
+      : '<div class="empty" style="padding:20px"><p>暂无核销记录</p></div>';
+
+    const alliance = X.SHOPS.filter((s) => s.pass);
+    $('#allianceCount').textContent = `${alliance.length} 家可用`;
+    $('#allianceShops').innerHTML = alliance.map((s) => `
+      <div class="mini-shop pressable" data-shop-id="${s.id}">
+        <div class="ms-img" style="background-image:url('${s.img}')"></div>
+        <div class="ms-info"><b>${esc(s.name)}</b><small>${X.TYPE[s.type]} · ${esc(s.area)}</small></div>
+      </div>`).join('');
+  }
+
+  function openRedeemFlow(voucherId) {
+    const tier = X.PASS_TIERS[activeTier];
+    const v = tier.vouchers.find((x) => x.id === voucherId); if (!v) return;
+    const candidates = X.SHOPS.filter((s) => s.pass && s.open && v.shopTypes.includes(s.type));
+    const list = candidates.length ? candidates : X.SHOPS.filter((s) => s.pass);
+    X.UI.openSheet(`
+      <div class="sheet-head"><button class="link" data-close>取消</button><h3>选择核销门店</h3><span style="width:32px"></span></div>
+      <div class="group-label">本次核销：${esc(v.title)}</div>
+      <div class="group">
+        ${list.map((s) => `
+          <div class="cell tappable" data-pick-shop="${s.id}">
+            <div class="cell-body"><div class="cell-title">${esc(s.name)}</div><div class="cell-sub">${esc(s.area)} · ${esc(s.hours)}</div></div>
+            <span class="cell-detail blue">扫码核销</span>${X.ICONS.chev}
+          </div>`).join('')}
+      </div>`);
+    $$('#sheetScroll [data-pick-shop]').forEach((row) => {
+      row.onclick = () => {
+        const shop = X.SHOPS.find((s) => s.id === row.dataset.pickShop);
+        let timer;
+        X.UI.openSheet(`
+          <div class="sheet-head"><button class="link" data-close>取消</button><h3>门店扫码核销中</h3><span style="width:32px"></span></div>
+          <div class="scan" id="scanBox">
+            <div class="scan-box">${qrSVG(v.id + shop.id + Date.now())}<span class="scan-line"></span></div>
+            <p style="margin-top:16px;font-weight:700">${esc(shop.name)}</p>
+            <p style="font-size:13px;color:var(--secondary);margin-top:4px">正在核验「${esc(v.title)}」…</p>
+          </div>`, { onClose: () => clearTimeout(timer) });
+        timer = setTimeout(() => {
+          const u = getUsedMap(); u[v.id] = (u[v.id] || 0) + 1; store.set('voucherUsed', u);
+          const logs = getHistory(); logs.unshift({ voucher: v.title, shop: shop.name, tier: tier.shortName, ts: Date.now() }); store.set('redeemLogs', logs);
+          const box = $('#scanBox');
+          if (box) box.innerHTML = `<div class="success-ring">${X.ICONS.check}</div><h3 style="margin-top:16px">核销成功</h3><p style="color:var(--secondary);font-size:13px;margin-top:4px">${esc(shop.name)} · ${esc(v.title)}</p>`;
+          haptic([12, 50, 12]); renderPass();
+          timer = setTimeout(() => { X.UI.closeSheet(); X.UI.island('核销成功', '已写入核销记录'); }, 1200);
+        }, 1400);
+      };
+    });
+  }
+
+  function openSub(v) {
+    if (playSegCtrl) playSegCtrl.setByVal(v, true);
+  }
+
+  function init() {
+    playSegCtrl = X.UI.segmented($('#playSeg'), (v) => {
+      $$('#page-play .sub-panel').forEach((p) => p.classList.toggle('active', p.id === 'play-' + v));
+    });
+
+    const tierSeg = X.UI.segmented($('#tierSeg'), (v) => {
+      activeTier = v; store.set('passTier', v); $('#passInner').classList.remove('flipped'); renderPass();
+    });
+    tierSeg.setByVal(activeTier, false);
+
+    $('#btnMyBookings').onclick = () => {
+      openSub('exp');
+      setTimeout(() => $('#intentList').scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+    };
+
+    $('#horseList').addEventListener('click', (e) => {
+      const c = e.target.closest('[data-horse]'); if (c) openHorseDetail(c.dataset.horse);
+    });
+    $('#serviceList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-book]'); if (b) openBookSheet(b.dataset.book);
+    });
+    $('#intentList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cancel-intent]'); if (!b) return;
+      const idx = +b.dataset.cancelIntent;
+      X.UI.alertBox('取消该预约？', '取消后将从我的预约列表移除。', [
+        { text: '保留' },
+        { text: '取消预约', style: 'destructive strong', fn: () => { const l = getIntents(); l.splice(idx, 1); store.set('svcIntents', l); renderServices(); X.UI.island('已取消预约'); } }
+      ]);
+    });
+
+    const passInner = $('#passInner'), passTilt = $('#passTilt');
+    passInner.addEventListener('click', () => { passInner.classList.toggle('flipped'); haptic(8); });
+    passTilt.addEventListener('pointermove', (e) => {
+      const r = passTilt.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      passTilt.classList.add('tracking');
+      passTilt.style.transform = `rotateX(${(0.5 - y) * 11}deg) rotateY(${(x - 0.5) * 13}deg)`;
+      passTilt.style.setProperty('--mx', x * 100 + '%'); passTilt.style.setProperty('--my', y * 100 + '%');
+    });
+    const resetTilt = () => { passTilt.classList.remove('tracking'); passTilt.style.transform = ''; };
+    passTilt.addEventListener('pointerleave', resetTilt); passTilt.addEventListener('pointerup', resetTilt); passTilt.addEventListener('pointercancel', resetTilt);
+
+    $('#btnPassReset').onclick = () => {
+      X.UI.alertBox('重置风物卡演示数据？', '将恢复全部次数并清空核销记录。', [
+        { text: '取消' },
+        { text: '确认重置', style: 'destructive strong', fn: () => { store.set('voucherUsed', {}); store.set('redeemLogs', []); renderPass(); X.UI.island('已重置风物卡'); } }
+      ]);
+    };
+    $('#btnToggleHistory').onclick = () => { $('#redeemHistoryWrap').style.display = ''; };
+    $('#btnCloseHistory').onclick = () => { $('#redeemHistoryWrap').style.display = 'none'; };
+    $('#voucherList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-redeem]'); if (b) openRedeemFlow(b.dataset.redeem);
+    });
+
+    renderHorses(); renderServices(); renderPass();
+  }
+
+  X.Play = { init, openSub, openHorseDetail, openBookSheet };
+})();

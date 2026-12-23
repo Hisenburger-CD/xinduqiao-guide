@@ -1,5 +1,5 @@
-// 离线缓存：川西垭口与山谷无信号时仍可打开并查看离线收藏
-const CACHE = 'xdq-v4';
+// 离线缓存：川西垭口、野生机位无信号时仍可正常打开
+const CACHE = 'xdq-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -11,11 +11,13 @@ const ASSETS = [
   './data/spots.js',
   './data/shops.js',
   './data/pass.js',
+  './data/guide.js',
   './js/store.js',
   './js/ui.js',
   './js/pages/live.js',
+  './js/pages/spots.js',
   './js/pages/places.js',
-  './js/pages/pass.js',
+  './js/pages/play.js',
   './js/pages/partner.js',
   './js/app.js',
   './assets/cover.jpg',

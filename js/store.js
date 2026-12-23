@@ -114,16 +114,20 @@
     ok: { t: '半遮', e: '⛅', d: '云层较厚，偶尔露脸' },
     bad: { t: '预警/看不到', e: '❄️', d: '云雾或降雪影响视线/路况' }
   };
-  X.TYPE = { stay: '民宿', cafe: '咖啡', food: '餐馆' };
-  X.TYPE_COLOR = { stay: '#2563EB', cafe: '#D97706', food: '#E11D48' };
+  X.TIER = { classic: '大众经典', niche: '小众秘境', wild: '野生机位' };
+  X.TIER_COLOR = { classic: '#2563EB', niche: '#16A34A', wild: '#EA8C00' };
+  X.TYPE = { stay: '特色酒店', food: '特色餐馆', cafe: '宝藏咖啡', shop: '特色好店' };
+  X.TYPE_COLOR = { stay: '#2563EB', food: '#E11D48', cafe: '#D97706', shop: '#7C3AED' };
   X.STAGES = ['待拜访', '已约喝茶', '已实拍', '已摆立牌'];
 
   X.getSpots = () => {
     const posts = store.get('posts', {});
-    return X.SPOTS.map((s) => (posts[s.id] ? { ...s, ...posts[s.id] } : s));
+    const custom = store.get('customSpots', []);
+    const all = [...custom, ...X.SPOTS];
+    return all.map((s) => (posts[s.id] ? { ...s, ...posts[s.id] } : s));
   };
   X.getCmts = (id) => {
-    const spot = X.SPOTS.find((s) => s.id === id);
+    const spot = X.getSpots().find((s) => s.id === id);
     const local = store.get('spotCmts', {})[id] || [];
     return [...(spot?.comments || []), ...local];
   };

@@ -1,6 +1,5 @@
 /* =========================================================
- * 看山实况、路况快讯、G318/S434 动线与川西生存指南
- * 非技术人员直接修改本文件即可更新点位与路况
+ * 景点库（大众经典 / 小众秘境 / 野生机位）+ 实时天气路况 + G318/S434 动线
  * ========================================================= */
 window.XDQ = window.XDQ || {};
 
@@ -8,169 +7,225 @@ window.XDQ.META = {
   updatedAt: "今天 07:20",
   temp: "-6°",
   weather: "晴",
+  weatherMode: "sunny", // sunny | cloudy | snow（控制实时攻略自动切换）
   sunset: "18:12",
   sunrise: "07:54",
-  gonggaProb: 85
+  gonggaProb: 88
 };
 
-// 看山点位：level 可选 good(能看到) / ok(半遮) / bad(看不到/警示)
+// tier: classic(大众经典) | niche(小众秘境) | wild(野生机位)
+// level: good(清晰可见) | ok(半遮/一般) | bad(云雾/警示)
 window.XDQ.SPOTS = [
   {
     id: "yuzixi",
-    name: "鱼子西",
+    tier: "classic",
+    name: "鱼子西观景台",
     area: "甲根坝",
     alt: 4500,
     level: "good",
     img: "assets/spot-yuzixi.jpg",
     text: "云层极薄，日照金山概率 90%+",
     tip: "早 7:30 前或傍晚 17:30 上山，山顶 -12℃ 务必带羽绒服、帽子与手套。",
+    vehicle: "建议SUV / 拼四驱越野",
+    vehicleKey: "suv",
+    signal: "有4G信号",
+    fee: "卫生费 ¥20/人",
+    crowd: "傍晚较拥堵",
+    bestTime: "07:20 日出 / 17:40 日落",
+    pitfall: "最后 6 公里为碎石搓板路，底盘低的轿车雨雪天容易托底，建议镇里拼四驱车上山。",
     by: "山顶观景民宿 · 老扎西",
-    likes: 142,
+    lng: 101.528,
+    lat: 29.895,
+    mx: 112,
+    my: 214,
+    likes: 156,
     comments: [
       { u: "阿林自驾中", e: "🚙", t: "刚到观景台，贡嘎群峰全露，太震撼了！", ts: "12 分钟前" },
-      { u: "川西小鹿", e: "📷", t: "非四驱车慢点开也能上，就是碎石路有点颠", ts: "28 分钟前" }
+      { u: "川西小鹿", e: "📷", t: "拼本地老司机的越野车上去省心多了", ts: "28 分钟前" }
     ]
   },
   {
     id: "gedi",
-    name: "格底拉姆",
+    tier: "classic",
+    name: "格底拉姆 · 天空之城",
     area: "甲根坝",
     alt: 4200,
     level: "ok",
     img: "assets/cover.jpg",
-    text: "贡嘎主峰半遮，阵风吹开时偶尔露全貌",
-    tip: "午后风力 5-6 级体感很冷，车辆切勿停在急弯处，咖啡屋有热姜茶。",
+    text: "贡嘎主峰半遮，阵风吹开时露全貌",
+    tip: "午后风力 5-6 级体感很冷，木屋灯塔旁有热姜茶咖啡屋可避风。",
+    vehicle: "轿车慢开可达",
+    vehicleKey: "sedan",
+    signal: "有4G信号",
+    fee: "卫生费 ¥30/人",
+    crowd: "适中",
+    bestTime: "16:30 - 18:15",
+    pitfall: "日落前 30 分钟山顶停车场车位紧张，建议 16:00 前到达顺便喝杯咖啡等光。",
     by: "格底拉姆咖啡 · 阿秋",
-    likes: 96,
+    lng: 101.540,
+    lat: 29.840,
+    mx: 96,
+    my: 254,
+    likes: 108,
     comments: [
-      { u: "小陈爱拍照", e: "☕", t: "在灯塔旁边等了 20 分钟终于露峰顶了", ts: "22 分钟前" }
-    ]
-  },
-  {
-    id: "zheduo",
-    name: "折多山垭口",
-    area: "折多山",
-    alt: 4298,
-    level: "bad",
-    img: "assets/spot-zheduo.jpg",
-    text: "夜间小雪，康定侧背阴弯道有暗冰",
-    tip: "建议上午 10 点太阳出来后通行，两驱车务必备防滑链，低速控距。",
-    by: "折多山下 · 加油站阿姐",
-    likes: 238,
-    comments: [
-      { u: "川A老司机", e: "⛓️", t: "刚过 K2890，背阴处确实滑，大家千万别急刹", ts: "15 分钟前" }
+      { u: "小陈爱拍照", e: "☕", t: "灯塔和雪山同框太绝了，记得戴防风帽", ts: "22 分钟前" }
     ]
   },
   {
     id: "tagong",
-    name: "塔公草原",
+    tier: "classic",
+    name: "塔公草原 & 木雅金塔",
     area: "塔公草原",
     alt: 3730,
     level: "good",
     img: "assets/spot-tagong.jpg",
-    text: "碧空万里，雅拉雪山与木雅金塔清晰同框",
-    tip: "下午 15:00-17:30 光线最温柔，适合在塔公寺对面二楼喝咖啡拍金顶。",
+    text: "碧空万里，雅拉雪山与金顶清晰同框",
+    tip: "下午 15:00-17:30 顺光最温柔，铺装路极好开，适合顺路体验规范草原骑马。",
+    vehicle: "轿车直达",
+    vehicleKey: "sedan",
+    signal: "5G满格",
+    fee: "草原观景免费 / 寺庙 ¥20",
+    crowd: "宽敞不挤",
+    bestTime: "14:30 - 17:30",
+    pitfall: "路边私人拦车骑马容易中途加价，想骑马请直接看「玩乐」里的明码标价认证马队。",
     by: "塔公 · 雪域咖啡",
-    likes: 118,
+    lng: 101.531,
+    lat: 30.315,
+    mx: 224,
+    my: 56,
+    likes: 132,
     comments: [
-      { u: "旅拍小卓", e: "✨", t: "今天光线绝美，藏装出片率 100%", ts: "34 分钟前" }
+      { u: "旅拍小卓", e: "✨", t: "今天光线绝美，雅拉主峰一丝云都没有", ts: "34 分钟前" }
+    ]
+  },
+  {
+    id: "gunong",
+    tier: "niche",
+    name: "姑弄村溪谷草甸",
+    area: "姑弄村",
+    alt: 3500,
+    level: "good",
+    img: "assets/cover.jpg",
+    text: "人少安静，溪流倒影直面雅拉雪山",
+    tip: "离新都桥镇仅 15 分钟车程，极适合晒太阳喝咖啡、体验新手溪谷慢骑。",
+    vehicle: "轿车直达",
+    vehicleKey: "sedan",
+    signal: "信号较弱",
+    fee: "免费（部分草甸停车 ¥10）",
+    crowd: "极少 · 清静",
+    bestTime: "09:30 - 11:30 / 15:30 - 17:30",
+    pitfall: "村里小路会车较窄，切勿把车直接开进湿地草皮，请停在硬化碎石区。",
+    by: "姑弄小院 · 卓玛",
+    lng: 101.470,
+    lat: 30.085,
+    mx: 158,
+    my: 114,
+    likes: 174,
+    comments: [
+      { u: "露营阿凯", e: "⛺", t: "比塔公清静太多了，听着溪水看雪山发呆一下午", ts: "19 分钟前" }
+    ]
+  },
+  {
+    id: "balang",
+    tier: "niche",
+    name: "八郎生都村 360° 观景台",
+    area: "塔公草原",
+    alt: 4100,
+    level: "good",
+    img: "assets/spot-tagong.jpg",
+    text: "360° 无遮挡同时看贡嘎与雅拉雪山",
+    tip: "比鱼子西人少一半！山顶风大但停车位充足，日落时粉色余晖绝美。",
+    vehicle: "轿车慢开可达",
+    vehicleKey: "sedan",
+    signal: "有4G信号",
+    fee: "卫生费 ¥20/人",
+    crowd: "人少 · 好停车",
+    bestTime: "16:30 - 18:20",
+    pitfall: "从塔公拐上盘山土路有几处连续发卡弯，下山天黑请开近光灯慢行。",
+    by: "新都桥本地向导 · 顿珠",
+    lng: 101.568,
+    lat: 30.285,
+    mx: 264,
+    my: 86,
+    likes: 119,
+    comments: []
+  },
+  {
+    id: "wild_forest",
+    tier: "wild",
+    name: "甲根坝冷杉林野生雪山垭口",
+    area: "甲根坝",
+    alt: 4050,
+    level: "good",
+    img: "assets/cover.jpg",
+    text: "本地牧民采菌小路，森林直通贡嘎雪峰",
+    tip: "零商业化、完全免费！森林尽头是一条通向雪山的牧道，极具电影感。",
+    vehicle: "必须四驱 + 高底盘",
+    vehicleKey: "4wd",
+    signal: "📵 无信号（需提前离线）",
+    fee: "免费 · 无痕游览",
+    crowd: "几乎无人",
+    bestTime: "10:00 - 15:00",
+    pitfall: "全程无补给无信号！两驱轿车严禁硬闯，请提前收藏本页离线坐标并带走全部垃圾。",
+    by: "新都桥本地发起人 · 实地勘点",
+    lng: 101.508,
+    lat: 29.878,
+    mx: 138,
+    my: 244,
+    likes: 268,
+    comments: [
+      { u: "坦克300车主", e: "🏔️", t: "真的一个游客都没有，森林+雪山太顶了，已带走所有垃圾", ts: "40 分钟前" }
+    ]
+  },
+  {
+    id: "zheduo",
+    tier: "classic",
+    name: "折多山垭口（进山路况点）",
+    area: "折多山",
+    alt: 4298,
+    level: "bad",
+    img: "assets/spot-zheduo.jpg",
+    text: "夜间降雪，康定侧背阴弯道有暗冰",
+    tip: "建议上午 10 点太阳晒化暗冰后通行，两驱车后备箱务必备防滑链。",
+    vehicle: "需防滑链 / 谨慎慢行",
+    vehicleKey: "sedan",
+    signal: "有4G信号",
+    fee: "免费（G318 国道）",
+    crowd: "上午易缓行",
+    bestTime: "10:30 - 15:30 通行",
+    pitfall: "垭口海拔骤升易高反，拍照别超过 15 分钟，不要剧烈跑跳。",
+    by: "折多山下 · 加油站阿姐",
+    lng: 101.796,
+    lat: 30.077,
+    mx: 306,
+    my: 186,
+    likes: 242,
+    comments: [
+      { u: "川A老司机", e: "⛓️", t: "刚过 K2890，背阴处确实滑，大家千万别急刹", ts: "15 分钟前" }
     ]
   }
 ];
 
-// 路况与补给快讯
 window.XDQ.NEWS = [
   { type: "warn", tag: "暗冰预警", text: "折多山康定侧 K2890-K2896 背阴弯道有暗冰，建议 10:00 后通过" },
-  { type: "ok", tag: "补给正常", text: "新都桥镇中石油正常营业，国家电网快充桩 4/6 空闲" },
-  { type: "info", tag: "天气提醒", text: "今晚 20:00 后塔公方向可能有零星小雪，次日晨雾概率低" }
+  { type: "ok", tag: "补给正常", text: "新都桥镇中石油正常营业，国网 120kW 快充桩空闲 4/6" },
+  { type: "info", tag: "天气趋势", text: "今天白天晴好日照金山概率高，今晚 20:00 后塔公可能有零星小雪" }
 ];
 
-// G318 -> S434 自驾动线节点（用于海拔图、路线时间轴与 SVG 动线地图）
 window.XDQ.ROUTE = [
-  {
-    id: "r-zheduo",
-    name: "折多山",
-    road: "G318",
-    alt: 4298,
-    km: 0,
-    drive: "起点",
-    status: "warn",
-    statusText: "背阴有暗冰",
-    desc: "康巴第一关 · 翻过垭口即入摄影天堂",
-    lng: 101.796,
-    lat: 30.077,
-    mx: 302,
-    my: 186
-  },
-  {
-    id: "r-xdq",
-    name: "新都桥镇",
-    road: "G318",
-    alt: 3460,
-    km: 40,
-    drive: "约 55 分钟",
-    status: "ok",
-    statusText: "路况畅通",
-    desc: "吃住补给核心中枢 · 供氧民宿与快充桩集中",
-    lng: 101.493,
-    lat: 30.050,
-    mx: 184,
-    my: 176
-  },
-  {
-    id: "r-gunong",
-    name: "姑弄村",
-    road: "S434",
-    alt: 3500,
-    km: 46,
-    drive: "约 15 分钟",
-    status: "ok",
-    statusText: "路况畅通",
-    desc: "溪流藏寨与野营草甸 · 直面雅拉雪山",
-    lng: 101.470,
-    lat: 30.085,
-    mx: 162,
-    my: 118
-  },
-  {
-    id: "r-tagong",
-    name: "塔公草原",
-    road: "S434",
-    alt: 3730,
-    km: 75,
-    drive: "约 45 分钟",
-    status: "ok",
-    statusText: "晴 · 视野佳",
-    desc: "塔公寺金顶、木雅大寺与雅拉雪山全景",
-    lng: 101.531,
-    lat: 30.315,
-    mx: 222,
-    my: 62
-  },
-  {
-    id: "r-jiagenba",
-    name: "甲根坝",
-    road: "S215",
-    alt: 3600,
-    km: 60,
-    drive: "约 40 分钟",
-    status: "ok",
-    statusText: "通鱼子西/格底拉姆",
-    desc: "通往鱼子西、格底拉姆观景台的必经藏乡",
-    lng: 101.522,
-    lat: 29.860,
-    mx: 116,
-    my: 248
-  }
+  { id: "r-zheduo", name: "折多山", road: "G318", alt: 4298, km: 0, drive: "起点", status: "warn", statusText: "背阴有暗冰", desc: "康巴第一关 · 翻过垭口即入摄影天堂", lng: 101.796, lat: 30.077, mx: 306, my: 186 },
+  { id: "r-xdq", name: "新都桥镇", road: "G318", alt: 3460, km: 40, drive: "约 55 分钟", status: "ok", statusText: "路况畅通", desc: "吃住逛补给中枢 · 供氧酒店与快充桩集中", lng: 101.493, lat: 30.050, mx: 184, my: 176 },
+  { id: "r-gunong", name: "姑弄村", road: "S434", alt: 3500, km: 46, drive: "约 15 分钟", status: "ok", statusText: "路况畅通", desc: "小众溪流藏寨 · 新手规范骑马首选", lng: 101.470, lat: 30.085, mx: 158, my: 114 },
+  { id: "r-tagong", name: "塔公草原", road: "S434", alt: 3730, km: 75, drive: "约 45 分钟", status: "ok", statusText: "晴 · 视野佳", desc: "雅拉雪山金顶同框 · 草原伴骑与藏装旅拍", lng: 101.531, lat: 30.315, mx: 224, my: 56 },
+  { id: "r-jiagenba", name: "甲根坝", road: "S215", alt: 3600, km: 60, drive: "约 40 分钟", status: "ok", statusText: "通鱼子西/格底拉姆", desc: "看贡嘎主峰与野生冷杉林秘境通道", lng: 101.522, lat: 29.860, mx: 116, my: 248 }
 ];
 
-// 川西自驾生存清单（可勾选持久化）
 window.XDQ.SURVIVAL = [
   { id: "c1", title: "防滑链（后备箱常备）", sub: "11 月至次年 4 月翻折多山/高尔寺山必备" },
-  { id: "c2", title: "提前离线收藏吃住咖店铺", sub: "进姑弄村、鱼子西盘山路经常无 4G/5G 信号" },
-  { id: "c3", title: "高反与保暖装备", sub: "葡萄糖口服液、便携氧气、防风羽绒服、墨镜" },
-  { id: "c4", title: "电车电量保持 40% 以上", sub: "低温续航打 7 折，优先在新都桥镇快充补满" },
-  { id: "c5", title: "确认餐馆春节/淡季营业", sub: "川西淡季很多店不定时休业，出发前先看营业绿标" }
+  { id: "c2", title: "提前离线收藏景点与店铺", sub: "进姑弄村、野生森林垭口经常无手机信号" },
+  { id: "c3", title: "高反与防风保暖装备", sub: "葡萄糖、便携氧气、羽绒服、墨镜、手套" },
+  { id: "c4", title: "电车电量保持 40% 以上", sub: "高原低温续航打 7 折，优先在新都桥镇快充补满" },
+  { id: "c5", title: "确认餐馆淡季/春节营业", sub: "出行前先看「吃住逛」绿标，避免吃闭门羹" }
 ];
 
 window.XDQ.SUPPLY = [
