@@ -79,8 +79,8 @@
           <div class="cell"><input class="ipt" id="memoName" placeholder="商家或马队名称" /></div>
           <div class="cell" style="gap:8px">
             <select id="memoType" class="ipt" style="width:auto;font-weight:600">
-              <option value="民宿">🏨 民宿</option><option value="餐馆">🍲 餐馆</option>
-              <option value="咖啡">☕ 咖啡</option><option value="好店">🛍️ 好店</option><option value="马队">🐎 骑马</option>
+              <option value="民宿">民宿</option><option value="餐馆">餐馆</option>
+              <option value="咖啡">咖啡</option><option value="好店">好店</option><option value="马队">骑马</option>
             </select>
             <select id="memoStage" class="ipt" style="width:auto;color:var(--blue);font-weight:600">
               <option value="0">待拜访</option><option value="1">已约喝茶</option><option value="2">已实拍</option><option value="3">已摆立牌</option>

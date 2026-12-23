@@ -28,7 +28,7 @@
     const areas = ['all', ...X.ROUTE.map((r) => r.name)];
     $('#routeFilter').innerHTML = areas.map((a) => `
       <button class="rf-btn ${state.area === a ? 'on' : ''}" data-area="${esc(a)}">
-        ${a === 'all' ? '🛣️ 全部沿线' : esc(a)}
+        ${a === 'all' ? '全部沿线' : esc(a)}
       </button>`).join('');
   }
 
@@ -37,7 +37,7 @@
     const allTags = [...new Set(pool.flatMap((s) => s.tags))];
     [...state.tags].forEach((t) => { if (!allTags.includes(t)) state.tags.delete(t); });
     $('#tagChips').innerHTML =
-      `<button class="chip green ${state.onlyOpen ? 'on' : ''}" data-open-toggle>🟢 只看营业/有房</button>` +
+      `<button class="chip green ${state.onlyOpen ? 'on' : ''}" data-open-toggle>只看营业 / 有房</button>` +
       allTags.map((t) => `<button class="chip blue ${state.tags.has(t) ? 'on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('');
   }
 
@@ -45,8 +45,8 @@
     const favs = X.getFavs();
     if (!list.length) {
       $('#placesListWrap').innerHTML = state.cat === 'fav' && !favs.length
-        ? '<div class="empty"><div class="e">🤍</div><b>还没有离线收藏</b><p>点店铺右上角 ♡ 收藏，进山无信号时也能查地址与微信</p></div>'
-        : '<div class="empty"><div class="e">🏔️</div><b>暂无符合条件的店铺</b><p>试试切换沿线区域或取消部分标签</p></div>';
+        ? '<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M12 20.4s-7.6-4.6-9.5-9.4C1.2 7.5 3.6 4.2 7 4.2c2.1 0 3.8 1.2 5 2.9 1.2-1.7 2.9-2.9 5-2.9 3.4 0 5.8 3.3 4.5 6.8-1.9 4.8-9.5 9.4-9.5 9.4z"/></svg></div><b>还没有离线收藏</b><p>点店铺右上角心形收藏，进山无信号时也能查地址与微信</p></div>'
+        : '<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M3 19l6-11 4 7 3-5 5 9z"/></svg></div><b>暂无符合条件的店铺</b><p>试试切换沿线区域或取消部分标签</p></div>';
       return;
     }
     $('#placesListWrap').innerHTML = list.map((s, i) => {
@@ -59,7 +59,7 @@
           </div>
           <div class="sc-cap">
             <b>${esc(s.name)}</b>
-            <small>📍 ${esc(s.area)} · ${X.TYPE[s.type]} · 海拔 ${s.alt}m</small>
+            <small>${esc(s.area)} · ${X.TYPE[s.type]} · 海拔 ${s.alt}m</small>
           </div>
           ${s.pass ? '<span class="sc-pass">风物卡</span>' : ''}
         </div>
@@ -71,7 +71,7 @@
           <div class="sc-tags">${s.tags.slice(0, 3).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
           <span class="sc-price">${esc(s.price)}</span>
         </div>
-        ${s.highlight ? `<div class="shop-highlight">💬 ${esc(s.highlight)}</div>` : ''}
+        ${s.highlight ? `<div class="shop-highlight">${esc(s.highlight)}</div>` : ''}
       </article>`;
     }).join('');
   }
@@ -113,7 +113,7 @@
             <button class="btn tinted sm" data-map-nav="${sel.id}">一键导航</button>
           </div>
         </div>
-      </div>` : '<div class="empty"><div class="e">🗺️</div><b>当前筛选无标注店铺</b></div>';
+      </div>` : '<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></div><b>当前筛选无标注店铺</b></div>';
   }
 
   function render() {

@@ -115,9 +115,9 @@
     bad: { t: '预警/看不到', e: '❄️', d: '云雾或降雪影响视线/路况' }
   };
   X.TIER = { classic: '大众经典', niche: '小众秘境', wild: '野生机位' };
-  X.TIER_COLOR = { classic: '#2563EB', niche: '#16A34A', wild: '#EA8C00' };
+  X.TIER_COLOR = { classic: '#1E4E8C', niche: '#1E6B52', wild: '#B45309' };
   X.TYPE = { stay: '特色酒店', cafe: '宝藏咖啡', food: '特色餐馆', shop: '特色好店' };
-  X.TYPE_COLOR = { stay: '#2563EB', cafe: '#D97706', food: '#E11D48', shop: '#7C3AED' };
+  X.TYPE_COLOR = { stay: '#1E4E8C', cafe: '#B45309', food: '#9F1239', shop: '#5B21B6' };
   X.STAGES = ['待拜访', '已约喝茶', '已实拍', '已摆立牌'];
 
   // 读取带实时状态更新的景点

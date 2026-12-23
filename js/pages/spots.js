@@ -20,7 +20,7 @@
 
   function renderList(list) {
     if (!list.length) {
-      $('#spotsListWrap').innerHTML = '<div class="empty"><div class="e">🧭</div><b>该筛选下暂无点位</b><p>试试切换分类，或点右上角「+ 传新点位」添加本地机位</p></div>';
+      $('#spotsListWrap').innerHTML = '<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></div><b>该筛选下暂无点位</b><p>试试切换分类，或点右上角「传新点位」添加本地机位</p></div>';
       return;
     }
     $('#spotsListWrap').innerHTML = list.map((s, i) => `
@@ -28,18 +28,18 @@
         <div class="sc-cover" style="background-image:url('${s.img}')">
           <div class="sc-top">
             <span class="tier-badge ${s.tier}">${X.TIER[s.tier]}</span>
-            <span class="sc-status"><i class="${s.level === 'bad' ? 'off' : ''}"></i>${X.LEVEL[s.level].e} ${X.LEVEL[s.level].t}</span>
+            <span class="sc-status"><i class="${s.level === 'bad' ? 'off' : ''}"></i>${X.LEVEL[s.level].t}</span>
           </div>
           <div class="sc-cap">
             <b>${esc(s.name)}</b>
-            <small>📍 ${esc(s.area)} · 海拔 ${s.alt}m · ${esc(s.text)}</small>
+            <small>${esc(s.area)} · 海拔 ${s.alt}m · ${esc(s.text)}</small>
           </div>
         </div>
         <div class="spot-meta-grid">
-          <span class="${s.vehicleKey === '4wd' ? 'warn' : ''}">🚗 ${esc(s.vehicle)}</span>
-          <span class="${(s.signal || '').includes('无信号') ? 'warn' : ''}">📶 ${esc(s.signal)}</span>
-          <span>🎫 ${esc(s.fee)}</span>
-          <span>⏰ ${esc(s.bestTime || '全天')}</span>
+          <span class="${s.vehicleKey === '4wd' ? 'warn' : ''}">${esc(s.vehicle)}</span>
+          <span class="${(s.signal || '').includes('无信号') ? 'warn' : ''}">${esc((s.signal || '').replace('📵 ', ''))}</span>
+          <span>${esc(s.fee)}</span>
+          <span>${esc(s.bestTime || '全天')}</span>
         </div>
       </article>`).join('');
   }

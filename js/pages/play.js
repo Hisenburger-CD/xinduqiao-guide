@@ -24,7 +24,7 @@
           </div>
           <div class="hc-cap">
             <b>${esc(h.name)}</b>
-            <small>📍 ${esc(h.area)} · ${esc(h.level)}</small>
+            <small>${esc(h.area)} · ${esc(h.level)}</small>
           </div>
         </div>
         <div class="hc-body">
@@ -88,9 +88,15 @@
   }
 
   function renderServices() {
+    const SVC_SVG = {
+      svc1: '<svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6h9L18 17M4 14h16v3H4z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>',
+      svc3: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="14" r="3.2"/></svg>',
+      svc4: '<svg viewBox="0 0 24 24"><path d="M12 12 4 6m8 6 8-6m-8 6-8 6m8-6 8 6"/><circle cx="12" cy="12" r="2.2"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg>',
+      svc5: '<svg viewBox="0 0 24 24"><path d="M12 3c2.8 3.2 5 6.2 5 9.2a5 5 0 0 1-10 0c0-1.9.9-3.9 2.3-5.6.3 1.4 1.2 2.2 2.2 2.4-.5-2.1-.2-4.2.5-6z"/></svg>'
+    };
     $('#serviceList').innerHTML = X.SERVICES.map((s) => `
       <div class="svc-card">
-        <span class="svc-ico">${s.emoji}</span>
+        <span class="svc-ico">${SVC_SVG[s.id] || SVC_SVG.svc1}</span>
         <div class="svc-body">
           <h4>${esc(s.name)}<span class="svc-tag">${esc(s.badge)}</span></h4>
           <p>${esc(s.desc)}</p>

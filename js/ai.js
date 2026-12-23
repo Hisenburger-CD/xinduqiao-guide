@@ -16,11 +16,11 @@
   let history = [
     {
       role: 'assistant',
-      content: '扎西德勒！我是「此刻·新都桥」AI 顾问 ✨\n\n我已同步全镇**实时房态、咖啡排队、天气路况、大众/小众/野生机位和认证骑马队**数据。直接告诉我你的车型、预算或想玩什么，我来给你定制推荐！',
+      content: '扎西德勒，我是「此刻·新都桥」本地 AI 顾问。\n\n我已同步全镇**实时房态、咖啡排队、天气路况、大众/小众/野生机位和认证骑马队**数据。直接告诉我你的车型、预算或想玩什么，我来给你定制推荐。',
       recs: [
-        { type: 'shop', id: 's1', label: '🏨 雪山之窗 · 有房' },
-        { type: 'shop', id: 'c1', label: '☕ 此刻咖啡 · 免排队' },
-        { type: 'horse', id: 'h1', label: '🐎 姑弄规范骑马 ¥120' }
+        { type: 'shop', id: 's1', label: '雪山之窗 · 有房' },
+        { type: 'shop', id: 'c1', label: '此刻咖啡 · 免排队' },
+        { type: 'horse', id: 'h1', label: '姑弄规范骑马 ¥120' }
       ]
     }
   ];
@@ -57,15 +57,15 @@ ${horses}`;
     };
     X.getShops().forEach((s) => {
       const key = s.name.split('·')[0].trim();
-      if (text.includes(s.name) || text.includes(key)) push('shop', s.id, `${s.type === 'stay' ? '🏨' : s.type === 'cafe' ? '☕' : s.type === 'food' ? '🍲' : '🛍️'} ${key} · ${s.live?.short || ''}`);
+      if (text.includes(s.name) || text.includes(key)) push('shop', s.id, `${key} · ${s.live?.short || X.TYPE[s.type]}`);
     });
     X.getSpots().forEach((s) => {
       const key = s.name.replace(/观景台|（.*）|·.*/g, '').trim();
-      if (text.includes(s.name) || text.includes(key)) push('spot', s.id, `🏔️ ${key} · ${X.LEVEL[s.level].t}`);
+      if (text.includes(s.name) || text.includes(key)) push('spot', s.id, `${key} · ${X.LEVEL[s.level].t}`);
     });
     X.HORSE_ROUTES.forEach((h) => {
       const key = h.name.split('·')[0].trim();
-      if (text.includes(h.name) || text.includes(key) || (text.includes('骑马') && text.includes(h.area))) push('horse', h.id, `🐎 ${key} ¥${h.price}`);
+      if (text.includes(h.name) || text.includes(key) || (text.includes('骑马') && text.includes(h.area))) push('horse', h.id, `${key} ¥${h.price}`);
     });
     return recs;
   }
@@ -80,7 +80,7 @@ ${horses}`;
       const stays = shops.filter((s) => s.type === 'stay' && s.live?.code !== 'full');
       parts.push('为你查了此刻各家特色民宿的**实时房态**：\n' + stays.map((s) => `• **${s.name}**（${s.area} · ${s.price}）：${s.live.label}。${s.highlight}`).join('\n'));
       const closed = shops.filter((s) => s.type === 'stay' && s.live?.code === 'full');
-      if (closed.length) parts.push(`⚠️ 避坑提示：${closed.map((s) => s.name).join('、')}目前「${closed[0].live.short}」，别跑空哦。`);
+      if (closed.length) parts.push(`避坑提示：${closed.map((s) => s.name).join('、')}目前「${closed[0].live.short}」，避免跑空。`);
     } else if (/咖啡|排队|下午茶|喝|窗位/.test(t)) {
       const cafes = shops.filter((s) => s.type === 'cafe');
       parts.push('刚核对完新都桥沿线咖啡馆的**实时排队与座位**：\n' + cafes.map((s) => `• **${s.name}**（${s.area}）：${s.live.label} — ${s.live.detail}`).join('\n'));
@@ -96,7 +96,7 @@ ${horses}`;
       const is4wd = /四驱|越野|suv|坦克/.test(t);
       const isEv = /电车|新能源|充电/.test(t);
       const g = spots.find((s) => s.id === 'gunong'), tg = spots.find((s) => s.id === 'tagong'), wd = spots.find((s) => s.id === 'wild_forest');
-      parts.push(`结合今天新都桥实时天气（${X.META.temp} ${X.META.weather}，日落金山 ${X.META.sunset}）与路况，给你排一条顺路不走回头线的玩法：\n1. 上午先去小众的 **${g.name}**（${g.vehicle}，人少好拍）体验 **姑弄村溪谷草甸** ¥120 规范慢骑；\n2. 午后走柏油路去 **${tg.name}** 看雅拉雪山，在 **雪域二楼**（免排队）拍金顶同框；\n3. 傍晚日落：${is4wd ? `你是四驱车，强烈推荐解锁 **${wd.name}**（零商业化原始冷杉林雪山）！` : '建议在镇上拼四驱越野上 **鱼子西观景台** 看 90% 概率日照金山，轿车别硬冲碎石路。'}\n${isEv ? '⚡ 电车提醒：新都桥镇国网 120kW 快充当前空闲 4 根，先充到 80% 再出发！' : '🍲 晚上回镇上直接吃 **阿妈高原牦牛肉汤锅**（免等位），暖透全身！'}`);
+      parts.push(`结合今天新都桥实时天气（${X.META.temp} ${X.META.weather}，日落金山 ${X.META.sunset}）与路况，给你排一条顺路不走回头线的玩法：\n1. 上午先去小众的 **${g.name}**（${g.vehicle}，人少好拍）体验 **姑弄村溪谷草甸** ¥120 规范慢骑；\n2. 午后走柏油路去 **${tg.name}** 看雅拉雪山，在 **雪域二楼**（免排队）拍金顶同框；\n3. 傍晚日落：${is4wd ? `你是四驱车，强烈推荐解锁 **${wd.name}**（零商业化原始冷杉林雪山）！` : '建议在镇上拼四驱越野上 **鱼子西观景台** 看 90% 概率日照金山，轿车别硬冲碎石路。'}\n${isEv ? '电车提醒：新都桥镇国网 120kW 快充当前空闲 4 根，先充到 80% 再出发。' : '晚餐推荐：回镇上直接吃 **阿妈高原牦牛肉汤锅**（免等位），暖透全身。'}`);
     }
     const content = parts.join('\n\n');
     return { content, recs: extractRecs(content) };
@@ -226,16 +226,16 @@ ${horses}`;
     X.UI.openSheet(`
       <div class="sheet-head">
         <button class="link" data-close>关闭</button>
-        <h3>✨ 此刻 AI 顾问</h3>
-        <button class="link" id="btnAiCfg">⚙️ API</button>
+        <h3>此刻 AI 顾问</h3>
+        <button class="link" id="btnAiCfg">API 设置</button>
       </div>
       <div class="ai-wrap">
         <div class="ai-status-bar">
-          <span>${hasKey ? '🟢 已连接个人 DeepSeek API' : '⚡ DeepSeek 就绪（当前实时本地推荐 / 可点右上角配置 Key）'}</span>
-          <button id="btnAiClear" style="color:var(--blue);font-weight:600">清空</button>
+          <span>${hasKey ? '已连接个人 DeepSeek 模型' : 'DeepSeek 就绪 · 当前使用实时本地引擎（可点右上角配 Key）'}</span>
+          <button id="btnAiClear" style="color:var(--alpine);font-weight:600">清空</button>
         </div>
         <div class="ai-msgs" id="aiMsgs"></div>
-        ${history.length <= 1 ? `<div class="ai-prompts" id="aiPrompts">${QUICK_PROMPTS.map((q) => `<button class="ai-prompt-btn" data-qp="${esc(q)}">💬 ${esc(q)}</button>`).join('')}</div>` : ''}
+        ${history.length <= 1 ? `<div class="ai-prompts" id="aiPrompts">${QUICK_PROMPTS.map((q) => `<button class="ai-prompt-btn" data-qp="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
         <div class="ai-input-bar">
           <input id="aiInput" placeholder="问房态、不排队咖啡、路线或骑马…" maxlength="160" />
           <button class="ai-send pressable" id="aiSend">发送</button>
@@ -291,8 +291,41 @@ ${horses}`;
   }
 
   function init() {
-    const orb = $('#aiOrb');
-    if (orb) orb.onclick = () => open();
+    const orb = $('#aiOrb'), stage = $('#stage');
+    if (!orb || !stage) return;
+    let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+
+    orb.addEventListener('pointerdown', (e) => {
+      const sr = stage.getBoundingClientRect(), or = orb.getBoundingClientRect();
+      sx = e.clientX; sy = e.clientY;
+      ox = or.left - sr.left; oy = or.top - sr.top;
+      dragging = true; moved = false;
+      orb.setPointerCapture(e.pointerId);
+    });
+    orb.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) < 7) return;
+      moved = true;
+      orb.classList.add('dragging');
+      const sr = stage.getBoundingClientRect();
+      const nx = Math.max(8, Math.min(sr.width - 62, ox + dx));
+      const ny = Math.max(58, Math.min(sr.height - 122, oy + dy));
+      orb.style.right = 'auto'; orb.style.bottom = 'auto';
+      orb.style.left = nx + 'px'; orb.style.top = ny + 'px';
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false; orb.classList.remove('dragging');
+      if (!moved) { open(); return; }
+      // 磁吸贴边回弹
+      const sr = stage.getBoundingClientRect(), or = orb.getBoundingClientRect();
+      const cx = (or.left - sr.left) + or.width / 2;
+      orb.style.left = (cx < sr.width / 2 ? 14 : sr.width - 68) + 'px';
+      haptic(6);
+    };
+    orb.addEventListener('pointerup', end);
+    orb.addEventListener('pointercancel', end);
   }
 
   X.AI = { init, open };

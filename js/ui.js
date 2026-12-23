@@ -132,18 +132,18 @@
         <div class="detail-hero-cap">
           <span class="tier-badge ${s.tier}" style="margin-bottom:6px;display:inline-block">${X.TIER[s.tier]}</span>
           <h2>${esc(s.name)}</h2>
-          <p>📍 ${esc(s.area)} · 海拔 ${s.alt}m</p>
+          <p>${esc(s.area)} · 海拔 ${s.alt}m</p>
         </div>
       </div>
 
       <!-- 实时景点看山与拥堵看板 -->
       <div class="live-board ${lvCode}">
         <div class="lb-top">
-          <span class="lb-badge"><i class="lb-dot"></i>LIVE · ${X.LEVEL[s.level].e} ${X.LEVEL[s.level].t}（${esc(s.crowd || '适中')}）</span>
+          <span class="lb-badge"><i class="lb-dot"></i>LIVE · ${X.LEVEL[s.level].t}（${esc(s.crowd || '适中')}）</span>
           <span class="lb-time">${fmtTime(s.ts)}</span>
         </div>
-        <p class="lb-detail"><b>${esc(s.text)}</b><br/>💡 ${esc(s.tip)}</p>
-        <div class="lb-demo"><span>信息由 ${esc(s.by)} 核实</span><button id="spQuickUpdate">📷 更新实况</button></div>
+        <p class="lb-detail"><b>${esc(s.text)}</b><br/>贴士：${esc(s.tip)}</p>
+        <div class="lb-demo"><span>信息由 ${esc(s.by)} 核实</span><button id="spQuickUpdate">更新实况 →</button></div>
       </div>
 
       <div class="stat3">
@@ -157,11 +157,11 @@
         <div class="spec-item"><small>当前人流拥堵</small><b>${esc(s.crowd || '适中')}</b></div>
       </div>
       <div class="group pad" style="margin-top:10px;border-left:3px solid var(--orange)">
-        <p style="font-size:13px;line-height:1.6"><b>⚠️ 本地人避坑：</b>${esc(s.pitfall || '高原温差大，注意保暖防高反。')}</p>
+        <p style="font-size:13px;line-height:1.6"><b>本地人避坑：</b>${esc(s.pitfall || '高原温差大，注意保暖防高反。')}</p>
       </div>
       <div style="display:flex;gap:8px;padding:14px 16px 0">
         <button class="btn tinted pressable" style="flex:1" id="spNearbyBtn">附近吃住逛</button>
-        <button class="btn ghost pressable" style="flex:1" id="spAskAi">✨ 问 AI 怎么去</button>
+        <button class="btn ghost pressable" style="flex:1" id="spAskAi">问 AI 怎么去</button>
       </div>
       <div class="cta-bar">
         <div class="p"><small>${esc(s.area)} · ${s.alt}m</small><b>${esc(s.fee || '免费')}</b></div>
@@ -218,7 +218,7 @@
       <div class="group pad"><p style="font-size:14px;line-height:1.65">${esc(s.desc)}</p></div>
       <div class="group-label">亮点标签</div>
       <div class="chip-row" style="padding-top:2px">${s.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>
-      ${s.pass ? `<div style="margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(120deg,#B8561A,#E8963A);color:#fff;display:flex;align-items:center;gap:10px;cursor:pointer" id="jumpPassBanner"><span style="font-size:24px">🎫</span><div style="flex:1"><b style="display:block;font-size:14px">本店支持新都桥风物卡核销</b><span style="font-size:12px;opacity:.88">点击去「玩乐 · 风物卡」核销立减 →</span></div></div>` : ''}
+      ${s.pass ? `<div style="margin:12px 16px 0;padding:13px 15px;border-radius:16px;background:linear-gradient(135deg,#6E2E12,#A8551D,#D68438);color:#fff;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 10px 24px -12px rgba(120,52,16,.55)" id="jumpPassBanner"><span style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none"><svg style="width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a2 2 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a2 2 0 0 0 0-3z"/><path d="M13 7v10"/></svg></span><div style="flex:1"><b style="display:block;font-size:14px">本店支持新都桥风物卡核销</b><span style="font-size:12px;opacity:.86">轻点前往「玩乐 · 风物卡」核销立减 →</span></div></div>` : ''}
       <div class="cta-bar">
         <div class="p"><small>${s.type === 'stay' ? '直连老板 · 省平台差价' : '明码标价 · 拒绝宰客'}</small><b>${esc(s.price)}</b></div>
         <button class="btn ink pressable" data-act="wx">${s.type === 'stay' ? '微信直订锁房' : '加老板微信'} →</button>
@@ -232,13 +232,13 @@
     // 商家 1 秒更新房态 / 排队状态演示
     $('#btnDemoLiveState').onclick = () => {
       const presets = s.type === 'stay' ? [
-        { text: '🟢 今日有房（剩 3 间观景房）', data: { code: 'ok', label: '今日有房 · 观景房剩 3 间', short: '有房 · 剩3间', detail: '观景大床与标间均有空房，地暖与弥散供氧全天开启。', open: true, updated: '刚刚老板更新' } },
-        { text: '🟡 房态紧张（仅剩 1 间尾房）', data: { code: 'warn', label: '房态紧张 · 仅剩 1 间尾房', short: '仅剩1间尾房', detail: '今晚仅余最后一间尾房，建议立即复制微信号锁房。', open: true, updated: '刚刚老板更新' } },
-        { text: '🔴 今日已满房（可约明天）', style: 'destructive', data: { code: 'full', label: '今日已满房 · 可预约明日', short: '今日已满房', detail: '今晚全部房间已订满，明日还有 4 间空房，可加微信预留。', open: true, updated: '刚刚老板更新' } }
+        { text: '今日有房（剩 3 间观景房）', data: { code: 'ok', label: '今日有房 · 观景房剩 3 间', short: '有房 · 剩3间', detail: '观景大床与标间均有空房，地暖与弥散供氧全天开启。', open: true, updated: '刚刚老板更新' } },
+        { text: '房态紧张（仅剩 1 间尾房）', data: { code: 'warn', label: '房态紧张 · 仅剩 1 间尾房', short: '仅剩1间尾房', detail: '今晚仅余最后一间尾房，建议立即复制微信号锁房。', open: true, updated: '刚刚老板更新' } },
+        { text: '今日已满房（可约明天）', style: 'destructive', data: { code: 'full', label: '今日已满房 · 可预约明日', short: '今日已满房', detail: '今晚全部房间已订满，明日还有 4 间空房，可加微信预留。', open: true, updated: '刚刚老板更新' } }
       ] : [
-        { text: '🟢 无需排队（靠窗/堂食空闲）', data: { code: 'ok', label: '无需排队 · 靠窗位空闲', short: '免排队 · 有空位', detail: '当前到店直接入座，室内暖气足，无需等位。', open: true, updated: '刚刚老板更新' } },
-        { text: '🟡 少量等位（约等 10-15 分钟）', data: { code: 'warn', label: '少量等位 · 约等 10-15 分钟', short: '等位约15分', detail: '热门光线/饭点时段小忙，预计等位 10-15 分钟。', open: true, updated: '刚刚老板更新' } },
-        { text: '🔴 当前满座排队中 / 暂停接单', style: 'destructive', data: { code: 'full', label: '当前满座 · 排队 25 分钟+', short: '满座排队中', detail: '此刻店内已满座，建议先去周边逛逛或联系老板提前拿号。', open: true, updated: '刚刚老板更新' } }
+        { text: '无需排队（靠窗/堂食空闲）', data: { code: 'ok', label: '无需排队 · 靠窗位空闲', short: '免排队 · 有空位', detail: '当前到店直接入座，室内暖气足，无需等位。', open: true, updated: '刚刚老板更新' } },
+        { text: '少量等位（约等 10-15 分钟）', data: { code: 'warn', label: '少量等位 · 约等 10-15 分钟', short: '等位约15分', detail: '热门光线/饭点时段小忙，预计等位 10-15 分钟。', open: true, updated: '刚刚老板更新' } },
+        { text: '当前满座排队中 / 暂停接单', style: 'destructive', data: { code: 'full', label: '当前满座 · 排队 25 分钟+', short: '满座排队中', detail: '此刻店内已满座，建议先去周边逛逛或联系老板提前拿号。', open: true, updated: '刚刚老板更新' } }
       ];
       actionSheet(`更新「${s.name}」${liveTitle}`, presets.map((p) => ({
         text: p.text, style: p.style,
@@ -268,7 +268,8 @@
       <div class="group-label">1. 上传好看的实拍大图</div>
       <label class="upload-box" id="insUploadBox">
         <input type="file" id="insFile" accept="image/*" hidden />
-        <span>📷 从手机相册选一张川西大片</span>
+        <svg style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.2-2h5.6L16 5"/></svg>
+        <span style="font-size:13px;font-weight:500">从手机相册选一张川西大片</span>
       </label>
       <div class="group-label">2. 关联地点（游客点开即可看该店实时房态/排队）</div>
       <div class="group" id="insGroup">
@@ -328,7 +329,7 @@
       <div class="group-label">2. 此刻能见度</div>
       <div class="level-pick" id="postLevel">${Object.entries(X.LEVEL).map(([k, v], i) => `<button data-v="${k}" class="pressable ${i ? '' : 'on'}"><span>${v.e}</span>${v.t}</button>`).join('')}</div>
       <div class="group-label">3. 随手拍实景（选填）</div>
-      <label class="upload-box" id="postUploadBox"><input type="file" id="postFile" accept="image/*" hidden /><span>📷 点击选图</span></label>
+      <label class="upload-box" id="postUploadBox"><input type="file" id="postFile" accept="image/*" hidden /><svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg><span style="font-size:13px;font-weight:500">点击上传实景照片</span></label>
       <div class="group-label">4. 一句话实况与署名</div>
       <div class="group">
         <div class="cell"><input class="ipt" id="postText" maxlength="34" placeholder="例如：刚放晴，贡嘎主峰全露！" /></div>
@@ -359,9 +360,9 @@
     openSheet(`
       <div class="sheet-head"><button class="link" data-close>取消</button><h3>本地人上传新机位</h3><button class="link strong" id="newSpotGo">发布</button></div>
       <div class="group-label">1. 点位分层</div>
-      <div class="seg-wrap" style="padding-top:0"><div class="seg-ctrl" id="nsTier"><button data-v="classic">🏔️ 大众经典</button><button data-v="niche">🌿 小众秘境</button><button data-v="wild" class="on">🧭 野生机位</button></div></div>
+      <div class="seg-wrap" style="padding-top:0"><div class="seg-ctrl" id="nsTier"><button data-v="classic">大众经典</button><button data-v="niche">小众秘境</button><button data-v="wild" class="on">野生机位</button></div></div>
       <div class="group-label">2. 实拍无滤镜照片（选填）</div>
-      <label class="upload-box" id="nsUploadBox"><input type="file" id="nsFile" accept="image/*" hidden /><span>📷 拍一张点位实景图</span></label>
+      <label class="upload-box" id="nsUploadBox"><input type="file" id="nsFile" accept="image/*" hidden /><svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg><span style="font-size:13px;font-weight:500">拍一张点位实景图</span></label>
       <div class="group-label">3. 基本信息与川西通行门槛</div>
       <div class="group" id="nsGroup">
         <div class="cell"><input class="ipt" id="nsName" maxlength="20" placeholder="点位名称（如：甲根坝红石滩野路）" /></div>
@@ -371,11 +372,11 @@
         </div>
         <div class="cell" style="gap:8px">
           <select id="nsCar" class="ipt" style="font-weight:600">
-            <option value="sedan|轿车直达">🚗 轿车直达</option>
-            <option value="suv|建议SUV/越野">🚙 建议SUV</option>
-            <option value="4wd|必须四驱+高底盘" selected>🏔️ 必须四驱</option>
+            <option value="sedan|轿车直达">轿车直达</option>
+            <option value="suv|建议SUV/越野">建议 SUV</option>
+            <option value="4wd|必须四驱+高底盘" selected>必须四驱</option>
           </select>
-          <select id="nsSig" class="ipt"><option value="有4G信号">📶 有信号</option><option value="📵 无信号（需离线）" selected>📵 无信号</option></select>
+          <select id="nsSig" class="ipt"><option value="有4G信号">有 4G 信号</option><option value="无信号（需离线）" selected>无信号（需离线）</option></select>
         </div>
         <div class="cell"><input class="ipt" id="nsFee" value="免费 · 无痕游览" placeholder="费用" /></div>
         <div class="cell"><input class="ipt" id="nsText" maxlength="36" placeholder="一句话亮点 / 今日实况" /></div>
@@ -413,8 +414,8 @@
     const render = () => {
       const list = X.getFeedCmts(postId);
       $('#cmtList').innerHTML = list.length
-        ? list.map((c) => `<div class="cmt"><span class="ava">${c.e || '🧭'}</span><div><p><b>${esc(c.u)}</b>${esc(c.t)}</p><small>${esc(c.ts)}</small></div></div>`).join('')
-        : '<div class="empty"><div class="e">💬</div><b>暂无评论</b><p>留言问问这家店或机位的最新情况吧</p></div>';
+        ? list.map((c) => `<div class="cmt"><span class="ava">${esc((c.u || '游').slice(0, 1))}</span><div><p><b>${esc(c.u)}</b>${esc(c.t)}</p><small>${esc(c.ts)}</small></div></div>`).join('')
+        : '<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3 21l1.5-5.2A8.5 8.5 0 1 1 21 12z"/></svg></div><b>暂无评论</b><p>留言问问这家店或机位的最新情况吧</p></div>';
     };
     openSheet(`
       <div class="sheet-head"><button class="link" data-close>关闭</button><h3>评论 · ${esc(p.author)}</h3><span style="width:32px"></span></div>
@@ -485,22 +486,40 @@
   svInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendStoryReply(); });
 
   (() => {
-    let sx = 0, sy = 0, dy = 0, t0 = 0, dragging = false;
-    sv.addEventListener('pointerdown', (e) => { if (e.target.closest('button, input')) return; sx = e.clientX; sy = e.clientY; dy = 0; t0 = Date.now(); dragging = false; svPaused = true; });
+    let sx = 0, sy = 0, dy = 0, t0 = 0, dragging = false, holdT = 0;
+    sv.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, input')) return;
+      sx = e.clientX; sy = e.clientY; dy = 0; t0 = Date.now(); dragging = false; svPaused = true;
+      clearTimeout(holdT);
+      holdT = setTimeout(() => { if (t0 && !dragging) sv.classList.add('clean-hold'); }, 220);
+    });
     sv.addEventListener('pointermove', (e) => {
       if (!t0) return; dy = e.clientY - sy;
       if (dy > 14 && Math.abs(dy) > Math.abs(e.clientX - sx)) {
+        clearTimeout(holdT); sv.classList.remove('clean-hold');
         dragging = true; sv.classList.add('dragging');
         sv.style.transform = `translateY(${dy}px) scale(${Math.max(0.84, 1 - dy / 1400)})`;
         sv.style.borderRadius = Math.min(28, dy / 5) + 'px';
       }
     });
     const end = (e) => {
-      if (!t0) return; const dt = Date.now() - t0; t0 = 0; svPaused = false; svLast = performance.now(); sv.classList.remove('dragging');
+      if (!t0) return; clearTimeout(holdT); sv.classList.remove('clean-hold');
+      const dt = Date.now() - t0; t0 = 0; svPaused = false; svLast = performance.now(); sv.classList.remove('dragging');
       if (dragging) { if (dy > 110) closeStory(); else { sv.style.transform = ''; sv.style.borderRadius = ''; } return; }
-      if (dt < 260 && Math.abs(e.clientX - sx) < 16) { const r = sv.getBoundingClientRect(); renderStoryFrame(e.clientX - r.left < r.width * 0.35 ? svIdx - 1 : svIdx + 1); haptic(4); }
+      if (dt < 240 && Math.abs(e.clientX - sx) < 16) { const r = sv.getBoundingClientRect(); renderStoryFrame(e.clientX - r.left < r.width * 0.35 ? svIdx - 1 : svIdx + 1); haptic(4); }
     };
     sv.addEventListener('pointerup', end); sv.addEventListener('pointercancel', end);
+
+    // 桌面键盘快捷键：Esc 关闭弹层/动态，方向键切动态
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (svOpen) closeStory();
+        else if (sheet.classList.contains('show')) closeSheet();
+      } else if (svOpen && document.activeElement !== svInput) {
+        if (e.key === 'ArrowRight') renderStoryFrame(svIdx + 1);
+        else if (e.key === 'ArrowLeft') renderStoryFrame(svIdx - 1);
+      }
+    });
   })();
 
   function openTarget(type, id) {

@@ -1,89 +1,122 @@
 /* =========================================================
- * 设计令牌（Tokens）：冷调雪山浅灰 + Instagram 纯白信息流 + iOS 材质
+ * 高定设计令牌（Tokens）：
+ * 编辑部级中英字体配对 + 暖矿石白 / 黑曜石丝绒 + 液态毛玻璃 + 物理弹簧曲线
  * ========================================================= */
 :root {
-  --bg: #F3F5F8;
+  --bg: #F6F5F1;
   --surface: #FFFFFF;
   --surface-elev: #FFFFFF;
-  --sheet-bg: #F3F5F8;
-  --label: #111418;
-  --secondary: #68707C;
-  --tertiary: #A0A8B3;
-  --sep: rgba(17, 20, 24, .1);
-  --fill: rgba(118, 128, 142, .11);
-  --fill2: rgba(118, 128, 142, .2);
-  --press: rgba(17, 20, 24, .05);
+  --sheet-bg: #F6F5F1;
+  --label: #141619;
+  --secondary: #6B7280;
+  --tertiary: #A8ADB8;
+  --sep: rgba(20, 22, 25, .085);
+  --sep-strong: rgba(20, 22, 25, .14);
+  --fill: rgba(20, 22, 25, .055);
+  --fill2: rgba(20, 22, 25, .11);
+  --press: rgba(20, 22, 25, .045);
 
-  --bar: rgba(255, 255, 255, .86);
-  --material: rgba(252, 253, 255, .86);
+  --bar: rgba(255, 255, 255, .78);
+  --material: rgba(252, 252, 250, .84);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, .82);
 
-  --ink: #111418;
-  --ink-text: #FFFFFF;
+  /* 克制的高级川西矿物色板 */
+  --ink: #141619;
+  --ink-text: #FAF9F6;
   --blue: #007AFF;
-  --alpine: #2563EB;
-  --green: #16A34A;
-  --orange: #EA8C00;
-  --red: #E11D48;
+  --ig-blue: #0095F6;
+  --alpine: #1E4E8C;
+  --green: #15803D;
+  --orange: #B45309;
+  --red: #BE123C;
   --ig-heart: #FF3040;
 
   --r-sm: 10px;
   --r-md: 16px;
   --r-lg: 22px;
-  --r-xl: 26px;
+  --r-xl: 28px;
 
-  --shadow-sm: 0 2px 10px rgba(17, 24, 39, .05);
-  --shadow-card: 0 4px 20px -6px rgba(15, 23, 42, .09), 0 1px 2px rgba(15, 23, 42, .04);
-  --shadow-float: 0 14px 34px -10px rgba(15, 23, 42, .28);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, .04);
+  --shadow-sm: 0 2px 12px -2px rgba(15, 23, 42, .055), 0 0 0 .5px rgba(15, 23, 42, .04);
+  --shadow-card: 0 10px 30px -12px rgba(15, 23, 42, .11), 0 1px 3px rgba(15, 23, 42, .04), 0 0 0 .5px rgba(15, 23, 42, .045);
+  --shadow-float: 0 20px 44px -14px rgba(15, 23, 42, .32);
 
-  --spring: cubic-bezier(.32, .72, 0, 1);
+  --spring: cubic-bezier(.22, 1, .36, 1);
+  --ios-sheet: cubic-bezier(.32, .72, 0, 1);
   --bounce: cubic-bezier(.34, 1.56, .64, 1);
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-  --rounded: ui-rounded, "SF Pro Rounded", -apple-system, "PingFang SC", sans-serif;
+
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --num: "Inter", ui-sans-serif, -apple-system, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000;
-    --surface: #14161A;
-    --surface-elev: #1E2127;
-    --sheet-bg: #14161A;
-    --label: #F7F8FA;
-    --secondary: #9AA2AE;
-    --tertiary: #5E6673;
-    --sep: rgba(255, 255, 255, .12);
-    --fill: rgba(142, 152, 168, .2);
-    --fill2: rgba(142, 152, 168, .32);
-    --press: rgba(255, 255, 255, .07);
+    --bg: #07080B;
+    --surface: #0D0F14;
+    --surface-elev: #151821;
+    --sheet-bg: #0D0F14;
+    --label: #F4F5F7;
+    --secondary: #8E96A4;
+    --tertiary: #525966;
+    --sep: rgba(255, 255, 255, .09);
+    --sep-strong: rgba(255, 255, 255, .15);
+    --fill: rgba(255, 255, 255, .08);
+    --fill2: rgba(255, 255, 255, .15);
+    --press: rgba(255, 255, 255, .06);
 
-    --bar: rgba(20, 22, 26, .84);
-    --material: rgba(30, 33, 39, .86);
+    --bar: rgba(13, 15, 20, .78);
+    --material: rgba(22, 25, 34, .84);
+    --glass-rim: inset 0 .5px 0 rgba(255, 255, 255, .12);
 
-    --ink: #F5F7FA;
-    --ink-text: #0B0D11;
-    --blue: #3B9EFF;
+    --ink: #F4F5F7;
+    --ink-text: #07080B;
+    --blue: #4DA3FF;
+    --ig-blue: #38A3FF;
     --alpine: #60A5FA;
-    --green: #30D158;
-    --orange: #FF9F0A;
-    --red: #FF453A;
-    --shadow-sm: none;
-    --shadow-card: 0 0 0 .5px rgba(255, 255, 255, .08);
-    --shadow-float: 0 16px 36px rgba(0, 0, 0, .65);
+    --green: #34D399;
+    --orange: #FBBF24;
+    --red: #FB7185;
+
+    --shadow-xs: none;
+    --shadow-sm: 0 0 0 .5px rgba(255, 255, 255, .08);
+    --shadow-card: 0 14px 36px -12px rgba(0, 0, 0, .65), 0 0 0 .5px rgba(255, 255, 255, .09);
+    --shadow-float: 0 24px 50px rgba(0, 0, 0, .75);
   }
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; background: #0C0E12; overflow: hidden; }
+html, body { height: 100%; background: #090B10; overflow: hidden; }
 body {
   font-family: var(--font);
   color: var(--label);
-  font-size: 15px;
-  line-height: 1.45;
-  letter-spacing: -.15px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  letter-spacing: -.012em;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-user-select: none;
   user-select: none;
 }
+.serif-title { font-family: var(--serif); letter-spacing: -.01em; font-weight: 700; }
+.ic14 { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 input, textarea, select { -webkit-user-select: text; user-select: text; font: inherit; color: inherit; }
 button, a { font: inherit; color: inherit; border: none; background: none; cursor: pointer; text-decoration: none; }
 svg { display: block; }
 img { display: block; max-width: 100%; }
+
+/* 桌面端雪山虚化氛围画室背景（手机端自动隐藏） */
+.studio-bg { display: none; }
+@media (min-width: 520px) {
+  .studio-bg {
+    display: block; position: fixed; inset: -40px; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 22% 18%, rgba(56, 114, 196, .26), transparent 46%),
+      radial-gradient(circle at 80% 82%, rgba(180, 83, 9, .18), transparent 48%),
+      url(../assets/cover.jpg) center / cover no-repeat;
+    filter: blur(48px) saturate(1.15) brightness(.38);
+    transform: scale(1.08);
+  }
+}
