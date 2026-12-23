@@ -217,6 +217,8 @@
       tileStyle: 'topo',
       fullscreen: false,
       selectedUid: null,
+      focusedUid: null, // 当前自动放大聚焦查看详情的点位
+      lastRouteInfo: '',
       detourPts: null,
       routeSeq: 0,
       lastItems: [],
@@ -269,6 +271,7 @@
           </button>
         </div>
         <div class="kmap-route-bar" data-role="routeBar" style="display:none"></div>
+        <div class="kmap-float-card" data-role="floatCard" style="display:none"></div>
       </div>
 
       <div class="kmap-legend">
@@ -316,6 +319,11 @@
         zoomControl: false,
         attributionControl: false
       });
+      st.map.on('click', () => {
+        if (!st.focusedUid) return;
+        st.focusedUid = null;
+        draw(false, false);
+      });
       applyTileLayer();
       st.routeLayer = L.layerGroup().addTo(st.map);
       st.markersLayer = L.layerGroup().addTo(st.map);
@@ -330,29 +338,87 @@
       return list;
     };
 
-    const fitVisible = (items) => {
+    const fitVisible = (items, smooth = true) => {
       if (!st.map || !items.length) return;
       const pts = items.map((x) => [x.lat, x.lng]);
       if (st.area === 'all' || items.length <= 2) {
         const dMe = haversineKm(userLoc.lat, userLoc.lng, items[0].lat, items[0].lng);
         if (dMe < 40) pts.push([userLoc.lat, userLoc.lng]);
       }
-      if (pts.length === 1) st.map.setView(pts[0], 14, { animate: true });
-      else st.map.fitBounds(L.latLngBounds(pts), { padding: [56, 48], maxZoom: 14, animate: true });
+      if (pts.length === 1) {
+        st.map.flyTo(pts[0], 14.5, { duration: smooth ? 0.72 : 0.25, easeLinearity: 0.25 });
+      } else {
+        st.map.flyToBounds(L.latLngBounds(pts), {
+          paddingTopLeft: [48, 56],
+          paddingBottomRight: [56, 74],
+          maxZoom: 14.5,
+          duration: smooth ? 0.75 : 0.25
+        });
+      }
+    };
+
+    // 核心交互：点击任意点位，平滑自动放大加载到该点位所在区块，并居中偏上留出底部浮层详情空间
+    const focusOnBlock = (item) => {
+      if (!st.map || !item) return;
+      const targetZoom = Math.max(st.map.getZoom(), 14.5);
+      // 计算偏移后的中心点，让放大后的点位落在地块视觉黄金位（偏上方 1/3），底部浮层不挡住标点
+      const pt = st.map.project([item.lat, item.lng], targetZoom);
+      const offsetY = st.fullscreen ? 72 : 52;
+      const centered = st.map.unproject([pt.x, pt.y + offsetY], targetZoom);
+      st.map.flyTo(centered, targetZoom, { duration: 0.75, easeLinearity: 0.22 });
     };
 
     const updateRouteBar = (ordered, infoText) => {
+      if (infoText) st.lastRouteInfo = infoText;
       const rBar = $('[data-role="routeBar"]', host);
       if (!rBar) return;
-      if (!st.showRoute || ordered.length < 1) { rBar.style.display = 'none'; return; }
+      if (!st.showRoute || ordered.length < 1 || st.focusedUid) { rBar.style.display = 'none'; return; }
       rBar.style.display = '';
       rBar.innerHTML = `
         <div class="krb-meta">
-          <b>${esc(infoText)}</b>
+          <b>${esc(st.lastRouteInfo || `顺路导航 · ${ordered.length} 站`)}</b>
           <button class="krb-amap" data-act="amapAll">高德导航 →</button>
         </div>
         <div class="krb-stops">
           ${ordered.map((x, idx) => `<button class="krb-chip ${x.uid === st.selectedUid ? 'on' : ''}" data-pick="${x.uid}"><i>${idx + 1}</i>${esc(x.shortName)}</button>`).join('')}
+        </div>`;
+    };
+
+    const renderFloatCard = (items, ordered) => {
+      const fc = $('[data-role="floatCard"]', host);
+      const rBar = $('[data-role="routeBar"]', host);
+      if (!fc) return;
+      const sel = st.focusedUid ? items.find((x) => x.uid === st.focusedUid) : null;
+      if (!sel) {
+        fc.style.display = 'none';
+        if (rBar && st.showRoute && ordered.length) updateRouteBar(ordered);
+        return;
+      }
+      if (rBar) rBar.style.display = 'none';
+      const favSet = new Set(X.getFavs());
+      const distMe = haversineKm(userLoc.lat, userLoc.lng, sel.lat, sel.lng);
+      const orderNum = st.showRoute ? ordered.findIndex((x) => x.uid === sel.uid) + 1 : 0;
+      const backup = findNearestBackup(sel, favSet);
+      const isBusy = sel.code === 'warn' || sel.code === 'full';
+      fc.style.display = '';
+      fc.innerHTML = `
+        <div class="kfc-top">
+          <div class="kfc-img" style="background-image:url('${sel.img}')" data-open-target="${sel.kind}|${sel.id}">
+            ${orderNum ? `<span>${orderNum}</span>` : ''}
+          </div>
+          <div class="kfc-info">
+            <div class="kfc-row1">
+              <b data-open-target="${sel.kind}|${sel.id}">${esc(sel.name)}</b>
+              <button class="kfc-close" data-act="unfocus" aria-label="返回全览">全览 ✕</button>
+            </div>
+            <div class="k-prev-status ${sel.code}"><i></i><span>${esc(sel.liveDetail)}</span></div>
+            <small>${esc(sel.area)} · 海拔 ${sel.alt}m · 距你 ${fmtDist(distMe)}（${fmtDrive(distMe)}）</small>
+          </div>
+        </div>
+        <div class="kfc-acts">
+          <button class="btn ink sm" style="flex:1" data-open-target="${sel.kind}|${sel.id}">展开图文实况详情 →</button>
+          <button class="btn tinted sm" data-knav="${sel.uid}">高德导航</button>
+          ${isBusy && backup ? `<button class="kfc-swap" data-swap="${backup.item.uid}">换免排队 →</button>` : ''}
         </div>`;
     };
 
@@ -454,6 +520,7 @@
       const items = getVisibleItems();
       st.lastItems = items;
       if (!items.find((x) => x.uid === st.selectedUid)) st.selectedUid = items[0]?.uid || null;
+      if (st.focusedUid && !items.find((x) => x.uid === st.focusedUid)) st.focusedUid = null;
 
       const { ordered } = sortNearestRoute(items, userLoc);
       st.lastOrdered = ordered;
@@ -475,10 +542,17 @@
             zIndexOffset: active ? 650 : (item.code === 'full' ? 320 : 120)
           });
           m.on('click', () => {
+            // 若已在放大聚焦状态再点一次该标点，直接打开完整实景详情页
+            if (st.focusedUid === item.uid) {
+              X.UI.openTarget(item.kind, item.id);
+              return;
+            }
             st.selectedUid = item.uid;
+            st.focusedUid = item.uid;
             st.detourPts = null;
             haptic(6);
             draw(false, false);
+            focusOnBlock(item);
           });
           m.addTo(st.markersLayer);
         });
@@ -491,6 +565,7 @@
         }, 60);
       }
 
+      renderFloatCard(items, ordered);
       renderPreview(items, ordered);
     };
 
@@ -532,6 +607,7 @@
       const sc = e.target.closest('[data-sc]');
       if (sc) {
         st.scope = sc.dataset.sc;
+        st.focusedUid = null;
         st.detourPts = null;
         $$('[data-role="scopeSeg"] button', host).forEach((b) => b.classList.toggle('on', b === sc));
         haptic(5); draw(true, true); return;
@@ -539,6 +615,7 @@
       const ar = e.target.closest('[data-ar]');
       if (ar) {
         st.area = ar.dataset.ar;
+        st.focusedUid = null;
         st.detourPts = null;
         $$('[data-role="areaRow"] button', host).forEach((b) => b.classList.toggle('on', b === ar));
         haptic(5); draw(true, true); return;
@@ -548,6 +625,7 @@
         const k = act.dataset.act;
         if (k === 'route') {
           st.showRoute = !st.showRoute;
+          st.focusedUid = null;
           st.detourPts = null;
           act.classList.toggle('on', st.showRoute);
           haptic(5); draw(false, true);
@@ -555,13 +633,21 @@
           openLocationPicker();
         } else if (k === 'layer') {
           st.tileStyle = st.tileStyle === 'topo' ? 'sat' : 'topo';
-          applyTileLayer(); haptic(5);
+          st.map.on('click', () => {
+        if (!st.focusedUid) return;
+        st.focusedUid = null;
+        draw(false, false);
+      });
+      applyTileLayer(); haptic(5);
         } else if (k === 'zoomIn') {
           st.map && st.map.zoomIn(); haptic(4);
         } else if (k === 'zoomOut') {
           st.map && st.map.zoomOut(); haptic(4);
-        } else if (k === 'fit') {
-          fitVisible(st.lastItems); haptic(5);
+        } else if (k === 'fit' || k === 'unfocus') {
+          st.focusedUid = null;
+          draw(false, false);
+          fitVisible(st.lastItems, true);
+          haptic(5);
         } else if (k === 'full') {
           st.fullscreen = !st.fullscreen;
           const fr = $('[data-role="frame"]', host);
@@ -584,10 +670,12 @@
       const pick = e.target.closest('[data-pick]');
       if (pick) {
         st.selectedUid = pick.dataset.pick;
+        st.focusedUid = pick.dataset.pick;
         st.detourPts = null;
         const t = st.lastItems.find((x) => x.uid === st.selectedUid);
-        if (t && st.map) st.map.panTo([t.lat, t.lng], { animate: true });
-        haptic(5); draw(false, false); return;
+        haptic(6); draw(false, false);
+        if (t) focusOnBlock(t);
+        return;
       }
       const navBtn = e.target.closest('[data-knav]');
       if (navBtn) {
@@ -609,13 +697,11 @@
         }
         st.detourPts = fromItem ? [{ lat: fromItem.lat, lng: fromItem.lng }, { lat: toItem.lat, lng: toItem.lng }] : null;
         st.selectedUid = targetUid;
+        st.focusedUid = targetUid;
         haptic(10);
         draw(false, true);
-        if (st.map) {
-          if (fromItem) st.map.fitBounds(L.latLngBounds([[fromItem.lat, fromItem.lng], [toItem.lat, toItem.lng]]), { padding: [70, 70], maxZoom: 14, animate: true });
-          else st.map.setView([toItem.lat, toItem.lng], 14, { animate: true });
-        }
-        X.UI.island('已换至最近免排队备选', `${toItem.name} · 正在绘制真实公路导航`);
+        focusOnBlock(toItem);
+        X.UI.island('已放大并切换至免排队备选', `${toItem.name} · 真实公路改道导航已绘出`);
       }
     });
 
