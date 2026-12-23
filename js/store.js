@@ -167,8 +167,8 @@
     store.set('feedCmts', all);
   };
 
-  // 首次访问预置 6 个川西精选收藏（甲根坝 + 姑弄村，包含排队与免排队备选），方便立刻体验「收藏动线图」
-  const DEFAULT_FAVS = ['gunong', 'c4', 'c2', 'c5', 'c6', 'wild_forest'];
+  // 首次访问预置 6 个川西实拍精选收藏（含木朗隐世、Blue Hi、WAWU、姑弄村、甲根坝排队与免排咖啡），方便立刻体验「GIS 收藏顺路图」
+  const DEFAULT_FAVS = ['gunong', 's4', 'c1', 'c3', 'c2', 'c5'];
   X.getFavs = () => {
     try {
       const raw = localStorage.getItem('xdq3_favs');

@@ -94,7 +94,7 @@ window.XDQ.PASS_TIERS = {
     no: "XDQ-LITE-0068",
     desc: "1-2 天新都桥自驾回本神器：喝咖啡 + 吃汤锅 + 骑马直减",
     vouchers: [
-      { id: "v_cafe1", title: "联盟招牌饮品 ×2 杯", desc: "此刻咖啡 / 格底拉姆 / 雪域咖啡任选", qty: 2, shopTypes: ["cafe"] },
+      { id: "v_cafe1", title: "联盟招牌饮品 ×2 杯", desc: "Blue Hi / WAWU / 姑弄日落咖啡任选", qty: 2, shopTypes: ["cafe"] },
       { id: "v_food1", title: "联盟餐馆满 100 减 15", desc: "阿妈牦牛肉汤锅 / 康巴藏餐可用", qty: 1, shopTypes: ["food"] },
       { id: "v_horse1", title: "规范骑马立减 ¥20", desc: "姑弄村 / 塔公认证马队通用", qty: 1, shopTypes: ["stay", "cafe", "food", "shop"] },
       { id: "v_stay1", title: "特色民宿直订立减 ¥30", desc: "微信直连老板核销抵扣房费", qty: 1, shopTypes: ["stay"] }

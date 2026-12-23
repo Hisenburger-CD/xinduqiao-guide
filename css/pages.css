@@ -296,66 +296,101 @@
 
 .kmap-frame {
   position: relative; border-radius: 20px; overflow: hidden;
-  background: #ECEFE9; box-shadow: var(--shadow-card);
+  background: #E8ECE7; box-shadow: var(--shadow-card);
+  transition: border-radius .25s;
 }
-.kmap-canvas { width: 100%; height: 390px; z-index: 1; }
-.kmap-canvas .leaflet-tile-pane { filter: saturate(1.06) brightness(1.01); }
-.kmap-canvas.topo-mode .leaflet-tile-pane { filter: saturate(1.12) contrast(1.02); }
-.leaflet-container { font-family: var(--font); background: #EEF2EB; }
+.kmap-frame.is-full {
+  position: fixed; inset: 0; z-index: 55; border-radius: 0;
+  max-width: 440px; margin: 0 auto;
+}
+@media (min-width: 520px) {
+  .kmap-frame.is-full {
+    top: 50%; bottom: auto; left: 50%; right: auto;
+    width: 412px; height: min(92vh, 856px); transform: translate(-50%, -50%);
+    border-radius: 42px;
+  }
+}
+.kmap-canvas { width: 100%; height: 430px; z-index: 1; }
+.kmap-frame.is-full .kmap-canvas { height: 100%; }
+.kmap-canvas .leaflet-tile-pane { filter: saturate(1.1) contrast(1.01); }
+.kmap-canvas.sat-mode .leaflet-tile-pane { filter: saturate(1.12) brightness(.98); }
+.leaflet-container { font-family: var(--font); background: #E8ECE7; }
+
+.kmap-gis-badge {
+  position: absolute; left: 10px; top: 10px; z-index: 420;
+  padding: 4px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+  background: rgba(255, 255, 255, .88); color: #1C1C1E;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .12); pointer-events: none;
+}
+.kmap-zoom-box {
+  position: absolute; left: 10px; top: 44px; z-index: 420;
+  display: flex; flex-direction: column; border-radius: 12px; overflow: hidden;
+  background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .13);
+}
+.kmap-zoom-box button {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  font-size: 15px; font-weight: 600; color: #1C1C1E;
+  border-bottom: .5px solid rgba(0, 0, 0, .09);
+}
+.kmap-zoom-box button:last-child { border-bottom: none; }
+.kmap-zoom-box button:active { background: rgba(0, 0, 0, .08); }
+.kmap-zoom-box svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .kmap-float-btns {
   position: absolute; right: 10px; top: 10px; z-index: 420;
-  display: flex; flex-direction: column; gap: 7px;
+  display: flex; flex-direction: column; gap: 6px;
 }
 .kmap-fbtn {
-  width: 44px; padding: 6px 0; border-radius: 13px;
+  width: 40px; padding: 5px 0; border-radius: 12px;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
-  background: rgba(255, 255, 255, .92); color: #1C1C1E;
+  background: rgba(255, 255, 255, .9); color: #1C1C1E;
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .14); font-size: 10px; font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .13); font-size: 9.5px; font-weight: 600;
   transition: transform .25s var(--bounce), background .2s, color .2s;
 }
 .kmap-fbtn:active { transform: scale(.92); }
-.kmap-fbtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.kmap-fbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .kmap-fbtn.on { background: var(--blue); color: #fff; }
 
 .kmap-route-bar {
-  position: absolute; left: 10px; right: 62px; bottom: 10px; z-index: 420;
-  padding: 8px 10px; border-radius: 14px;
-  background: rgba(255, 255, 255, .92); color: #111;
+  position: absolute; left: 10px; right: 58px; bottom: 10px; z-index: 420;
+  padding: 7px 9px; border-radius: 13px;
+  background: rgba(255, 255, 255, .9); color: #111;
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, .14);
 }
-.krb-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
-.krb-meta b { font-size: 12px; font-weight: 600; color: #007AFF; }
-.krb-meta span { font-size: 11px; color: #6B7280; }
-.krb-stops { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+.krb-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+.krb-meta b { font-size: 11.5px; font-weight: 600; color: #007AFF; }
+.krb-meta span { font-size: 10.5px; color: #6B7280; }
+.krb-stops { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .krb-stops::-webkit-scrollbar { display: none; }
 .krb-chip {
-  flex: none; display: inline-flex; align-items: center; gap: 4px;
-  padding: 3px 8px 3px 4px; border-radius: 999px; background: rgba(0, 122, 255, .1);
-  color: #111; font-size: 11px; font-weight: 500;
+  flex: none; display: inline-flex; align-items: center; gap: 3px;
+  padding: 2.5px 7px 2.5px 3.5px; border-radius: 999px; background: rgba(0, 122, 255, .1);
+  color: #111; font-size: 10.5px; font-weight: 500;
 }
 .krb-chip i {
-  width: 16px; height: 16px; border-radius: 50%; background: #007AFF; color: #fff;
-  font-style: normal; font-size: 10px; font-weight: 600; display: grid; place-items: center;
+  width: 14px; height: 14px; border-radius: 50%; background: #007AFF; color: #fff;
+  font-style: normal; font-size: 9px; font-weight: 600; display: grid; place-items: center;
 }
 .krb-chip.on { background: #007AFF; color: #fff; }
 .krb-chip.on i { background: #fff; color: #007AFF; }
 
-/* 可爱卡通贴纸标注 */
+/* 小巧精致可爱卡通贴纸标注（不挡 GIS 山脉地形） */
 .k-pin-host { background: transparent !important; border: none !important; overflow: visible !important; }
 .k-pin {
   display: flex; flex-direction: column; align-items: center; pointer-events: auto;
-  transition: transform .3s var(--bounce); transform-origin: 50% 72%;
+  transition: transform .28s var(--bounce); transform-origin: 50% 68%;
 }
-.k-pin.active { transform: scale(1.16) translateY(-4px); }
+.k-pin.active { transform: scale(1.22) translateY(-3px); }
 .k-qpill {
-  display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
-  font-size: 10px; font-weight: 600; white-space: nowrap; margin-bottom: 3px;
-  background: #FFFFFF; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); border: 1.5px solid #fff;
+  display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px; border-radius: 999px;
+  font-size: 8.5px; font-weight: 600; white-space: nowrap; margin-bottom: 2px; line-height: 1.3;
+  background: #FFFFFF; box-shadow: 0 1.5px 5px rgba(0, 0, 0, .18); border: 1px solid #fff;
 }
-.k-qpill i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.k-qpill i { width: 4.5px; height: 4.5px; border-radius: 50%; flex: none; }
 .k-qpill.ok { color: #15803D; background: #ECFDF5; }
 .k-qpill.ok i { background: #16A34A; }
 .k-qpill.warn { color: #B45309; background: #FFFBEB; }
@@ -364,10 +399,10 @@
 .k-qpill.full i { background: #E11D48; animation: pulseDot 1.5s infinite; }
 
 .k-sticker {
-  position: relative; width: 42px; height: 42px; border-radius: 50%;
+  position: relative; width: 28px; height: 28px; border-radius: 50%;
   display: grid; place-items: center; background: #FFFFFF;
-  border: 2.5px solid #FFFFFF;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .24), inset 0 0 0 2px var(--ring-c, #38BDF8);
+  border: 1.8px solid #FFFFFF;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .24), inset 0 0 0 1.4px var(--ring-c, #38BDF8);
 }
 .k-pin.cat-cafe .k-sticker { background: #FFFBEB; --ring-c: #F59E0B; }
 .k-pin.cat-stay .k-sticker { background: #EFF6FF; --ring-c: #3B82F6; }
@@ -376,43 +411,43 @@
 .k-pin.spot-classic .k-sticker { background: #F0F9FF; --ring-c: #0284C7; }
 .k-pin.spot-niche .k-sticker { background: #ECFDF5; --ring-c: #10B981; }
 .k-pin.spot-wild .k-sticker { background: #FFF7ED; --ring-c: #EA580C; }
-.k-pin.active .k-sticker { box-shadow: 0 8px 20px rgba(0, 122, 255, .38), 0 0 0 3px rgba(0, 122, 255, .28), inset 0 0 0 2px var(--ring-c, #007AFF); }
-.k-sticker svg { width: 32px; height: 32px; }
+.k-pin.active .k-sticker { box-shadow: 0 6px 14px rgba(0, 122, 255, .42), 0 0 0 2.5px rgba(0, 122, 255, .3), inset 0 0 0 1.5px var(--ring-c, #007AFF); }
+.k-sticker svg { width: 20px; height: 20px; }
 
 .k-fav-dot {
-  position: absolute; right: -4px; top: -4px; width: 16px; height: 16px; border-radius: 50%;
-  background: #FF3040; color: #fff; font-size: 9px; display: grid; place-items: center;
-  border: 1.5px solid #fff; box-shadow: 0 2px 5px rgba(255, 48, 64, .35);
+  position: absolute; right: -3px; top: -3px; width: 12px; height: 12px; border-radius: 50%;
+  background: #FF3040; color: #fff; font-size: 7.5px; display: grid; place-items: center;
+  border: 1.2px solid #fff; box-shadow: 0 1px 4px rgba(255, 48, 64, .35);
 }
 .k-ord-dot {
-  position: absolute; left: -5px; top: -4px; width: 17px; height: 17px; border-radius: 50%;
-  background: #007AFF; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center;
-  border: 1.5px solid #fff; box-shadow: 0 2px 5px rgba(0, 122, 255, .35);
+  position: absolute; left: -4px; top: -3px; width: 13px; height: 13px; border-radius: 50%;
+  background: #007AFF; color: #fff; font-size: 8.5px; font-weight: 700; display: grid; place-items: center;
+  border: 1.2px solid #fff; box-shadow: 0 1px 4px rgba(0, 122, 255, .35);
 }
 .k-name {
-  margin-top: 2px; padding: 1.5px 6px; border-radius: 6px;
-  background: rgba(255, 255, 255, .94); color: #111827; font-size: 10.5px; font-weight: 600;
-  white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, .16);
+  margin-top: 1.5px; padding: 1px 5px; border-radius: 5px;
+  background: rgba(255, 255, 255, .92); color: #111827; font-size: 9px; font-weight: 600; line-height: 1.25;
+  white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .16);
 }
 .k-pin.active .k-name { background: #111827; color: #fff; }
 
-/* 我的位置小越野车 */
+/* 小巧我的位置越野车 */
 .k-me { position: relative; display: flex; flex-direction: column; align-items: center; }
 .k-me-pulse {
-  position: absolute; top: 4px; width: 42px; height: 42px; border-radius: 50%;
-  background: rgba(0, 122, 255, .26); animation: mePulse 2s ease-out infinite;
+  position: absolute; top: 2px; width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(0, 122, 255, .28); animation: mePulse 2s ease-out infinite;
 }
-@keyframes mePulse { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.85); opacity: 0; } }
+@keyframes mePulse { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
 .k-me-car {
-  position: relative; z-index: 1; width: 38px; height: 38px; border-radius: 50%;
-  background: #EFF6FF; border: 2.5px solid #fff; box-shadow: 0 4px 12px rgba(0, 122, 255, .4);
+  position: relative; z-index: 1; width: 26px; height: 26px; border-radius: 50%;
+  background: #EFF6FF; border: 2px solid #fff; box-shadow: 0 3px 10px rgba(0, 122, 255, .42);
   display: grid; place-items: center;
 }
-.k-me-car svg { width: 30px; height: 30px; }
+.k-me-car svg { width: 20px; height: 20px; }
 .k-me-lbl {
-  margin-top: 2px; padding: 1.5px 7px; border-radius: 999px;
-  background: #007AFF; color: #fff; font-size: 10px; font-weight: 600; white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(0, 122, 255, .35);
+  margin-top: 1.5px; padding: 1px 5px; border-radius: 999px;
+  background: #007AFF; color: #fff; font-size: 8.5px; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 1.5px 5px rgba(0, 122, 255, .35);
 }
 
 .kmap-legend { display: flex; gap: 14px; justify-content: center; padding: 9px 12px 2px; font-size: 11.5px; color: var(--secondary); }

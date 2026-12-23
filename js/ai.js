@@ -18,8 +18,9 @@
       role: 'assistant',
       content: '扎西德勒，我是「此刻·新都桥」本地 AI 顾问。\n\n我已同步全镇**实时房态、咖啡排队、天气路况、大众/小众/野生机位和认证骑马队**数据。直接告诉我你的车型、预算或想玩什么，我来给你定制推荐。',
       recs: [
-        { type: 'shop', id: 's1', label: '雪山之窗 · 有房' },
-        { type: 'shop', id: 'c1', label: '此刻咖啡 · 免排队' },
+        { type: 'shop', id: 's4', label: '木朗隐世酒店 · 有房' },
+        { type: 'shop', id: 'c1', label: 'Blue Hi 咖啡 · 免排队' },
+        { type: 'shop', id: 'c3', label: 'WAWU 咖啡 · 免排队' },
         { type: 'horse', id: 'h1', label: '姑弄规范骑马 ¥120' }
       ]
     }
@@ -96,7 +97,7 @@ ${horses}`;
       const is4wd = /四驱|越野|suv|坦克/.test(t);
       const isEv = /电车|新能源|充电/.test(t);
       const g = spots.find((s) => s.id === 'gunong'), tg = spots.find((s) => s.id === 'tagong'), wd = spots.find((s) => s.id === 'wild_forest');
-      parts.push(`结合今天新都桥实时天气（${X.META.temp} ${X.META.weather}，日落金山 ${X.META.sunset}）与路况，给你排一条顺路不走回头线的玩法：\n1. 上午先去小众的 **${g.name}**（${g.vehicle}，人少好拍）体验 **姑弄村溪谷草甸** ¥120 规范慢骑；\n2. 午后走柏油路去 **${tg.name}** 看雅拉雪山，在 **雪域二楼**（免排队）拍金顶同框；\n3. 傍晚日落：${is4wd ? `你是四驱车，强烈推荐解锁 **${wd.name}**（零商业化原始冷杉林雪山）！` : '建议在镇上拼四驱越野上 **鱼子西观景台** 看 90% 概率日照金山，轿车别硬冲碎石路。'}\n${isEv ? '电车提醒：新都桥镇国网 120kW 快充当前空闲 4 根，先充到 80% 再出发。' : '晚餐推荐：回镇上直接吃 **阿妈高原牦牛肉汤锅**（免等位），暖透全身。'}`);
+      parts.push(`结合今天新都桥实时天气（${X.META.temp} ${X.META.weather}，日落金山 ${X.META.sunset}）与路况，给你排一条顺路不走回头线的玩法：\n1. 上午先去小众的 **${g.name}**（${g.vehicle}，人少好拍）体验 **姑弄村溪谷草甸** ¥120 规范慢骑；\n2. 午后走柏油路去 **${tg.name}** 看雅拉雪山，顺路去 **WAWU 咖啡**（免排队）透过画框窗看草甸；\n3. 傍晚日落：${is4wd ? `你是四驱车，强烈推荐解锁 **${wd.name}**（零商业化原始冷杉林雪山）！` : '建议在镇上拼四驱越野上 **鱼子西观景台** 看 90% 概率日照金山，轿车别硬冲碎石路。'}\n${isEv ? '电车提醒：新都桥镇国网 120kW 快充当前空闲 4 根，先充到 80% 再出发。' : '晚餐推荐：回镇上直接吃 **阿妈高原牦牛肉汤锅**（免等位），暖透全身。'}`);
     }
     const content = parts.join('\n\n');
     return { content, recs: extractRecs(content) };

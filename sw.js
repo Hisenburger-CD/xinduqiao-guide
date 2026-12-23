@@ -1,6 +1,6 @@
-// 离线缓存：川西无信号区域仍可正常浏览图文、离线收藏与已浏览过的真实地图瓦片
-const CACHE = 'xdq-v12';
-const TILE_CACHE = 'xdq-tiles-v1';
+// 离线缓存：川西无信号区域仍可正常浏览实拍图文、离线收藏与已浏览过的 ArcGIS 地图瓦片
+const CACHE = 'xdq-v13';
+const TILE_CACHE = 'xdq-gis-tiles-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -29,6 +29,14 @@ const ASSETS = [
   './assets/gunong-room.jpg',
   './assets/gunong-bar.jpg',
   './assets/gunong-terrace.jpg',
+  './assets/bluehi-1.jpg',
+  './assets/bluehi-2.jpg',
+  './assets/wawu-1.jpg',
+  './assets/wawu-2.jpg',
+  './assets/wawu-3.jpg',
+  './assets/mulang-1.jpg',
+  './assets/mulang-2.jpg',
+  './assets/mulang-3.jpg',
   './assets/spot-yuzixi.jpg',
   './assets/spot-zheduo.jpg',
   './assets/spot-tagong.jpg',
@@ -52,8 +60,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = e.request.url;
 
-  // 真实地图瓦片（高德中文路网 / ArcGIS 地形）：优先走离线缓存，进山无信号照常显示
-  if (url.includes('is.autonavi.com/appmaptile') || url.includes('arcgisonline.com/ArcGIS')) {
+  // 纯 ArcGIS GIS 地图瓦片：离线缓存优先，进山无信号仍可操控浏览
+  if (url.includes('arcgisonline.com/ArcGIS')) {
     e.respondWith(
       caches.open(TILE_CACHE).then((cache) =>
         cache.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {

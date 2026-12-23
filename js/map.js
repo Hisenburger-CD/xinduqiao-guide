@@ -1,6 +1,5 @@
 /* =========================================================
- * 川西真实地图 + 卡通手绘可爱标注 + 实时排队人数 + 收藏顺路规划 + 满座一键换最近备选
- * 基于本地化 Leaflet 1.9.4 + 国内直连高德中文路网 / ArcGIS 3D 雪山地形图
+ * 纯 ArcGIS GIS 高精度地形 / 卫星地图 + 小巧精致卡通标注 + 实时排队 + 顺路规划 + 满座换店
  * ========================================================= */
 (() => {
   'use strict';
@@ -27,11 +26,14 @@
   const fmtDist = (km) => (km < 1 ? `${Math.round(km * 1000)}m` : `${km.toFixed(1)}km`);
   const fmtDrive = (km) => `约 ${Math.max(2, Math.round((km / 34) * 60))} 分钟`;
 
-  // 精简短店名（用于地图可爱小标签）
+  // 精简短店名（小巧精致地图标签，不遮挡 GIS 地形）
   function shortName(name) {
-    return name.split(/[·（(]/)[0].trim().replace(/观景台|藏式设计民宿|野奢观景居|全景咖啡酒廊|高原牦牛肉汤锅|地道藏餐/g, (m) => ({
-      '观景台': '', '藏式设计民宿': '民宿', '野奢观景居': '观景居', '全景咖啡酒廊': '全景咖', '高原牦牛肉汤锅': '牦牛汤锅', '地道藏餐': '藏餐'
+    return name.split(/[·（(]/)[0].trim().replace(/观景台|藏式设计民宿|野奢观景居|全景咖啡酒廊|高原牦牛肉汤锅|地道藏餐|隐世酒店/g, (m) => ({
+      '观景台': '', '藏式设计民宿': '民宿', '野奢观景居': '观景居', '全景咖啡酒廊': '全景咖', '高原牦牛肉汤锅': '牦牛汤锅', '地道藏餐': '藏餐', '隐世酒店': '隐世'
     }[m] ?? m)).slice(0, 7);
+  }
+  function compactBadge(txt) {
+    return String(txt || '').replace(/免排队 · |无需排队 · |免等位 · /g, '免排·').replace(/当前/g, '').slice(0, 7);
   }
 
   // 可爱卡通手绘风原创 SVG 形象（微笑拉花咖啡 / 雪顶小木屋 / 开心小汤锅 / 藏风礼袋 / 微笑小雪山 / 小越野车）
@@ -180,11 +182,11 @@
     const themeCls = item.cat === 'spot' ? `spot-${item.tier || 'niche'}` : `cat-${item.cat}`;
     return L.divIcon({
       className: 'k-pin-host',
-      iconSize: [110, 86],
-      iconAnchor: [55, 62],
+      iconSize: [76, 56],
+      iconAnchor: [38, 38],
       html: `
         <div class="k-pin ${themeCls} ${active ? 'active' : ''}">
-          <div class="k-qpill ${item.code}"><i></i><span>${esc(item.queueBadge)}</span></div>
+          <div class="k-qpill ${item.code}"><i></i><span>${esc(compactBadge(item.queueBadge))}</span></div>
           <div class="k-sticker">
             ${iconSvg}
             ${isFav ? '<span class="k-fav-dot" aria-label="已收藏">♥</span>' : ''}
@@ -198,8 +200,8 @@
   function buildMeIcon() {
     return L.divIcon({
       className: 'k-pin-host',
-      iconSize: [96, 68],
-      iconAnchor: [48, 38],
+      iconSize: [72, 48],
+      iconAnchor: [36, 26],
       html: `
         <div class="k-me">
           <div class="k-me-pulse"></div>
@@ -217,12 +219,14 @@
       scope: opts.defaultScope || 'all', // 'all' | 'fav'
       area: 'all',
       showRoute: true,
-      tileStyle: 'amap', // 'amap' | 'topo'
+      tileStyle: 'topo', // 纯 ArcGIS GIS 地图：'topo'（3D山脉地形）| 'sat'（GIS卫星实景+地名）
+      fullscreen: false,
       selectedUid: null,
       detourLine: null,
       lastItems: [],
       map: null,
       tileLayer: null,
+      labelLayer: null,
       markersLayer: null,
       routeLayer: null,
       baseItems: []
@@ -239,8 +243,16 @@
         </div>
       </div>
 
-      <div class="kmap-frame">
-        <div class="kmap-canvas" id="${containerId}_leaflet"></div>
+      <div class="kmap-frame" data-role="frame">
+        <div class="kmap-canvas topo-mode" id="${containerId}_leaflet"></div>
+        <div class="kmap-gis-badge">ArcGIS · <span data-role="gisModeName">山脉地形</span></div>
+        <div class="kmap-zoom-box">
+          <button data-act="zoomIn" aria-label="放大">＋</button>
+          <button data-act="zoomOut" aria-label="缩小">－</button>
+          <button data-act="fit" aria-label="全览归位" title="全览归位">
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
         <div class="kmap-float-btns">
           <button class="kmap-fbtn on" data-act="route" title="顺路连线规划">
             <svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.2 16.5C13 14 11 10 15.8 7.5"/></svg>
@@ -250,9 +262,13 @@
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
             <span>定位</span>
           </button>
-          <button class="kmap-fbtn" data-act="layer" title="切换路网或雪山地形图">
+          <button class="kmap-fbtn" data-act="layer" title="切换 GIS 地形 / 卫星图层">
             <svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 18l9 5 9-5"/></svg>
-            <span data-role="layerTxt">地形</span>
+            <span data-role="layerTxt">卫星</span>
+          </button>
+          <button class="kmap-fbtn" data-act="full" title="全屏操控 GIS 地图">
+            <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+            <span data-role="fullTxt">全屏</span>
           </button>
         </div>
         <div class="kmap-route-bar" data-role="routeBar" style="display:none"></div>
@@ -268,28 +284,38 @@
     const applyTileLayer = () => {
       if (!st.map) return;
       if (st.tileLayer) st.map.removeLayer(st.tileLayer);
-      if (st.tileStyle === 'amap') {
+      if (st.labelLayer) { st.map.removeLayer(st.labelLayer); st.labelLayer = null; }
+      if (st.tileStyle === 'topo') {
         st.tileLayer = L.tileLayer(
-          'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',
-          { subdomains: ['1', '2', '3', '4'], maxZoom: 17, minZoom: 9, crossOrigin: true }
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 17, minZoom: 8, crossOrigin: true }
         ).addTo(st.map);
       } else {
         st.tileLayer = L.tileLayer(
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-          { maxZoom: 16, minZoom: 9, crossOrigin: true }
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 17, minZoom: 8, crossOrigin: true }
+        ).addTo(st.map);
+        st.labelLayer = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 17, minZoom: 8, crossOrigin: true, opacity: 0.9 }
         ).addTo(st.map);
       }
       const txt = $('[data-role="layerTxt"]', host);
-      if (txt) txt.textContent = st.tileStyle === 'amap' ? '地形' : '路网';
+      if (txt) txt.textContent = st.tileStyle === 'topo' ? '卫星' : '地形';
+      const gn = $('[data-role="gisModeName"]', host);
+      if (gn) gn.textContent = st.tileStyle === 'topo' ? '山脉地形' : '高清卫星';
       const canvas = $(`#${containerId}_leaflet`, host);
-      if (canvas) canvas.classList.toggle('topo-mode', st.tileStyle === 'topo');
+      if (canvas) canvas.classList.toggle('sat-mode', st.tileStyle === 'sat');
     };
 
     const ensureMap = () => {
       if (st.map || typeof L === 'undefined') return;
       st.map = L.map(`${containerId}_leaflet`, {
-        center: [29.96, 101.51],
+        center: [29.98, 101.51],
         zoom: 11,
+        zoomSnap: 0.5,
+        zoomDelta: 0.5,
+        wheelPxPerZoomLevel: 90,
         zoomControl: false,
         attributionControl: false
       });
@@ -503,9 +529,24 @@
         } else if (k === 'locate') {
           openLocationPicker();
         } else if (k === 'layer') {
-          st.tileStyle = st.tileStyle === 'amap' ? 'topo' : 'amap';
+          st.tileStyle = st.tileStyle === 'topo' ? 'sat' : 'topo';
           applyTileLayer();
           haptic(5);
+        } else if (k === 'zoomIn') {
+          st.map && st.map.zoomIn(); haptic(4);
+        } else if (k === 'zoomOut') {
+          st.map && st.map.zoomOut(); haptic(4);
+        } else if (k === 'fit') {
+          fitVisible(st.lastItems); haptic(5);
+        } else if (k === 'full') {
+          st.fullscreen = !st.fullscreen;
+          const fr = $('[data-role="frame"]', host);
+          if (fr) fr.classList.toggle('is-full', st.fullscreen);
+          act.classList.toggle('on', st.fullscreen);
+          const ft = $('[data-role="fullTxt"]', host);
+          if (ft) ft.textContent = st.fullscreen ? '退出' : '全屏';
+          haptic(6);
+          setTimeout(() => st.map && st.map.invalidateSize(), 180);
         }
         return;
       }

@@ -6,6 +6,36 @@ window.XDQ = window.XDQ || {};
 window.XDQ.SHOPS = [
   // ---------- 特色酒店 / 民宿 ----------
   {
+    id: "s4",
+    type: "stay",
+    name: "木朗隐世酒店",
+    area: "甲根坝",
+    alt: 3340,
+    price: "¥1280 起/晚",
+    open: true,
+    hours: "全年营业 · 私人管家接待",
+    img: "assets/mulang-3.jpg",
+    images: ["assets/mulang-3.jpg", "assets/mulang-2.jpg", "assets/mulang-1.jpg"],
+    live: {
+      code: "ok",
+      label: "今日有房 · 雪景原木房剩 2 间",
+      short: "剩2间房",
+      detail: "甲根坝亚弄村隐世山居，全屋地暖与壁炉已燃起，今晚余 2 间全景雪松原木房，可预约户外冷杉天幕长桌晚餐。",
+      updated: "10 分钟前管家更新"
+    },
+    highlight: "隐匿甲根坝溪谷草甸的顶奢设计山居，原木画框雪景窗 + 悬空壁炉客厅 + 户外天幕私宴",
+    tags: ["弥散式供氧", "全屋地暖", "直面雪山", "停车方便"],
+    specs: { "位置": "甲根坝镇亚弄村 35 号", "空间": "原木雪景房 + 壁炉公区", "体验": "户外冷杉天幕私宴", "设施": "全屋地暖 + 弥散供氧" },
+    wechat: "mulang_1993",
+    phone: "13800000018",
+    desc: "川西极具隐世美学的精品度假酒店，房间大面深木窗框住窗外雪松，傍晚围坐暗木壁炉炉火看雪坡暮色，安静避世。",
+    lng: 101.506,
+    lat: 29.874,
+    mx: 115,
+    my: 210,
+    pass: true
+  },
+  {
     id: "s2",
     type: "stay",
     name: "姑弄野奢观景居 · 直面雅拉",
@@ -19,7 +49,7 @@ window.XDQ.SHOPS = [
     live: {
       code: "warn",
       label: "房态紧张 · 日照金山落地窗房仅剩 1 间",
-      short: "仅剩1间观景房",
+      short: "剩1间房",
       detail: "今晚独栋雪山观景木屋仅余 1 间，含全景石砌吧台下午茶与傍晚下沉火塘露台位。",
       updated: "18 分钟前主理人更新"
     },
@@ -96,6 +126,66 @@ window.XDQ.SHOPS = [
 
   // ---------- 宝藏咖啡 ----------
   {
+    id: "c1",
+    type: "cafe",
+    name: "Blue Hi 咖啡",
+    area: "新都桥镇",
+    alt: 3460,
+    price: "人均 ¥42",
+    open: true,
+    hours: "09:30 - 20:00",
+    img: "assets/bluehi-2.jpg",
+    images: ["assets/bluehi-2.jpg", "assets/bluehi-1.jpg"],
+    live: {
+      code: "ok",
+      label: "免排队 · 靠窗落地格窗与橘色沙发空闲",
+      short: "免排 · 空3桌",
+      detail: "位于新都桥镇新二村一组 74 号，此刻无需等位，La Marzocco 现萃出品稳定，阳光正洒进整面铁艺落地窗。",
+      updated: "8 分钟前主理人更新"
+    },
+    highlight: "新都桥审美标杆空间：藏式石砌原木客厅、铁艺方格落地山景窗与 La Marzocco 精品现萃",
+    tags: ["最佳出片 14-17点", "室内暖气", "停车方便", "宠物友好"],
+    specs: { "地址": "新都桥镇新二村一组 74 号", "机器": "La Marzocco 专业意式", "氛围": "粗石墙 + 原木 + 全景窗", "排队": "0 人排队 · 随到随坐" },
+    wechat: "bluehi_coffee",
+    phone: "13800000004",
+    desc: "318 沿线绕不开的设计感咖啡馆，整面方格落地窗把山坡与四季光影框成画，室内暖气足且出品极稳。",
+    lng: 101.486,
+    lat: 30.044,
+    mx: 168,
+    my: 192,
+    pass: true
+  },
+  {
+    id: "c3",
+    type: "cafe",
+    name: "WAWU 咖啡 · 瓦乌草甸空间",
+    area: "塔公草原",
+    alt: 3600,
+    price: "人均 ¥45",
+    open: true,
+    hours: "10:00 - 19:30",
+    img: "assets/wawu-3.jpg",
+    images: ["assets/wawu-3.jpg", "assets/wawu-1.jpg", "assets/wawu-2.jpg"],
+    live: {
+      code: "ok",
+      label: "免排队 · 彩虹草甸画框窗长桌空闲",
+      short: "免排 · 有窗位",
+      detail: "坐落在塔公镇各日马村草甸山坡上，当前无需排队，直面草甸的大木长桌与藏式白石墙沙发区均可落座。",
+      updated: "12 分钟前主理人更新"
+    },
+    highlight: "各日马村草甸山包上的石砌咖啡空间，巨型画框窗直面牧场牦牛、彩虹与雅拉雪山",
+    tags: ["直面雪山", "最佳出片 15-18点", "室内暖气", "停车方便"],
+    specs: { "地址": "塔公镇各日马村 201 号", "机位": "巨型草甸画框窗 + 长木桌", "风格": "白石墙 + 手织藏毯", "排队": "免排队 · 随到随拍" },
+    wechat: "wawuu_coffee",
+    phone: "13800000006",
+    desc: "去塔公或姑弄村必停的宝藏美学咖啡馆，屋内有复古皮椅、手工藏毯与氧气贴心备品，透过画框窗发呆一下午都不腻。",
+    lng: 101.518,
+    lat: 30.268,
+    mx: 206,
+    my: 78,
+    pass: true
+  },
+  {
     id: "c4",
     type: "cafe",
     name: "姑弄日落全景咖啡酒廊",
@@ -109,7 +199,7 @@ window.XDQ.SHOPS = [
     live: {
       code: "ok",
       label: "无需排队 · 全景玻璃吧台空 4 位",
-      short: "免排队 · 空4位",
+      short: "免排 · 空4位",
       detail: "日照金山前光线正好，室内石砌吧台与室外下沉石板火塘露台均可免费落座拍照。",
       updated: "11 分钟前吧台主理人更新"
     },
@@ -123,35 +213,6 @@ window.XDQ.SHOPS = [
     lat: 30.084,
     mx: 154,
     my: 120,
-    pass: true
-  },
-  {
-    id: "c1",
-    type: "cafe",
-    name: "此刻咖啡 · G318 光影空间",
-    area: "新都桥镇",
-    alt: 3460,
-    price: "人均 ¥35",
-    open: true,
-    hours: "09:00 - 20:00",
-    img: "assets/shop-cafe.jpg",
-    live: {
-      code: "ok",
-      label: "无需排队 · 靠窗观景位空 3 桌",
-      short: "免排队 · 空3桌",
-      detail: "室内地暖 22℃，阳光正斜射进落地窗，招牌青稞拿铁现萃不用等。",
-      updated: "9 分钟前主理人更新"
-    },
-    highlight: "落地窗正对 318 杨树光影大道，室内暖气超足，进店先送热红枣水",
-    tags: ["最佳出片 15-17点", "室内暖气", "宠物友好", "停车方便"],
-    specs: { "最佳光线": "15:00 - 17:00", "暖气": "室内地暖超足", "必点": "高原青稞拿铁", "贴心": "进店送热红枣水" },
-    wechat: "cike_coffee",
-    phone: "13800000004",
-    desc: "雨雪天看不到山就在这儿晒暖炉喝青稞拿铁，老板还能顺便告诉你今天鱼子西最新实况。",
-    lng: 101.486,
-    lat: 30.044,
-    mx: 168,
-    my: 192,
     pass: true
   },
   {
@@ -239,35 +300,6 @@ window.XDQ.SHOPS = [
     lat: 29.883,
     mx: 112,
     my: 204,
-    pass: true
-  },
-  {
-    id: "c3",
-    type: "cafe",
-    name: "雪域二楼 · 塔公寺观景咖",
-    area: "塔公草原",
-    alt: 3730,
-    price: "人均 ¥32",
-    open: true,
-    hours: "10:00 - 19:00",
-    img: "assets/spot-tagong.jpg",
-    live: {
-      code: "ok",
-      label: "无需排队 · 二楼金顶机位空闲",
-      short: "免排队 · 机位空",
-      detail: "二楼正对塔公寺金顶与雅拉雪山的窗台位目前空着，随到随拍不限时长。",
-      updated: "21 分钟前更新"
-    },
-    highlight: "塔公寺对面二楼独家窗位，金顶与雅拉雪山无遮挡同框",
-    tags: ["最佳出片 16-18点", "室内暖气", "明码标价"],
-    specs: { "最佳光线": "16:00 - 18:00", "暖气": "空调暖足", "必点": "酥油污 Dirty", "机位": "二楼全景窗台" },
-    wechat: "xueyu_cafe",
-    phone: "13800000006",
-    desc: "不强制低消，点一杯咖啡就能从容拍到塔公金顶与雪山日落。",
-    lng: 101.530,
-    lat: 30.316,
-    mx: 206,
-    my: 78,
     pass: true
   },
 
