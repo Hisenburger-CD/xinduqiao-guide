@@ -1,5 +1,5 @@
 // 离线缓存：川西无信号区域仍可正常浏览图文与离线收藏
-const CACHE = 'xdq-v9';
+const CACHE = 'xdq-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,9 @@ const ASSETS = [
   './js/pages/partner.js',
   './js/app.js',
   './assets/cover.jpg',
+  './assets/gunong-room.jpg',
+  './assets/gunong-bar.jpg',
+  './assets/gunong-terrace.jpg',
   './assets/spot-yuzixi.jpg',
   './assets/spot-zheduo.jpg',
   './assets/spot-tagong.jpg',

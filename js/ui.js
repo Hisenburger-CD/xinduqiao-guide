@@ -40,23 +40,29 @@
   mask.addEventListener('click', closeSheet);
 
   (() => {
-    let sy = 0, dy = 0, t0 = 0, active = false, fromGrab = false;
+    let sx = 0, sy = 0, dy = 0, t0 = 0, active = false, locked = false, fromGrab = false;
     sheet.addEventListener('touchstart', (e) => {
       fromGrab = !!e.target.closest('.sheet-grab, .sheet-head, .detail-hero');
       if (sheetScroll.scrollTop > 0 && !fromGrab) { active = false; return; }
-      active = true; sy = e.touches[0].clientY; dy = 0; t0 = Date.now();
+      active = true; locked = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dy = 0; t0 = Date.now();
     }, { passive: true });
     sheet.addEventListener('touchmove', (e) => {
       if (!active) return;
+      const dx = e.touches[0].clientX - sx;
       dy = e.touches[0].clientY - sy;
-      if (dy <= 0) { if (!fromGrab) active = false; return; }
+      if (!locked) {
+        if (Math.hypot(dx, dy) < 6) return;
+        if (Math.abs(dx) > Math.abs(dy) || dy <= 0) { active = false; return; }
+        locked = true;
+      }
+      if (dy <= 0) return;
       if (e.cancelable) e.preventDefault();
       sheet.classList.add('dragging');
       sheet.style.transform = `translateY(${dy}px)`;
       mask.style.opacity = Math.max(0, 1 - dy / 500);
     }, { passive: false });
     sheet.addEventListener('touchend', () => {
-      if (!active) return; active = false;
+      if (!active) return; active = false; locked = false;
       sheet.classList.remove('dragging');
       const v = dy / Math.max(1, Date.now() - t0);
       if (dy > 120 || (dy > 30 && v > 0.55)) closeSheet();
@@ -122,19 +128,50 @@
     X.Places && X.Places.onFavChanged && X.Places.onFavChanged();
   }
 
+  function buildDetailHero(s, capHtml) {
+    const imgs = (s.images && s.images.length ? s.images : [s.img || 'assets/cover.jpg']);
+    if (imgs.length === 1) {
+      return `<div class="detail-hero" style="background-image:url('${imgs[0]}')">
+        <button class="circle-close" data-close aria-label="关闭">${I.x}</button>
+        <div class="detail-hero-cap">${capHtml}</div>
+      </div>`;
+    }
+    return `<div class="detail-hero multi">
+      <div class="dh-track" id="dhTrack">
+        ${imgs.map((im) => `<div class="dh-slide" style="background-image:url('${im}')"></div>`).join('')}
+      </div>
+      <span class="dh-count" id="dhCount">1 / ${imgs.length}</span>
+      <button class="circle-close" data-close aria-label="关闭">${I.x}</button>
+      <div class="detail-hero-cap">${capHtml}</div>
+      <div class="dh-dots" id="dhDots">${imgs.map((_, i) => `<i class="${i ? '' : 'on'}" data-dh-i="${i}"></i>`).join('')}</div>
+    </div>`;
+  }
+
+  function bindDetailHero() {
+    const track = $('#dhTrack'); if (!track) return;
+    const count = $('#dhCount'), dots = $$('#dhDots i');
+    const total = dots.length;
+    const sync = () => {
+      const idx = Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
+      if (count) count.textContent = `${idx + 1} / ${total}`;
+      dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+    };
+    let t;
+    track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(sync, 45); }, { passive: true });
+    dots.forEach((d) => d.onclick = () => {
+      track.scrollTo({ left: +d.dataset.dhI * track.clientWidth, behavior: 'smooth' });
+    });
+  }
+
   /* ---------- 景点实时详情 Sheet ---------- */
   function openSpotDetail(id) {
     const s = X.getSpots().find((x) => x.id === id); if (!s) return;
     const lvCode = s.level === 'good' ? 'ok' : s.level === 'ok' ? 'warn' : 'full';
     openSheet(`
-      <div class="detail-hero" style="background-image:url('${s.img}')">
-        <button class="circle-close" data-close aria-label="关闭">${I.x}</button>
-        <div class="detail-hero-cap">
-          <span class="tier-badge ${s.tier}" style="margin-bottom:6px;display:inline-block">${X.TIER[s.tier]}</span>
-          <h2>${esc(s.name)}</h2>
-          <p>${esc(s.area)} · 海拔 ${s.alt}m</p>
-        </div>
-      </div>
+      ${buildDetailHero(s, `
+        <span class="tier-badge ${s.tier}" style="margin-bottom:6px;display:inline-block">${X.TIER[s.tier]}</span>
+        <h2>${esc(s.name)}</h2>
+        <p>${esc(s.area)} · 海拔 ${s.alt}m</p>`)}
 
       <!-- 实时景点看山与拥堵看板 -->
       <div class="live-board ${lvCode}">
@@ -168,6 +205,7 @@
         <button class="btn ink pressable" id="spNavBtn">一键导航前往 →</button>
       </div>`, { full: true });
 
+    bindDetailHero();
     $('#spNavBtn').onclick = () => navTo(s.name, s.lng || 101.493, s.lat || 30.050);
     $('#spNearbyBtn').onclick = () => { closeSheet(); X.Places.filterByArea(s.area); };
     $('#spQuickUpdate').onclick = () => { closeSheet(); setTimeout(() => openPostSpotSheet(() => { X.Live.renderAll(); X.Spots.render(); }, s.id), 220); };
@@ -183,13 +221,9 @@
     const liveTitle = s.type === 'stay' ? '实时房态' : s.type === 'cafe' ? '实时排队与座位' : s.type === 'food' ? '实时等位与堂食' : '实时营业与库存';
 
     openSheet(`
-      <div class="detail-hero" style="background-image:url('${s.img}')">
-        <button class="circle-close" data-close aria-label="关闭">${I.x}</button>
-        <div class="detail-hero-cap">
-          <h2>${esc(s.name)}</h2>
-          <p>${X.TYPE[s.type]} · ${esc(s.area)} · 海拔 ${s.alt}m</p>
-        </div>
-      </div>
+      ${buildDetailHero(s, `
+        <h2>${esc(s.name)}</h2>
+        <p>${X.TYPE[s.type]} · ${esc(s.area)} · 海拔 ${s.alt}m</p>`)}
 
       <!-- 核心：实时房态 / 咖啡排队 / 等位动态看板 -->
       <div class="live-board ${live.code}">
@@ -224,6 +258,7 @@
         <button class="btn ink pressable" data-act="wx">${s.type === 'stay' ? '微信直订锁房' : '加老板微信'} →</button>
       </div>`, { full: true });
 
+    bindDetailHero();
     $$('#sheetScroll [data-act="nav"]').forEach((b) => b.onclick = () => navTo(s.name, s.lng, s.lat));
     $$('#sheetScroll [data-act="wx"]').forEach((b) => b.onclick = async () => { await copy(s.wechat); island('微信号已复制', `${s.wechat} · 打开微信粘贴添加`); });
     const jp = $('#jumpPassBanner');

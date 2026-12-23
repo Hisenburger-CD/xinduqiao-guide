@@ -6,6 +6,25 @@ window.XDQ = window.XDQ || {};
 
 window.XDQ.FEED = [
   {
+    id: "ins0",
+    cat: "spot",
+    verified: true,
+    author: "姑弄村 · 雅拉雪山营地",
+    avatar: "assets/gunong-room.jpg",
+    location: "姑弄村 · 3500m · 直面雅拉雪山",
+    images: ["assets/gunong-room.jpg", "assets/gunong-bar.jpg", "assets/gunong-terrace.jpg"],
+    caption: "不必早起赶车去挤观景台。在姑弄村，躺在落地窗前就能把一整面雅拉日照金山收进眼底；黄昏去石砌全景吧台点一杯热饮看霞光退去，入夜在下沉火塘露台吹着微风等一弯新月。",
+    tags: ["#姑弄村实拍", "#雅拉日照金山", "#川西小众秘境"],
+    shotDate: "实拍无滤镜 · 姑弄村",
+    likes: 684,
+    targetType: "spot",
+    targetId: "gunong",
+    comments: [
+      { u: "sichuan_lens", e: "✨", t: "这三张实拍质感绝了！全景吧台正对金山的位置要提前占吗？", ts: "28 分钟前" },
+      { u: "姑弄村本地向导", e: "🏔️", t: "下午 16:30 前到最稳妥，点上方实时条能看今日能见度和空位情况", ts: "15 分钟前" }
+    ]
+  },
+  {
     id: "ins1",
     cat: "stay",
     verified: true,

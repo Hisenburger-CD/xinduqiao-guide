@@ -6,6 +6,36 @@ window.XDQ = window.XDQ || {};
 window.XDQ.SHOPS = [
   // ---------- 特色酒店 / 民宿 ----------
   {
+    id: "s2",
+    type: "stay",
+    name: "姑弄野奢观景居 · 直面雅拉",
+    area: "姑弄村",
+    alt: 3500,
+    price: "¥480 起/晚",
+    open: true,
+    hours: "全年 · 春节正常营业",
+    img: "assets/gunong-room.jpg",
+    images: ["assets/gunong-room.jpg", "assets/gunong-bar.jpg", "assets/gunong-terrace.jpg"],
+    live: {
+      code: "warn",
+      label: "房态紧张 · 日照金山落地窗房仅剩 1 间",
+      short: "仅剩1间观景房",
+      detail: "今晚独栋雪山观景木屋仅余 1 间，含全景石砌吧台下午茶与傍晚下沉火塘露台位。",
+      updated: "18 分钟前主理人更新"
+    },
+    highlight: "躺床直面雅拉雪山日照金山，配全景落地窗吧台与下沉石板火塘露台",
+    tags: ["直面雪山", "弥散式供氧", "全屋地暖", "停车方便"],
+    specs: { "视野": "整面落地窗正对雅拉", "公区": "全景吧台 + 火塘露台", "取暖": "全屋地暖 + 供氧", "停车": "营地专属车位" },
+    wechat: "gunong_yard",
+    phone: "13800000002",
+    desc: "位于姑弄村开阔草甸高点，推开窗帘就是雅拉群峰和草原独栋木屋。傍晚不用出营地就能在吧台看金山，入夜在石板火塘看新月星空。",
+    lng: 101.471,
+    lat: 30.086,
+    mx: 146,
+    my: 112,
+    pass: true
+  },
+  {
     id: "s1",
     type: "stay",
     name: "雪山之窗藏式设计民宿",
@@ -32,35 +62,6 @@ window.XDQ.SHOPS = [
     lat: 30.051,
     mx: 196,
     my: 162,
-    pass: true
-  },
-  {
-    id: "s2",
-    type: "stay",
-    name: "姑弄小院 · 溪畔藏居",
-    area: "姑弄村",
-    alt: 3500,
-    price: "¥260 起/晚",
-    open: true,
-    hours: "全年 · 春节正常营业",
-    img: "assets/shop-stay.jpg",
-    live: {
-      code: "warn",
-      label: "房态紧张 · 仅剩 1 间尾房",
-      short: "仅剩1间尾房",
-      detail: "今晚仅余 1 间藏式观景标间（尾房特惠 ¥240），明日房源充足。",
-      updated: "26 分钟前卓玛更新"
-    },
-    highlight: "藏式老石头宅院，推门 50 米见溪流草甸，宠物友好不收清洁费",
-    tags: ["全屋地暖", "宠物友好", "停车方便", "春节营业"],
-    specs: { "供氧": "床头静音氧机", "取暖": "全屋地暖", "停车": "院门免费停", "早餐": "现打酥油茶+青稞饼" },
-    wechat: "gunong_yard",
-    phone: "13800000002",
-    desc: "安静避世的藏式小院，早上坐在院子晒太阳看雪山炊烟，离姑弄规范骑马场步行 3 分钟。",
-    lng: 101.471,
-    lat: 30.086,
-    mx: 146,
-    my: 112,
     pass: true
   },
   {
@@ -94,6 +95,36 @@ window.XDQ.SHOPS = [
   },
 
   // ---------- 宝藏咖啡 ----------
+  {
+    id: "c4",
+    type: "cafe",
+    name: "姑弄日落全景咖啡酒廊",
+    area: "姑弄村",
+    alt: 3500,
+    price: "人均 ¥48",
+    open: true,
+    hours: "10:00 - 21:00",
+    img: "assets/gunong-bar.jpg",
+    images: ["assets/gunong-bar.jpg", "assets/gunong-terrace.jpg", "assets/gunong-room.jpg"],
+    live: {
+      code: "ok",
+      label: "无需排队 · 全景玻璃吧台空 4 位",
+      short: "免排队 · 有吧台位",
+      detail: "日照金山前光线正好，室内石砌吧台与室外下沉石板火塘露台均可免费落座拍照。",
+      updated: "11 分钟前吧台主理人更新"
+    },
+    highlight: "整面落地玻璃框住雅拉日照金山，傍晚点满暖烛，室外配下沉式火塘露台",
+    tags: ["直面雪山", "最佳出片 16-18点", "室内暖气", "停车方便"],
+    specs: { "最佳光线": "16:30 - 18:30 日落金山", "特色": "石砌吧台 + 下沉火塘", "必点": "青稞热红酒 / 藏式拿铁", "低消": "一杯饮品不限时" },
+    wechat: "gunong_bar",
+    phone: "13800000014",
+    desc: "姑弄村实拍出片率最高的全景落地窗吧台，傍晚看雪山从雪白染成炽金，蓝调时刻移步室外露台烤火看新月。",
+    lng: 101.472,
+    lat: 30.084,
+    mx: 154,
+    my: 120,
+    pass: true
+  },
   {
     id: "c1",
     type: "cafe",

@@ -17,6 +17,34 @@ window.XDQ.META = {
 // level: good(清晰可见) | ok(半遮/一般) | bad(云雾/警示)
 window.XDQ.SPOTS = [
   {
+    id: "gunong",
+    tier: "niche",
+    name: "姑弄村 · 雅拉雪山观景谷",
+    area: "姑弄村",
+    alt: 3500,
+    level: "good",
+    img: "assets/gunong-room.jpg",
+    images: ["assets/gunong-room.jpg", "assets/gunong-bar.jpg", "assets/gunong-terrace.jpg"],
+    text: "雅拉雪山全露 · 傍晚日照金山与蓝调新月绝佳",
+    tip: "离新都桥镇仅 15 分钟车程，有全景落地窗咖啡吧、野奢观景木屋与下沉石板火塘露台，极适合慢节奏看日落。",
+    vehicle: "轿车直达",
+    vehicleKey: "sedan",
+    signal: "有4G（谷底较弱）",
+    fee: "免费（部分草甸停车 ¥10）",
+    crowd: "极少 · 清静",
+    bestTime: "16:30 - 18:30 日照金山 / 蓝调时刻",
+    pitfall: "村里小路会车较窄，切勿把车直接开进湿地草皮，请停在硬化碎石区；日落后降温快，露台看月亮记得穿防风羽绒。",
+    by: "姑弄村实拍 · 本地核实",
+    lng: 101.470,
+    lat: 30.085,
+    mx: 158,
+    my: 114,
+    likes: 326,
+    comments: [
+      { u: "露营阿凯", e: "⛺", t: "比塔公清静太多了，在全景玻璃吧台看着雅拉变金红太震撼", ts: "19 分钟前" }
+    ]
+  },
+  {
     id: "yuzixi",
     tier: "classic",
     name: "鱼子西观景台",
@@ -96,33 +124,6 @@ window.XDQ.SPOTS = [
     likes: 132,
     comments: [
       { u: "旅拍小卓", e: "✨", t: "今天光线绝美，雅拉主峰一丝云都没有", ts: "34 分钟前" }
-    ]
-  },
-  {
-    id: "gunong",
-    tier: "niche",
-    name: "姑弄村溪谷草甸",
-    area: "姑弄村",
-    alt: 3500,
-    level: "good",
-    img: "assets/cover.jpg",
-    text: "人少安静，溪流倒影直面雅拉雪山",
-    tip: "离新都桥镇仅 15 分钟车程，极适合晒太阳喝咖啡、体验新手溪谷慢骑。",
-    vehicle: "轿车直达",
-    vehicleKey: "sedan",
-    signal: "信号较弱",
-    fee: "免费（部分草甸停车 ¥10）",
-    crowd: "极少 · 清静",
-    bestTime: "09:30 - 11:30 / 15:30 - 17:30",
-    pitfall: "村里小路会车较窄，切勿把车直接开进湿地草皮，请停在硬化碎石区。",
-    by: "姑弄小院 · 卓玛",
-    lng: 101.470,
-    lat: 30.085,
-    mx: 158,
-    my: 114,
-    likes: 174,
-    comments: [
-      { u: "露营阿凯", e: "⛺", t: "比塔公清静太多了，听着溪水看雪山发呆一下午", ts: "19 分钟前" }
     ]
   },
   {
