@@ -1,0 +1,89 @@
+/* =========================================================
+ * 设计令牌（Tokens）：冷调雪山浅灰 + Instagram 纯白信息流 + iOS 材质
+ * ========================================================= */
+:root {
+  --bg: #F3F5F8;
+  --surface: #FFFFFF;
+  --surface-elev: #FFFFFF;
+  --sheet-bg: #F3F5F8;
+  --label: #111418;
+  --secondary: #68707C;
+  --tertiary: #A0A8B3;
+  --sep: rgba(17, 20, 24, .1);
+  --fill: rgba(118, 128, 142, .11);
+  --fill2: rgba(118, 128, 142, .2);
+  --press: rgba(17, 20, 24, .05);
+
+  --bar: rgba(255, 255, 255, .86);
+  --material: rgba(252, 253, 255, .86);
+
+  --ink: #111418;
+  --ink-text: #FFFFFF;
+  --blue: #007AFF;
+  --alpine: #2563EB;
+  --green: #16A34A;
+  --orange: #EA8C00;
+  --red: #E11D48;
+  --ig-heart: #FF3040;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 26px;
+
+  --shadow-sm: 0 2px 10px rgba(17, 24, 39, .05);
+  --shadow-card: 0 4px 20px -6px rgba(15, 23, 42, .09), 0 1px 2px rgba(15, 23, 42, .04);
+  --shadow-float: 0 14px 34px -10px rgba(15, 23, 42, .28);
+
+  --spring: cubic-bezier(.32, .72, 0, 1);
+  --bounce: cubic-bezier(.34, 1.56, .64, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --rounded: ui-rounded, "SF Pro Rounded", -apple-system, "PingFang SC", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --surface: #14161A;
+    --surface-elev: #1E2127;
+    --sheet-bg: #14161A;
+    --label: #F7F8FA;
+    --secondary: #9AA2AE;
+    --tertiary: #5E6673;
+    --sep: rgba(255, 255, 255, .12);
+    --fill: rgba(142, 152, 168, .2);
+    --fill2: rgba(142, 152, 168, .32);
+    --press: rgba(255, 255, 255, .07);
+
+    --bar: rgba(20, 22, 26, .84);
+    --material: rgba(30, 33, 39, .86);
+
+    --ink: #F5F7FA;
+    --ink-text: #0B0D11;
+    --blue: #3B9EFF;
+    --alpine: #60A5FA;
+    --green: #30D158;
+    --orange: #FF9F0A;
+    --red: #FF453A;
+    --shadow-sm: none;
+    --shadow-card: 0 0 0 .5px rgba(255, 255, 255, .08);
+    --shadow-float: 0 16px 36px rgba(0, 0, 0, .65);
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: #0C0E12; overflow: hidden; }
+body {
+  font-family: var(--font);
+  color: var(--label);
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: -.15px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea, select { -webkit-user-select: text; user-select: text; font: inherit; color: inherit; }
+button, a { font: inherit; color: inherit; border: none; background: none; cursor: pointer; text-decoration: none; }
+svg { display: block; }
+img { display: block; max-width: 100%; }

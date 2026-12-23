@@ -1,0 +1,14 @@
+{
+  "name": "此刻·新都桥 - 川西自驾吃住咖与实时看山",
+  "short_name": "此刻新都桥",
+  "description": "本地人维护的川西自驾指南：实时看山、吃住咖、风物卡",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F2F7",
+  "theme_color": "#F2F2F7",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
