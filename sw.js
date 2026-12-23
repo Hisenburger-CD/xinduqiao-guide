@@ -1,10 +1,13 @@
-// 离线缓存：川西无信号区域仍可正常浏览图文与离线收藏
-const CACHE = 'xdq-v10';
+// 离线缓存：川西无信号区域仍可正常浏览图文、离线收藏与已浏览过的真实地图瓦片
+const CACHE = 'xdq-v11';
+const TILE_CACHE = 'xdq-tiles-v1';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
+  './vendor/leaflet/leaflet.min.css',
+  './vendor/leaflet/leaflet.min.js',
   './css/tokens.css',
   './css/components.css',
   './css/pages.css',
@@ -14,6 +17,7 @@ const ASSETS = [
   './data/feed.js',
   './js/store.js',
   './js/ui.js',
+  './js/map.js',
   './js/ai.js',
   './js/pages/live.js',
   './js/pages/spots.js',
@@ -36,11 +40,32 @@ const ASSETS = [
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
+
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(
+    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== TILE_CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
+
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin) || e.request.url.includes('/api/')) return;
+  if (e.request.method !== 'GET') return;
+  const url = e.request.url;
+
+  // 真实地图瓦片（高德中文路网 / ArcGIS 地形）：优先走离线缓存，进山无信号照常显示
+  if (url.includes('is.autonavi.com/appmaptile') || url.includes('arcgisonline.com/ArcGIS')) {
+    e.respondWith(
+      caches.open(TILE_CACHE).then((cache) =>
+        cache.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
+          if (res.ok || res.type === 'opaque') cache.put(e.request, res.clone());
+          return res;
+        }).catch(() => hit))
+      )
+    );
+    return;
+  }
+
+  if (!url.startsWith(self.location.origin) || url.includes('/api/')) return;
   e.respondWith(
     fetch(e.request).then((res) => {
       const copy = res.clone();

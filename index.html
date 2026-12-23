@@ -17,6 +17,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.min.css" />
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages.css" />
@@ -103,17 +104,7 @@
 
     <div id="spotsListWrap"></div>
 
-    <div class="map-shell" id="spotsMapWrap" style="display:none">
-      <div class="map-box">
-        <svg class="map-svg" id="spotMapSvg" viewBox="0 0 360 280"></svg>
-        <div class="map-legend">
-          <span><i style="background:#1E4E8C"></i>大众经典</span>
-          <span><i style="background:#1E6B52"></i>小众秘境</span>
-          <span><i style="background:#B45309"></i>野生机位</span>
-        </div>
-      </div>
-      <div id="spotMapPreview"></div>
-    </div>
+    <div class="map-shell" id="spotsMapWrap" style="display:none"></div>
   </section>
 
   <!-- ================= TAB 3：吃住逛（实时房态 · 咖啡排队 · 特色好店） ================= -->
@@ -150,18 +141,7 @@
 
     <div id="placesListWrap"></div>
 
-    <div class="map-shell" id="placesMapWrap" style="display:none">
-      <div class="map-box">
-        <svg class="map-svg" id="routeMapSvg" viewBox="0 0 360 280"></svg>
-        <div class="map-legend">
-          <span><i style="background:#1E4E8C"></i>酒店</span>
-          <span><i style="background:#B45309"></i>咖啡</span>
-          <span><i style="background:#9F1239"></i>餐馆</span>
-          <span><i style="background:#5B21B6"></i>好店</span>
-        </div>
-      </div>
-      <div id="mapPreview"></div>
-    </div>
+    <div class="map-shell" id="placesMapWrap" style="display:none"></div>
   </section>
 
   <!-- ================= TAB 4：玩乐（规范骑马 · 越野旅拍 · 风物卡 · 路况） ================= -->
@@ -304,12 +284,14 @@
   </div>
 </div>
 
+<script src="vendor/leaflet/leaflet.min.js"></script>
 <script src="data/spots.js"></script>
 <script src="data/shops.js"></script>
 <script src="data/pass.js"></script>
 <script src="data/feed.js"></script>
 <script src="js/store.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/map.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/pages/live.js"></script>
 <script src="js/pages/spots.js"></script>

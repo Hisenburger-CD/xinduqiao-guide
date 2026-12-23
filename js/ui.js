@@ -121,11 +121,14 @@
     X.updateFavBadge();
     $$(`[data-fav="${id}"]`).forEach((b) => {
       b.classList.toggle('on', on);
-      const svg = $('svg', b); if (svg) { svg.classList.remove('pop'); void svg.offsetWidth; svg.classList.add('pop'); }
+      const svg = $('svg', b);
+      if (svg) { svg.classList.remove('pop'); void svg.offsetWidth; svg.classList.add('pop'); }
+      else if (b.textContent.includes('收藏')) b.textContent = on ? '已收藏进动线' : '收藏进动线';
     });
-    if (on) island('已离线收藏', '进山无信号时仍可查看坐标与微信');
+    if (on) island('已加入收藏动线', '在「动线图 · 我收藏的」可一键规划顺路路线');
     else haptic(6);
     X.Places && X.Places.onFavChanged && X.Places.onFavChanged();
+    X.Map && X.Map.refreshAll && X.Map.refreshAll(false);
   }
 
   function buildDetailHero(s, capHtml) {
@@ -197,8 +200,9 @@
         <p style="font-size:13px;line-height:1.6"><b>本地人避坑：</b>${esc(s.pitfall || '高原温差大，注意保暖防高反。')}</p>
       </div>
       <div style="display:flex;gap:8px;padding:14px 16px 0">
+        <button class="btn tinted pressable ${X.getFavs().includes(s.id) ? 'on' : ''}" style="flex:1" data-fav="${s.id}">${X.getFavs().includes(s.id) ? '已收藏进动线' : '收藏进动线'}</button>
         <button class="btn tinted pressable" style="flex:1" id="spNearbyBtn">附近吃住逛</button>
-        <button class="btn ghost pressable" style="flex:1" id="spAskAi">问 AI 怎么去</button>
+        <button class="btn ghost pressable" style="flex:1" id="spAskAi">问 AI</button>
       </div>
       <div class="cta-bar">
         <div class="p"><small>${esc(s.area)} · ${s.alt}m</small><b>${esc(s.fee || '免费')}</b></div>
@@ -282,6 +286,7 @@
           all[s.id] = p.data;
           store.set('shopLive', all);
           X.Live.renderAll(); X.Places.render();
+          X.Map && X.Map.refreshAll && X.Map.refreshAll(false);
           openShopDetail(s.id);
           island('实时状态已更新', `${s.name} · ${p.data.short}`);
         }

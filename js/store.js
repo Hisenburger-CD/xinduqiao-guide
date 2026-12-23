@@ -167,7 +167,14 @@
     store.set('feedCmts', all);
   };
 
-  X.getFavs = () => store.get('favs', []);
+  // 首次访问预置 6 个川西精选收藏（甲根坝 + 姑弄村，包含排队与免排队备选），方便立刻体验「收藏动线图」
+  const DEFAULT_FAVS = ['gunong', 'c4', 'c2', 'c5', 'c6', 'wild_forest'];
+  X.getFavs = () => {
+    try {
+      const raw = localStorage.getItem('xdq3_favs');
+      return raw === null ? [...DEFAULT_FAVS] : (JSON.parse(raw) || []);
+    } catch (e) { return [...DEFAULT_FAVS]; }
+  };
   X.updateFavBadge = () => {
     const n = X.getFavs().length, el = $('#favBadge');
     if (el) { el.style.display = n ? 'grid' : 'none'; el.textContent = n; }

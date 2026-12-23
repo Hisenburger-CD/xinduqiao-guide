@@ -276,28 +276,196 @@
 .spot-meta-grid span { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 500; padding: 4px 9px; border-radius: 8px; background: var(--fill); color: var(--label); }
 .spot-meta-grid span.warn { background: rgba(190, 18, 60, .1); color: var(--red); font-weight: 600; }
 
-/* 交互式动线 SVG 地图 */
+/* 真实地图 + 可爱卡通标注 + 收藏顺路动线 + 满座换店引擎 */
 .map-shell { margin: 6px 16px 0; }
-.map-box {
-  position: relative; border-radius: 22px; overflow: hidden;
-  background: linear-gradient(170deg, #EAF0F7 0%, #F5F6F3 58%, #EAEFE9 100%);
-  box-shadow: var(--shadow-card);
+.kmap-toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.kmap-seg { display: flex; background: var(--fill); padding: 2px; border-radius: 10px; }
+.kmap-seg button {
+  flex: 1; height: 32px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--label);
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: .2s;
 }
-@media (prefers-color-scheme: dark) {
-  .map-box { background: linear-gradient(170deg, #101722 0%, #11141B 60%, #101A17 100%); }
+.kmap-seg button b { font-weight: 600; color: var(--ig-heart); font-size: 12px; }
+.kmap-seg button.on { background: var(--surface); font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, .1); }
+.kmap-areas { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.kmap-areas::-webkit-scrollbar { display: none; }
+.kmap-areas button {
+  flex: none; height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+  background: var(--surface); color: var(--secondary); box-shadow: inset 0 0 0 .5px var(--sep-strong);
 }
-.map-svg { width: 100%; height: auto; display: block; }
-.map-legend { display: flex; gap: 14px; justify-content: center; padding: 9px 12px; font-size: 11px; color: var(--secondary); border-top: .5px solid var(--sep); background: var(--surface); }
-.map-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.map-legend i { width: 8px; height: 8px; border-radius: 50%; }
-.map-pin { cursor: pointer; transition: transform .25s var(--bounce); transform-box: fill-box; transform-origin: center; }
-.map-pin.active { transform: scale(1.26); }
-.map-preview { margin-top: 12px; display: flex; gap: 12px; padding: 12px; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-card); animation: rise .3s var(--spring); }
-.mp-img { width: 82px; height: 82px; border-radius: 12px; flex: none; background-size: cover; background-position: center; }
+.kmap-areas button.on { background: var(--blue); color: #fff; box-shadow: none; }
+
+.kmap-frame {
+  position: relative; border-radius: 20px; overflow: hidden;
+  background: #ECEFE9; box-shadow: var(--shadow-card);
+}
+.kmap-canvas { width: 100%; height: 390px; z-index: 1; }
+.kmap-canvas .leaflet-tile-pane { filter: saturate(1.06) brightness(1.01); }
+.kmap-canvas.topo-mode .leaflet-tile-pane { filter: saturate(1.12) contrast(1.02); }
+.leaflet-container { font-family: var(--font); background: #EEF2EB; }
+
+.kmap-float-btns {
+  position: absolute; right: 10px; top: 10px; z-index: 420;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.kmap-fbtn {
+  width: 44px; padding: 6px 0; border-radius: 13px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: rgba(255, 255, 255, .92); color: #1C1C1E;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .14); font-size: 10px; font-weight: 600;
+  transition: transform .25s var(--bounce), background .2s, color .2s;
+}
+.kmap-fbtn:active { transform: scale(.92); }
+.kmap-fbtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.kmap-fbtn.on { background: var(--blue); color: #fff; }
+
+.kmap-route-bar {
+  position: absolute; left: 10px; right: 62px; bottom: 10px; z-index: 420;
+  padding: 8px 10px; border-radius: 14px;
+  background: rgba(255, 255, 255, .92); color: #111;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .14);
+}
+.krb-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.krb-meta b { font-size: 12px; font-weight: 600; color: #007AFF; }
+.krb-meta span { font-size: 11px; color: #6B7280; }
+.krb-stops { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+.krb-stops::-webkit-scrollbar { display: none; }
+.krb-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px 3px 4px; border-radius: 999px; background: rgba(0, 122, 255, .1);
+  color: #111; font-size: 11px; font-weight: 500;
+}
+.krb-chip i {
+  width: 16px; height: 16px; border-radius: 50%; background: #007AFF; color: #fff;
+  font-style: normal; font-size: 10px; font-weight: 600; display: grid; place-items: center;
+}
+.krb-chip.on { background: #007AFF; color: #fff; }
+.krb-chip.on i { background: #fff; color: #007AFF; }
+
+/* 可爱卡通贴纸标注 */
+.k-pin-host { background: transparent !important; border: none !important; overflow: visible !important; }
+.k-pin {
+  display: flex; flex-direction: column; align-items: center; pointer-events: auto;
+  transition: transform .3s var(--bounce); transform-origin: 50% 72%;
+}
+.k-pin.active { transform: scale(1.16) translateY(-4px); }
+.k-qpill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+  font-size: 10px; font-weight: 600; white-space: nowrap; margin-bottom: 3px;
+  background: #FFFFFF; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); border: 1.5px solid #fff;
+}
+.k-qpill i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.k-qpill.ok { color: #15803D; background: #ECFDF5; }
+.k-qpill.ok i { background: #16A34A; }
+.k-qpill.warn { color: #B45309; background: #FFFBEB; }
+.k-qpill.warn i { background: #F59E0B; }
+.k-qpill.full { color: #BE123C; background: #FFF1F2; }
+.k-qpill.full i { background: #E11D48; animation: pulseDot 1.5s infinite; }
+
+.k-sticker {
+  position: relative; width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center; background: #FFFFFF;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .24), inset 0 0 0 2px var(--ring-c, #38BDF8);
+}
+.k-pin.cat-cafe .k-sticker { background: #FFFBEB; --ring-c: #F59E0B; }
+.k-pin.cat-stay .k-sticker { background: #EFF6FF; --ring-c: #3B82F6; }
+.k-pin.cat-food .k-sticker { background: #FFF1F2; --ring-c: #F43F5E; }
+.k-pin.cat-shop .k-sticker { background: #F5F3FF; --ring-c: #8B5CF6; }
+.k-pin.spot-classic .k-sticker { background: #F0F9FF; --ring-c: #0284C7; }
+.k-pin.spot-niche .k-sticker { background: #ECFDF5; --ring-c: #10B981; }
+.k-pin.spot-wild .k-sticker { background: #FFF7ED; --ring-c: #EA580C; }
+.k-pin.active .k-sticker { box-shadow: 0 8px 20px rgba(0, 122, 255, .38), 0 0 0 3px rgba(0, 122, 255, .28), inset 0 0 0 2px var(--ring-c, #007AFF); }
+.k-sticker svg { width: 32px; height: 32px; }
+
+.k-fav-dot {
+  position: absolute; right: -4px; top: -4px; width: 16px; height: 16px; border-radius: 50%;
+  background: #FF3040; color: #fff; font-size: 9px; display: grid; place-items: center;
+  border: 1.5px solid #fff; box-shadow: 0 2px 5px rgba(255, 48, 64, .35);
+}
+.k-ord-dot {
+  position: absolute; left: -5px; top: -4px; width: 17px; height: 17px; border-radius: 50%;
+  background: #007AFF; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center;
+  border: 1.5px solid #fff; box-shadow: 0 2px 5px rgba(0, 122, 255, .35);
+}
+.k-name {
+  margin-top: 2px; padding: 1.5px 6px; border-radius: 6px;
+  background: rgba(255, 255, 255, .94); color: #111827; font-size: 10.5px; font-weight: 600;
+  white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, .16);
+}
+.k-pin.active .k-name { background: #111827; color: #fff; }
+
+/* 我的位置小越野车 */
+.k-me { position: relative; display: flex; flex-direction: column; align-items: center; }
+.k-me-pulse {
+  position: absolute; top: 4px; width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(0, 122, 255, .26); animation: mePulse 2s ease-out infinite;
+}
+@keyframes mePulse { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.85); opacity: 0; } }
+.k-me-car {
+  position: relative; z-index: 1; width: 38px; height: 38px; border-radius: 50%;
+  background: #EFF6FF; border: 2.5px solid #fff; box-shadow: 0 4px 12px rgba(0, 122, 255, .4);
+  display: grid; place-items: center;
+}
+.k-me-car svg { width: 30px; height: 30px; }
+.k-me-lbl {
+  margin-top: 2px; padding: 1.5px 7px; border-radius: 999px;
+  background: #007AFF; color: #fff; font-size: 10px; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 122, 255, .35);
+}
+
+.kmap-legend { display: flex; gap: 14px; justify-content: center; padding: 9px 12px 2px; font-size: 11.5px; color: var(--secondary); }
+.kmap-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.kmap-legend i { width: 8px; height: 8px; border-radius: 50%; }
+
+.map-preview { margin-top: 10px; padding: 13px; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-card); animation: rise .28s var(--spring); }
+.k-prev-top { display: flex; gap: 12px; }
+.mp-img { position: relative; width: 86px; height: 86px; border-radius: 13px; flex: none; background-size: cover; background-position: center; overflow: hidden; }
+.k-prev-ord { position: absolute; left: 5px; top: 5px; padding: 2px 6px; border-radius: 6px; background: rgba(0, 122, 255, .92); color: #fff; font-size: 10px; font-weight: 600; }
 .mp-body { flex: 1; min-width: 0; }
-.mp-body b { display: block; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-prev-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.mp-body b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-fav-btn { width: 28px; height: 28px; border-radius: 50%; background: var(--fill); color: var(--secondary); display: grid; place-items: center; flex: none; }
+.k-fav-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+.k-fav-btn.on { color: var(--ig-heart); background: rgba(255, 48, 64, .12); }
+.k-fav-btn.on svg { fill: currentColor; }
+.k-prev-status { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; margin-top: 3px; }
+.k-prev-status i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.k-prev-status.ok { color: var(--green); }
+.k-prev-status.ok i { background: #16A34A; }
+.k-prev-status.warn { color: var(--orange); }
+.k-prev-status.warn i { background: #F59E0B; }
+.k-prev-status.full { color: var(--red); }
+.k-prev-status.full i { background: #E11D48; }
 .mp-body small { display: block; font-size: 12px; color: var(--secondary); margin-top: 3px; }
+.mp-body small b { display: inline; font-size: 12px; color: var(--label); }
 .mp-acts { display: flex; gap: 8px; margin-top: 9px; }
+
+/* 满座/排队一键换最近备选条 */
+.k-rescue {
+  margin-top: 11px; padding: 10px 12px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+}
+.k-rescue.urgent { background: rgba(22, 163, 74, .11); border: 1px solid rgba(22, 163, 74, .28); }
+.k-rescue.calm { background: var(--fill); }
+.k-rescue-txt { flex: 1; min-width: 0; }
+.k-rescue-txt b { display: block; font-size: 12px; font-weight: 600; color: var(--green); }
+.k-rescue.calm .k-rescue-txt b { color: var(--secondary); }
+.k-rescue-txt span { display: block; font-size: 12px; color: var(--label); margin-top: 2px; line-height: 1.4; }
+.k-rescue-txt em { font-style: normal; font-weight: 600; }
+.k-rescue-btn {
+  flex: none; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: #16A34A; color: #fff; white-space: nowrap;
+}
+.k-rescue.calm .k-rescue-btn { background: var(--surface); color: var(--blue); }
+
+.fav-map-cta {
+  margin: 0 16px 14px; padding: 12px 14px; border-radius: 16px;
+  background: rgba(0, 122, 255, .1); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+}
+.fav-map-cta b { display: block; font-size: 13.5px; color: var(--blue); font-weight: 600; }
+.fav-map-cta span { display: block; font-size: 11.5px; color: var(--secondary); margin-top: 2px; }
 
 /* ================== 3. 详情页与实时状态看板 ================== */
 .detail-hero { height: 280px; position: relative; background: #1e293b center / cover no-repeat; overflow: hidden; }
