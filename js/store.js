@@ -1,5 +1,5 @@
 /* =========================================================
- * 基础工具、本地持久化、离线收藏与公共数据读取
+ * 基础工具、本地持久化、实时房态/排队覆盖、INS 图文流与公共数据读取
  * ========================================================= */
 (() => {
   'use strict';
@@ -10,8 +10,8 @@
   const haptic = (p = 8) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* noop */ } };
 
   const store = {
-    get(k, d) { try { const v = JSON.parse(localStorage.getItem('xdq2_' + k)); return v ?? d; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('xdq2_' + k, JSON.stringify(v)); } catch (e) { /* noop */ } }
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem('xdq3_' + k)); return v ?? d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('xdq3_' + k, JSON.stringify(v)); } catch (e) { /* noop */ } }
   };
 
   function fmtTime(ts) {
@@ -74,7 +74,7 @@
     return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><g fill="#111">${r}</g></svg>`;
   }
 
-  function compressImage(file, maxW = 720) {
+  function compressImage(file, maxW = 800) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = reject;
@@ -87,7 +87,7 @@
           cv.width = Math.round(img.width * scale);
           cv.height = Math.round(img.height * scale);
           cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-          resolve(cv.toDataURL('image/jpeg', 0.78));
+          resolve(cv.toDataURL('image/jpeg', 0.8));
         };
         img.src = reader.result;
       };
@@ -116,26 +116,57 @@
   };
   X.TIER = { classic: '大众经典', niche: '小众秘境', wild: '野生机位' };
   X.TIER_COLOR = { classic: '#2563EB', niche: '#16A34A', wild: '#EA8C00' };
-  X.TYPE = { stay: '特色酒店', food: '特色餐馆', cafe: '宝藏咖啡', shop: '特色好店' };
-  X.TYPE_COLOR = { stay: '#2563EB', food: '#E11D48', cafe: '#D97706', shop: '#7C3AED' };
+  X.TYPE = { stay: '特色酒店', cafe: '宝藏咖啡', food: '特色餐馆', shop: '特色好店' };
+  X.TYPE_COLOR = { stay: '#2563EB', cafe: '#D97706', food: '#E11D48', shop: '#7C3AED' };
   X.STAGES = ['待拜访', '已约喝茶', '已实拍', '已摆立牌'];
 
+  // 读取带实时状态更新的景点
   X.getSpots = () => {
     const posts = store.get('posts', {});
     const custom = store.get('customSpots', []);
-    const all = [...custom, ...X.SPOTS];
-    return all.map((s) => (posts[s.id] ? { ...s, ...posts[s.id] } : s));
+    return [...custom, ...X.SPOTS].map((s) => (posts[s.id] ? { ...s, ...posts[s.id] } : s));
   };
-  X.getCmts = (id) => {
-    const spot = X.getSpots().find((s) => s.id === id);
-    const local = store.get('spotCmts', {})[id] || [];
-    return [...(spot?.comments || []), ...local];
+
+  // 读取带实时房态/排队覆盖的商家
+  X.getShops = () => {
+    const overrides = store.get('shopLive', {});
+    return X.SHOPS.map((s) => (overrides[s.id] ? { ...s, live: overrides[s.id], open: overrides[s.id].open ?? s.open } : s));
   };
-  X.addCmt = (id, text) => {
-    const all = store.get('spotCmts', {});
-    all[id] = [...(all[id] || []), { u: '自驾游客', e: '🏔️', t: text, ts: '刚刚' }];
-    store.set('spotCmts', all);
+
+  // 读取 INS 精选信息流（含本地新发布图文）
+  X.getFeed = () => {
+    const custom = store.get('customFeed', []);
+    return [...custom, ...(X.FEED || [])];
   };
+
+  // 获取任意帖子关联目标的「实时状态」胶囊
+  X.getLiveBadgeForTarget = (targetType, targetId) => {
+    if (targetType === 'shop') {
+      const s = X.getShops().find((x) => x.id === targetId);
+      if (s?.live) return { code: s.live.code, text: s.live.short, title: s.name };
+    }
+    if (targetType === 'spot') {
+      const sp = X.getSpots().find((x) => x.id === targetId);
+      if (sp) return { code: sp.level === 'good' ? 'ok' : sp.level === 'ok' ? 'warn' : 'full', text: `${X.LEVEL[sp.level].e} ${X.LEVEL[sp.level].t}`, title: sp.name };
+    }
+    if (targetType === 'horse') {
+      const h = X.HORSE_ROUTES.find((x) => x.id === targetId);
+      if (h) return { code: 'ok', text: `🐎 今日可约 · ¥${h.price}`, title: h.name };
+    }
+    return { code: 'ok', text: '查看实时状态', title: '' };
+  };
+
+  X.getFeedCmts = (id) => {
+    const post = X.getFeed().find((p) => p.id === id);
+    const local = store.get('feedCmts', {})[id] || [];
+    return [...(post?.comments || []), ...local];
+  };
+  X.addFeedCmt = (id, text) => {
+    const all = store.get('feedCmts', {});
+    all[id] = [...(all[id] || []), { u: '游客', e: '🏔️', t: text, ts: '刚刚' }];
+    store.set('feedCmts', all);
+  };
+
   X.getFavs = () => store.get('favs', []);
   X.updateFavBadge = () => {
     const n = X.getFavs().length, el = $('#favBadge');

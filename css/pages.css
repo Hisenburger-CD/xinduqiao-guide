@@ -2,6 +2,137 @@
  * 四大页面专属样式：实况、吃住咖（含互动地图）、风物卡、商家工作台
  * ========================================================= */
 
+/* ---------- 纯粹 Instagram 视觉流 + 实时状态看板 + AI 悬浮球 ---------- */
+.ig-bar { background: var(--surface); }
+.ig-logo { font-size: 22px !important; font-weight: 800; letter-spacing: -.4px; }
+.ig-stories { background: var(--surface); border-bottom: .5px solid var(--sep); padding-bottom: 10px; }
+.ig-cats { background: var(--surface); padding: 10px 14px; border-bottom: .5px solid var(--sep); }
+
+.ig-feed { background: var(--bg); }
+.ig-post {
+  background: var(--surface); margin-bottom: 10px; border-bottom: .5px solid var(--sep);
+  animation: rise .45s var(--spring) both;
+}
+.ig-head { display: flex; align-items: center; gap: 10px; padding: 11px 14px; }
+.ig-head .ig-meta { flex: 1; min-width: 0; cursor: pointer; }
+.ig-head b { display: block; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ig-head small { display: block; font-size: 11.5px; color: var(--secondary); }
+.ig-live-pill {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px;
+  border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.ig-live-pill i { width: 6px; height: 6px; border-radius: 50%; }
+.ig-live-pill.ok { background: rgba(22, 163, 74, .12); color: var(--green); }
+.ig-live-pill.ok i { background: var(--green); box-shadow: 0 0 0 3px rgba(22, 163, 74, .2); }
+.ig-live-pill.warn { background: rgba(234, 140, 0, .14); color: var(--orange); }
+.ig-live-pill.warn i { background: var(--orange); }
+.ig-live-pill.full { background: rgba(225, 29, 72, .12); color: var(--red); }
+.ig-live-pill.full i { background: var(--red); }
+
+.ig-photo {
+  position: relative; width: 100%; aspect-ratio: 4 / 4.4; background: #1e293b center / cover no-repeat;
+  overflow: hidden; cursor: pointer;
+}
+.ig-photo-chip {
+  position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 11px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 600;
+  background: rgba(15, 23, 42, .48); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .24);
+}
+.ig-actions { display: flex; align-items: center; gap: 16px; padding: 11px 14px 5px; }
+.ig-actions button { display: inline-flex; align-items: center; gap: 5px; color: var(--label); font-size: 13px; font-weight: 600; }
+.ig-actions svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+.ig-actions button.on svg { fill: currentColor; }
+.ig-actions [data-ins-like].on { color: var(--ig-heart); }
+.ig-actions .sp { flex: 1; }
+.ig-caption { padding: 2px 14px 14px; font-size: 14px; line-height: 1.55; }
+.ig-caption b { font-weight: 700; margin-right: 5px; }
+.ig-tags { color: var(--blue); font-size: 13px; margin-top: 4px; }
+.ig-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11.5px; color: var(--secondary); }
+.ig-foot button { font-size: 12px; color: var(--secondary); }
+
+/* 详情页实时房态 / 排队看板 */
+.live-board {
+  margin: 14px 16px 0; padding: 13px 14px; border-radius: 16px; background: var(--surface);
+  border: 1px solid var(--sep); box-shadow: var(--shadow-sm);
+}
+.lb-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lb-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+.lb-dot { width: 8px; height: 8px; border-radius: 50%; animation: pulseDot 1.8s infinite; }
+@keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.85); } }
+.live-board.ok .lb-badge { color: var(--green); }
+.live-board.ok .lb-dot { background: var(--green); box-shadow: 0 0 0 4px rgba(22, 163, 74, .2); }
+.live-board.warn .lb-badge { color: var(--orange); }
+.live-board.warn .lb-dot { background: var(--orange); box-shadow: 0 0 0 4px rgba(234, 140, 0, .2); }
+.live-board.full .lb-badge { color: var(--red); }
+.live-board.full .lb-dot { background: var(--red); box-shadow: 0 0 0 4px rgba(225, 29, 72, .2); }
+.lb-time { font-size: 11px; color: var(--secondary); }
+.lb-detail { font-size: 13px; color: var(--label); margin-top: 7px; line-height: 1.5; }
+.lb-demo { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 9px; border-top: .5px dashed var(--sep); font-size: 11.5px; color: var(--secondary); }
+.lb-demo button { color: var(--blue); font-weight: 700; font-size: 12px; }
+
+/* 吃住逛卡片内实时标签 */
+.sc-live-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 14px; font-size: 12px; font-weight: 700; border-bottom: .5px solid var(--sep);
+}
+.sc-live-bar.ok { background: rgba(22, 163, 74, .07); color: var(--green); }
+.sc-live-bar.warn { background: rgba(234, 140, 0, .09); color: var(--orange); }
+.sc-live-bar.full { background: rgba(225, 29, 72, .08); color: var(--red); }
+.sc-live-bar small { font-weight: 500; color: var(--secondary); font-size: 11px; }
+
+/* ---------- 右下角悬浮 AI 顾问球（DeepSeek） ---------- */
+.ai-orb {
+  position: absolute; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 25;
+  width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center;
+  box-shadow: 0 12px 28px -6px rgba(37, 99, 235, .55), 0 0 0 1px rgba(255, 255, 255, .35) inset;
+  background: linear-gradient(135deg, #1E1B4B 0%, #2563EB 52%, #06B6D4 100%);
+  color: #fff;
+}
+.orb-glow {
+  position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(135deg, #60A5FA, #A855F7, #22D3EE);
+  opacity: .35; filter: blur(8px); animation: orbPulse 3s ease-in-out infinite;
+}
+@keyframes orbPulse { 50% { opacity: .6; transform: scale(1.08); } }
+.orb-core { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.orb-core svg { width: 20px; height: 20px; fill: #fff; }
+.orb-core b { font-size: 9.5px; font-weight: 800; letter-spacing: .2px; }
+
+/* AI 对话抽屉 */
+.ai-wrap { display: flex; flex-direction: column; min-height: calc(100% - 54px); }
+.ai-status-bar {
+  display: flex; align-items: center; justify-content: space-between; padding: 8px 16px;
+  font-size: 11.5px; color: var(--secondary); background: var(--fill);
+}
+.ai-msgs { flex: 1; padding: 14px 16px 80px; display: flex; flex-direction: column; gap: 12px; }
+.ai-bubble { max-width: 88%; padding: 11px 14px; border-radius: 18px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; animation: rise .3s var(--spring); }
+.ai-bubble.bot { align-self: flex-start; background: var(--surface); border-bottom-left-radius: 6px; box-shadow: var(--shadow-sm); }
+.ai-bubble.user { align-self: flex-end; background: var(--ink); color: var(--ink-text); border-bottom-right-radius: 6px; }
+.ai-recs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ai-rec-btn {
+  display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px;
+  background: rgba(0, 122, 255, .1); color: var(--blue); font-size: 12px; font-weight: 700;
+}
+.ai-prompts { display: flex; flex-direction: column; gap: 7px; padding: 0 16px 10px; }
+.ai-prompt-btn {
+  text-align: left; padding: 10px 13px; border-radius: 13px; background: var(--surface);
+  font-size: 13px; font-weight: 500; box-shadow: var(--shadow-sm); color: var(--label);
+}
+.ai-prompt-btn:active { background: var(--press); }
+.ai-input-bar {
+  position: sticky; bottom: calc(-28px - env(safe-area-inset-bottom)); z-index: 6;
+  display: flex; gap: 8px; align-items: center; padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  background: var(--bar); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  border-top: .5px solid var(--sep);
+}
+.ai-input-bar input {
+  flex: 1; height: 42px; border-radius: 21px; border: 1px solid var(--sep);
+  background: var(--surface); padding: 0 16px; font-size: 14px; outline: none;
+}
+.ai-send { height: 42px; padding: 0 16px; border-radius: 21px; background: var(--ink); color: var(--ink-text); font-size: 14px; font-weight: 700; }
+.ai-send:disabled { opacity: .45; }
+
 .partner-pill {
   height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
   background: var(--fill); color: var(--label); display: inline-flex; align-items: center; gap: 3px;

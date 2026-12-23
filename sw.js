@@ -1,5 +1,5 @@
-// 离线缓存：川西垭口、野生机位无信号时仍可正常打开
-const CACHE = 'xdq-v5';
+// 离线缓存：川西无信号区域仍可正常浏览图文与离线收藏
+const CACHE = 'xdq-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -11,9 +11,10 @@ const ASSETS = [
   './data/spots.js',
   './data/shops.js',
   './data/pass.js',
-  './data/guide.js',
+  './data/feed.js',
   './js/store.js',
   './js/ui.js',
+  './js/ai.js',
   './js/pages/live.js',
   './js/pages/spots.js',
   './js/pages/places.js',
@@ -36,7 +37,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
+  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin) || e.request.url.includes('/api/')) return;
   e.respondWith(
     fetch(e.request).then((res) => {
       const copy = res.clone();

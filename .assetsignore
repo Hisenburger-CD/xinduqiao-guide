@@ -1,5 +1,6 @@
 cloudflare.config.ts
 README.md
+functions
 .assetsignore
 .gitignore
 .cloudflare

@@ -1,25 +1,25 @@
 /* =========================================================
- * Tab 3：吃住逛（特色酒店 · 特色餐馆 · 宝藏咖啡 · 特色好店 + 动线图 + 离线收藏）
+ * Tab 3：吃住逛（特色酒店 · 宝藏咖啡 · 特色餐馆 · 特色好店 + 实时房态/排队展示）
  * ========================================================= */
 (() => {
   'use strict';
   const X = window.XDQ;
   const { $, $$, esc, haptic } = X.S;
   const I = X.ICONS;
-  const PIN_LBL = { stay: '住', food: '吃', cafe: '咖', shop: '逛' };
+  const PIN_LBL = { stay: '住', cafe: '咖', food: '吃', shop: '逛' };
 
   const state = { view: 'list', cat: 'all', area: 'all', tags: new Set(), onlyOpen: false, q: '', selectedId: null };
 
   function getFiltered(ignoreTags = false) {
     const favs = X.getFavs();
     const q = state.q.toLowerCase();
-    return X.SHOPS.filter((s) => {
+    return X.getShops().filter((s) => {
       if (state.cat === 'fav' && !favs.includes(s.id)) return false;
       if (state.cat !== 'all' && state.cat !== 'fav' && s.type !== state.cat) return false;
       if (state.area !== 'all' && s.area !== state.area) return false;
       if (state.onlyOpen && !s.open) return false;
       if (!ignoreTags && ![...state.tags].every((t) => s.tags.includes(t))) return false;
-      if (q && !(s.name + s.area + (s.highlight || '') + s.tags.join('') + s.desc).toLowerCase().includes(q)) return false;
+      if (q && !(s.name + s.area + (s.live?.label || '') + (s.highlight || '') + s.tags.join('') + s.desc).toLowerCase().includes(q)) return false;
       return true;
     });
   }
@@ -37,7 +37,7 @@
     const allTags = [...new Set(pool.flatMap((s) => s.tags))];
     [...state.tags].forEach((t) => { if (!allTags.includes(t)) state.tags.delete(t); });
     $('#tagChips').innerHTML =
-      `<button class="chip green ${state.onlyOpen ? 'on' : ''}" data-open-toggle>🟢 只看营业中</button>` +
+      `<button class="chip green ${state.onlyOpen ? 'on' : ''}" data-open-toggle>🟢 只看营业/有房</button>` +
       allTags.map((t) => `<button class="chip blue ${state.tags.has(t) ? 'on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('');
   }
 
@@ -49,11 +49,12 @@
         : '<div class="empty"><div class="e">🏔️</div><b>暂无符合条件的店铺</b><p>试试切换沿线区域或取消部分标签</p></div>';
       return;
     }
-    $('#placesListWrap').innerHTML = list.map((s, i) => `
-      <article class="shop-card" data-shop-id="${s.id}" style="--i:${i}">
+    $('#placesListWrap').innerHTML = list.map((s, i) => {
+      const lv = s.live || { code: s.open ? 'ok' : 'full', label: s.open ? '营业中' : s.hours, updated: '' };
+      return `<article class="shop-card" data-shop-id="${s.id}" style="--i:${i}">
         <div class="sc-cover ${s.open ? '' : 'closed'}" style="background-image:url('${s.img}')">
           <div class="sc-top">
-            <span class="sc-status"><i class="${s.open ? '' : 'off'}"></i>${s.open ? '营业中' : esc(s.hours)}</span>
+            <span class="sc-status"><i class="${lv.code === 'full' ? 'off' : ''}"></i>${esc(lv.short || lv.label)}</span>
             <button class="fav-circle ${favs.includes(s.id) ? 'on' : ''}" data-fav="${s.id}" aria-label="收藏">${I.heart}</button>
           </div>
           <div class="sc-cap">
@@ -62,12 +63,17 @@
           </div>
           ${s.pass ? '<span class="sc-pass">风物卡</span>' : ''}
         </div>
+        <div class="sc-live-bar ${lv.code}">
+          <span>● ${esc(lv.label)}</span>
+          <small>${esc(lv.updated || '')}</small>
+        </div>
         <div class="sc-foot">
           <div class="sc-tags">${s.tags.slice(0, 3).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
           <span class="sc-price">${esc(s.price)}</span>
         </div>
         ${s.highlight ? `<div class="shop-highlight">💬 ${esc(s.highlight)}</div>` : ''}
-      </article>`).join('');
+      </article>`;
+    }).join('');
   }
 
   function renderMap(list) {
@@ -101,9 +107,9 @@
         <div class="mp-img" style="background-image:url('${sel.img}')"></div>
         <div class="mp-body">
           <b>${esc(sel.name)}</b>
-          <small>${sel.open ? '🟢 营业中' : '🔴 休息中'} · ${esc(sel.area)} · ${esc(sel.price)}</small>
+          <small>${esc(sel.live?.label || '')} · ${esc(sel.price)}</small>
           <div class="mp-acts">
-            <button class="btn ink sm" data-shop-id="${sel.id}">查看详情</button>
+            <button class="btn ink sm" data-shop-id="${sel.id}">看实时详情</button>
             <button class="btn tinted sm" data-map-nav="${sel.id}">一键导航</button>
           </div>
         </div>
@@ -125,7 +131,7 @@
   function filterByArea(area) {
     state.cat = 'all'; state.area = area; state.tags.clear(); syncCatUI();
     X.goTab('places'); render();
-    X.UI.island(`已筛选「${area}」`, '按自驾动线为你匹配周边特色好店');
+    X.UI.island(`已筛选「${area}」`, '点击店铺可看实时房态与排队');
   }
 
   function showFavs() {
@@ -163,7 +169,7 @@
     });
     $('#mapPreview').addEventListener('click', (e) => {
       const nv = e.target.closest('[data-map-nav]');
-      if (nv) { const s = X.SHOPS.find((x) => x.id === nv.dataset.mapNav); if (s) X.UI.navTo(s.name, s.lng, s.lat); }
+      if (nv) { const s = X.getShops().find((x) => x.id === nv.dataset.mapNav); if (s) X.UI.navTo(s.name, s.lng, s.lat); }
     });
     render();
   }

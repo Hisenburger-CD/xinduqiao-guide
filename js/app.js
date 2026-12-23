@@ -1,5 +1,5 @@
 /* =========================================================
- * 应用主入口：4 大游客 Tab 路由、顶栏商家入口、下拉刷新、离线状态与 PWA
+ * 应用主入口：4 大游客 Tab 路由、悬浮 AI 顾问、顶栏商家入口、下拉刷新与 PWA
  * ========================================================= */
 (() => {
   'use strict';
@@ -19,12 +19,10 @@
   X.goTab = goTab;
 
   $$('#tabbar button').forEach((b) => b.addEventListener('click', () => goTab(b.dataset.tab)));
-
-  // 顶栏入口：商家合作工作台 & 离线收藏
   $('#btnOpenPartner').onclick = () => X.Partner.open();
   $('#btnTopFav').onclick = () => X.Places.showFavs();
 
-  // 首页下拉刷新
+  // 下拉刷新
   (() => {
     const page = $('#page-live'), ptr = $('#ptr'), sp = $('.spinner', ptr);
     sp.innerHTML = Array.from({ length: 8 }, (_, i) => `<i style="transform:rotate(${i * 45}deg);opacity:${0.25 + i * 0.1}"></i>`).join('');
@@ -47,10 +45,10 @@
       if (ready) {
         loading = true; ptr.classList.add('loading'); ptr.style.height = '52px';
         setTimeout(() => {
-          X.Live.renderAll(); X.Spots.render();
+          X.Live.renderAll(); X.Spots.render(); X.Places.render();
           ptr.classList.remove('loading'); ptr.style.height = '0'; ptr.style.opacity = '0'; loading = false;
-          X.UI.island('已是最新实况', '天气、路况与看山点位已同步');
-        }, 850);
+          X.UI.island('已刷新最新动态', '房态、排队与看山实况已同步');
+        }, 800);
       } else { ptr.style.height = '0'; ptr.style.opacity = '0'; }
     });
   })();
@@ -59,13 +57,14 @@
     const on = navigator.onLine, el = $('#netPill');
     el.classList.toggle('off', !on);
     el.innerHTML = `<i></i>${on ? '在线' : '离线'}`;
-    if (notify) on ? X.UI.island('网络已恢复', '已同步最新看山实况') : X.UI.island('进入离线模式', '已缓存的实况与收藏仍可查看', 'warn');
+    if (notify) on ? X.UI.island('网络已恢复', '已同步最新状态') : X.UI.island('进入离线模式', '已缓存图文与收藏仍可查看', 'warn');
   }
   window.addEventListener('online', () => updateNet(true));
   window.addEventListener('offline', () => updateNet(true));
 
   updateNet(false);
   X.updateFavBadge();
+  X.AI.init();
   X.Live.init();
   X.Spots.init();
   X.Places.init();

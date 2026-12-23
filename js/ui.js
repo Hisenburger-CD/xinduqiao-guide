@@ -1,6 +1,6 @@
 /* =========================================================
  * iOS & Instagram 通用交互引擎
- * Sheet / ActionSheet / Alert / 灵动岛 / 地图导航 / Stories / 景点与店铺详情 / 发实况与传新机位
+ * 含：实时房态/排队看板（支持商家1秒切换演示）、INS发图文、景点上传、Stories 查看器
  * ========================================================= */
 (() => {
   'use strict';
@@ -107,7 +107,6 @@
     return { set, setByVal: (v, fire = true) => { const idx = btns.findIndex((b) => b.dataset.v === v); if (idx >= 0) set(idx, fire); } };
   }
 
-  /* ---------- 离线收藏 ---------- */
   function toggleFav(id) {
     let f = X.getFavs();
     const on = !f.includes(id);
@@ -123,27 +122,34 @@
     X.Places && X.Places.onFavChanged && X.Places.onFavChanged();
   }
 
-  /* ---------- 景点详情抽屉（含通行门槛/避坑指南/周边吃住逛） ---------- */
+  /* ---------- 景点实时详情 Sheet ---------- */
   function openSpotDetail(id) {
     const s = X.getSpots().find((x) => x.id === id); if (!s) return;
+    const lvCode = s.level === 'good' ? 'ok' : s.level === 'ok' ? 'warn' : 'full';
     openSheet(`
       <div class="detail-hero" style="background-image:url('${s.img}')">
         <button class="circle-close" data-close aria-label="关闭">${I.x}</button>
         <div class="detail-hero-cap">
           <span class="tier-badge ${s.tier}" style="margin-bottom:6px;display:inline-block">${X.TIER[s.tier]}</span>
           <h2>${esc(s.name)}</h2>
-          <p>${X.LEVEL[s.level].e} ${X.LEVEL[s.level].t} · ${esc(s.area)} · 海拔 ${s.alt}m</p>
+          <p>📍 ${esc(s.area)} · 海拔 ${s.alt}m</p>
         </div>
       </div>
+
+      <!-- 实时景点看山与拥堵看板 -->
+      <div class="live-board ${lvCode}">
+        <div class="lb-top">
+          <span class="lb-badge"><i class="lb-dot"></i>LIVE · ${X.LEVEL[s.level].e} ${X.LEVEL[s.level].t}（${esc(s.crowd || '适中')}）</span>
+          <span class="lb-time">${fmtTime(s.ts)}</span>
+        </div>
+        <p class="lb-detail"><b>${esc(s.text)}</b><br/>💡 ${esc(s.tip)}</p>
+        <div class="lb-demo"><span>信息由 ${esc(s.by)} 核实</span><button id="spQuickUpdate">📷 更新实况</button></div>
+      </div>
+
       <div class="stat3">
         <div><small>通行车型</small><b>${esc(s.vehicle || '轿车可达')}</b></div>
         <div><small>手机信号</small><b>${esc(s.signal || '有4G')}</b></div>
         <div><small>门票/卫生费</small><b>${esc(s.fee || '免费')}</b></div>
-      </div>
-      <div class="group-label">此刻实况（${esc(s.by)} · ${fmtTime(s.ts)}）</div>
-      <div class="group pad">
-        <p style="font-size:15px;font-weight:700">${esc(s.text)}</p>
-        <p style="font-size:13px;color:var(--secondary);margin-top:6px;line-height:1.6">💡 ${esc(s.tip)}</p>
       </div>
       <div class="group-label">川西实测参数与避坑提示</div>
       <div class="spec-grid">
@@ -151,11 +157,11 @@
         <div class="spec-item"><small>当前人流拥堵</small><b>${esc(s.crowd || '适中')}</b></div>
       </div>
       <div class="group pad" style="margin-top:10px;border-left:3px solid var(--orange)">
-        <p style="font-size:13px;line-height:1.6"><b>⚠️ 本地人避坑：</b>${esc(s.pitfall || '高原紫外线强、昼夜温差大，注意保暖防高反。')}</p>
+        <p style="font-size:13px;line-height:1.6"><b>⚠️ 本地人避坑：</b>${esc(s.pitfall || '高原温差大，注意保暖防高反。')}</p>
       </div>
       <div style="display:flex;gap:8px;padding:14px 16px 0">
         <button class="btn tinted pressable" style="flex:1" id="spNearbyBtn">附近吃住逛</button>
-        <button class="btn ghost pressable" style="flex:1" id="spUpdateBtn">📷 更新实况</button>
+        <button class="btn ghost pressable" style="flex:1" id="spAskAi">✨ 问 AI 怎么去</button>
       </div>
       <div class="cta-bar">
         <div class="p"><small>${esc(s.area)} · ${s.alt}m</small><b>${esc(s.fee || '免费')}</b></div>
@@ -164,27 +170,40 @@
 
     $('#spNavBtn').onclick = () => navTo(s.name, s.lng || 101.493, s.lat || 30.050);
     $('#spNearbyBtn').onclick = () => { closeSheet(); X.Places.filterByArea(s.area); };
-    $('#spUpdateBtn').onclick = () => { closeSheet(); setTimeout(() => openPostSpotSheet(() => { X.Live.renderAll(); X.Spots.render(); }, s.id), 220); };
+    $('#spQuickUpdate').onclick = () => { closeSheet(); setTimeout(() => openPostSpotSheet(() => { X.Live.renderAll(); X.Spots.render(); }, s.id), 220); };
+    $('#spAskAi').onclick = () => { closeSheet(); setTimeout(() => X.AI.open(`我想去「${s.name}」，现在去合适吗？帮我推荐顺路的咖啡或餐馆`), 220); };
   }
 
-  /* ---------- 店铺详情全屏 Sheet ---------- */
+  /* ---------- 店铺详情全屏 Sheet（核心：实时房态 / 咖啡排队 / 餐馆等位看板） ---------- */
   function openShopDetail(id) {
-    const s = X.SHOPS.find((x) => x.id === id); if (!s) return;
+    const s = X.getShops().find((x) => x.id === id); if (!s) return;
     const isFav = X.getFavs().includes(id);
+    const live = s.live || { code: s.open ? 'ok' : 'full', label: s.open ? '正常营业' : '休息中', detail: s.hours, updated: '今日核实' };
     const specEntries = Object.entries(s.specs || {});
+    const liveTitle = s.type === 'stay' ? '实时房态' : s.type === 'cafe' ? '实时排队与座位' : s.type === 'food' ? '实时等位与堂食' : '实时营业与库存';
+
     openSheet(`
       <div class="detail-hero" style="background-image:url('${s.img}')">
         <button class="circle-close" data-close aria-label="关闭">${I.x}</button>
         <div class="detail-hero-cap">
           <h2>${esc(s.name)}</h2>
-          <p>${s.open ? '🟢 营业中' : '🔴 休业'} · ${X.TYPE[s.type]} · ${esc(s.area)} · 海拔 ${s.alt}m</p>
+          <p>${X.TYPE[s.type]} · ${esc(s.area)} · 海拔 ${s.alt}m</p>
         </div>
       </div>
-      <div class="stat3">
-        <div><small>营业档期</small><b>${esc(s.hours)}</b></div>
-        <div><small>实测海拔</small><b>${s.alt} m</b></div>
-        <div><small>参考消费</small><b>${esc(s.price)}</b></div>
+
+      <!-- 核心：实时房态 / 咖啡排队 / 等位动态看板 -->
+      <div class="live-board ${live.code}">
+        <div class="lb-top">
+          <span class="lb-badge"><i class="lb-dot"></i>LIVE ${liveTitle} · ${esc(live.label)}</span>
+          <span class="lb-time">${esc(live.updated)}</span>
+        </div>
+        <p class="lb-detail">${esc(live.detail)}</p>
+        <div class="lb-demo">
+          <span>商家端 1 秒同步给游客</span>
+          <button id="btnDemoLiveState">商家切换状态 →</button>
+        </div>
       </div>
+
       <div class="quick4">
         <button class="qbtn pressable" data-act="nav">${I.nav}导航</button>
         <button class="qbtn pressable" data-act="wx">${I.chat}复制微信</button>
@@ -202,30 +221,112 @@
       ${s.pass ? `<div style="margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(120deg,#B8561A,#E8963A);color:#fff;display:flex;align-items:center;gap:10px;cursor:pointer" id="jumpPassBanner"><span style="font-size:24px">🎫</span><div style="flex:1"><b style="display:block;font-size:14px">本店支持新都桥风物卡核销</b><span style="font-size:12px;opacity:.88">点击去「玩乐 · 风物卡」核销立减 →</span></div></div>` : ''}
       <div class="cta-bar">
         <div class="p"><small>${s.type === 'stay' ? '直连老板 · 省平台差价' : '明码标价 · 拒绝宰客'}</small><b>${esc(s.price)}</b></div>
-        <button class="btn ink pressable" data-act="wx">${s.type === 'stay' ? '微信直订询房' : '加老板微信'} →</button>
+        <button class="btn ink pressable" data-act="wx">${s.type === 'stay' ? '微信直订锁房' : '加老板微信'} →</button>
       </div>`, { full: true });
 
     $$('#sheetScroll [data-act="nav"]').forEach((b) => b.onclick = () => navTo(s.name, s.lng, s.lat));
     $$('#sheetScroll [data-act="wx"]').forEach((b) => b.onclick = async () => { await copy(s.wechat); island('微信号已复制', `${s.wechat} · 打开微信粘贴添加`); });
     const jp = $('#jumpPassBanner');
     if (jp) jp.onclick = () => { closeSheet(); X.goTab('play'); X.Play && X.Play.openSub('pass'); };
+
+    // 商家 1 秒更新房态 / 排队状态演示
+    $('#btnDemoLiveState').onclick = () => {
+      const presets = s.type === 'stay' ? [
+        { text: '🟢 今日有房（剩 3 间观景房）', data: { code: 'ok', label: '今日有房 · 观景房剩 3 间', short: '有房 · 剩3间', detail: '观景大床与标间均有空房，地暖与弥散供氧全天开启。', open: true, updated: '刚刚老板更新' } },
+        { text: '🟡 房态紧张（仅剩 1 间尾房）', data: { code: 'warn', label: '房态紧张 · 仅剩 1 间尾房', short: '仅剩1间尾房', detail: '今晚仅余最后一间尾房，建议立即复制微信号锁房。', open: true, updated: '刚刚老板更新' } },
+        { text: '🔴 今日已满房（可约明天）', style: 'destructive', data: { code: 'full', label: '今日已满房 · 可预约明日', short: '今日已满房', detail: '今晚全部房间已订满，明日还有 4 间空房，可加微信预留。', open: true, updated: '刚刚老板更新' } }
+      ] : [
+        { text: '🟢 无需排队（靠窗/堂食空闲）', data: { code: 'ok', label: '无需排队 · 靠窗位空闲', short: '免排队 · 有空位', detail: '当前到店直接入座，室内暖气足，无需等位。', open: true, updated: '刚刚老板更新' } },
+        { text: '🟡 少量等位（约等 10-15 分钟）', data: { code: 'warn', label: '少量等位 · 约等 10-15 分钟', short: '等位约15分', detail: '热门光线/饭点时段小忙，预计等位 10-15 分钟。', open: true, updated: '刚刚老板更新' } },
+        { text: '🔴 当前满座排队中 / 暂停接单', style: 'destructive', data: { code: 'full', label: '当前满座 · 排队 25 分钟+', short: '满座排队中', detail: '此刻店内已满座，建议先去周边逛逛或联系老板提前拿号。', open: true, updated: '刚刚老板更新' } }
+      ];
+      actionSheet(`更新「${s.name}」${liveTitle}`, presets.map((p) => ({
+        text: p.text, style: p.style,
+        fn: () => {
+          const all = store.get('shopLive', {});
+          all[s.id] = p.data;
+          store.set('shopLive', all);
+          X.Live.renderAll(); X.Places.render();
+          openShopDetail(s.id);
+          island('实时状态已更新', `${s.name} · ${p.data.short}`);
+        }
+      })));
+    };
   }
 
-  /* ---------- 本地人 5 秒更新点位实况 ---------- */
+  /* ---------- 发布一条 INS 美学图文（酒店/咖啡/餐馆/风景/骑马均可发，不限实时） ---------- */
+  function openNewInsPostSheet(onPosted) {
+    let imgData = '';
+    const shops = X.getShops(), spots = X.getSpots(), horses = X.HORSE_ROUTES;
+    const targets = [
+      ...shops.map((s) => ({ val: `shop|${s.id}|${s.type}|${s.name}|${s.area}`, label: `[${X.TYPE[s.type]}] ${s.name}` })),
+      ...spots.map((s) => ({ val: `spot|${s.id}|spot|${s.name}|${s.area}`, label: `[景点] ${s.name}` })),
+      ...horses.map((h) => ({ val: `horse|${h.id}|horse|${h.name}|${h.area}`, label: `[骑马] ${h.name}` }))
+    ];
+    openSheet(`
+      <div class="sheet-head"><button class="link" data-close>取消</button><h3>发布 INS 图文笔记</h3><button class="link strong" id="insGo">发布</button></div>
+      <div class="group-label">1. 上传好看的实拍大图</div>
+      <label class="upload-box" id="insUploadBox">
+        <input type="file" id="insFile" accept="image/*" hidden />
+        <span>📷 从手机相册选一张川西大片</span>
+      </label>
+      <div class="group-label">2. 关联地点（游客点开即可看该店实时房态/排队）</div>
+      <div class="group" id="insGroup">
+        <div class="cell"><select id="insTarget" class="ipt" style="font-weight:600">${targets.map((t) => `<option value="${esc(t.val)}">${esc(t.label)}</option>`).join('')}</select></div>
+        <div class="cell"><input class="ipt" id="insDate" placeholder="拍摄时间（如：上周秋日实拍 / 3 天前 / 昨天下午）" value="近几日实拍 · 无滤镜" /></div>
+        <div class="cell"><textarea class="ipt" id="insCaption" rows="3" placeholder="写一段有氛围感的文案，分享窗外光线、房间或咖啡体验…"></textarea></div>
+        <div class="cell"><input class="ipt" id="insTags" placeholder="标签（空格隔开，如：#新都桥咖啡 #川西自驾）" value="#此刻新都桥 #川西美学" /></div>
+      </div>`);
+
+    $('#insFile').onchange = async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        imgData = await compressImage(f, 800);
+        const box = $('#insUploadBox'); box.style.backgroundImage = `url('${imgData}')`; box.classList.add('has-img');
+        $('span', box).textContent = '✓ 已选大图 · 点击更换';
+      } catch (err) { island('图片读取失败', '', 'warn'); }
+    };
+    $('#insGo').onclick = () => {
+      const cap = $('#insCaption').value.trim();
+      if (!cap) { shake($('#insGroup')); $('#insCaption').focus(); return; }
+      const [targetType, targetId, cat, name, area] = $('#insTarget').value.split('|');
+      const fallbackImg = (targetType === 'shop' ? shops.find((x) => x.id === targetId)?.img : targetType === 'spot' ? spots.find((x) => x.id === targetId)?.img : horses.find((x) => x.id === targetId)?.img) || 'assets/cover.jpg';
+      const post = {
+        id: 'ins_' + Date.now(),
+        cat: cat === 'shop' ? 'cafe' : cat,
+        author: name,
+        avatar: imgData || fallbackImg,
+        location: `${area} · 新都桥`,
+        img: imgData || fallbackImg,
+        caption: cap,
+        tags: ($('#insTags').value.trim() || '#此刻新都桥').split(/\s+/).slice(0, 4),
+        shotDate: $('#insDate').value.trim() || '近几日实拍',
+        likes: 1,
+        targetType,
+        targetId,
+        comments: []
+      };
+      const list = store.get('customFeed', []);
+      list.unshift(post);
+      store.set('customFeed', list);
+      closeSheet();
+      onPosted && onPosted();
+      setTimeout(() => island('图文已发布', '已置顶在「此刻」INS 首页流'), 240);
+    };
+  }
+
+  /* ---------- 本地人更新景点实时看山状态 ---------- */
   function openPostSpotSheet(onPosted, defaultSpotId) {
     const spots = X.getSpots();
     const sel = { spot: defaultSpotId || spots[0].id, level: 'good', img: '' };
     openSheet(`
-      <div class="sheet-head"><button class="link" data-close>取消</button><h3>更新此刻实况</h3><button class="link strong" id="postGo">发布</button></div>
+      <div class="sheet-head"><button class="link" data-close>取消</button><h3>更新景点此刻实况</h3><button class="link strong" id="postGo">发布</button></div>
       <div class="group-label">1. 选择景点</div>
       <div class="group"><div class="cell"><select id="postSpotSel" class="ipt" style="font-weight:600">${spots.map((s) => `<option value="${s.id}" ${s.id === sel.spot ? 'selected' : ''}>[${X.TIER[s.tier]}] ${esc(s.name)}</option>`).join('')}</select></div></div>
-      <div class="group-label">2. 窗外能见度</div>
+      <div class="group-label">2. 此刻能见度</div>
       <div class="level-pick" id="postLevel">${Object.entries(X.LEVEL).map(([k, v], i) => `<button data-v="${k}" class="pressable ${i ? '' : 'on'}"><span>${v.e}</span>${v.t}</button>`).join('')}</div>
-      <div class="group-label">3. 随手拍无滤镜实景（选填）</div>
-      <label class="upload-box" id="postUploadBox">
-        <input type="file" id="postFile" accept="image/*" hidden />
-        <span>📷 点击拍照或从相册选实拍图</span>
-      </label>
+      <div class="group-label">3. 随手拍实景（选填）</div>
+      <label class="upload-box" id="postUploadBox"><input type="file" id="postFile" accept="image/*" hidden /><span>📷 点击选图</span></label>
       <div class="group-label">4. 一句话实况与署名</div>
       <div class="group">
         <div class="cell"><input class="ipt" id="postText" maxlength="34" placeholder="例如：刚放晴，贡嘎主峰全露！" /></div>
@@ -234,38 +335,23 @@
       </div>`);
 
     $('#postSpotSel').onchange = (e) => { sel.spot = e.target.value; };
-    $$('#postLevel button').forEach((b) => b.onclick = () => {
-      $$('#postLevel button').forEach((x) => x.classList.toggle('on', x === b)); sel.level = b.dataset.v; haptic(5);
-    });
+    $$('#postLevel button').forEach((b) => b.onclick = () => { $$('#postLevel button').forEach((x) => x.classList.toggle('on', x === b)); sel.level = b.dataset.v; haptic(5); });
     $('#postFile').onchange = async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
-      try {
-        sel.img = await compressImage(f, 720);
-        const box = $('#postUploadBox'); box.style.backgroundImage = `url('${sel.img}')`; box.classList.add('has-img');
-        $('span', box).textContent = '✓ 已选实拍图 · 点击更换';
-      } catch (err) { island('图片读取失败', '请换一张重试', 'warn'); }
+      try { sel.img = await compressImage(f, 720); const box = $('#postUploadBox'); box.style.backgroundImage = `url('${sel.img}')`; box.classList.add('has-img'); $('span', box).textContent = '✓ 已选图'; } catch (er) { /* noop */ }
     };
     $('#postGo').onclick = () => {
-      const by = $('#postBy').value.trim();
-      if (!by) { shake($('#postBy').closest('.group')); $('#postBy').focus(); return; }
+      const by = $('#postBy').value.trim(); if (!by) { shake($('#postBy').closest('.group')); return; }
       store.set('postBy', by);
-      const posts = store.get('posts', {});
-      const base = spots.find((s) => s.id === sel.spot);
-      posts[sel.spot] = {
-        level: sel.level, by, ts: Date.now(),
-        img: sel.img || base.img,
-        text: $('#postText').value.trim() || X.LEVEL[sel.level].d,
-        tip: $('#postTip').value.trim() || base.tip
-      };
+      const posts = store.get('posts', {}), base = spots.find((s) => s.id === sel.spot);
+      posts[sel.spot] = { level: sel.level, by, ts: Date.now(), img: sel.img || base.img, text: $('#postText').value.trim() || X.LEVEL[sel.level].d, tip: $('#postTip').value.trim() || base.tip };
       store.set('posts', posts);
-      store.set('seenStories', store.get('seenStories', []).filter((x) => x !== sel.spot));
-      closeSheet();
-      onPosted && onPosted(sel.spot);
-      setTimeout(() => island('实况已发布', '已同步至首页动态与景点库'), 250);
+      closeSheet(); onPosted && onPosted();
+      setTimeout(() => island('景点实况已更新', base.name), 240);
     };
   }
 
-  /* ---------- 本地人上传全新点位（大众 / 小众 / 野生） ---------- */
+  /* ---------- 本地人上传全新机位（大众 / 小众 / 野生） ---------- */
   function openAddSpotSheet(onAdded) {
     const sel = { tier: 'wild', img: '' };
     openSheet(`
@@ -273,10 +359,7 @@
       <div class="group-label">1. 点位分层</div>
       <div class="seg-wrap" style="padding-top:0"><div class="seg-ctrl" id="nsTier"><button data-v="classic">🏔️ 大众经典</button><button data-v="niche">🌿 小众秘境</button><button data-v="wild" class="on">🧭 野生机位</button></div></div>
       <div class="group-label">2. 实拍无滤镜照片（选填）</div>
-      <label class="upload-box" id="nsUploadBox">
-        <input type="file" id="nsFile" accept="image/*" hidden />
-        <span>📷 拍一张点位实景图</span>
-      </label>
+      <label class="upload-box" id="nsUploadBox"><input type="file" id="nsFile" accept="image/*" hidden /><span>📷 拍一张点位实景图</span></label>
       <div class="group-label">3. 基本信息与川西通行门槛</div>
       <div class="group" id="nsGroup">
         <div class="cell"><input class="ipt" id="nsName" maxlength="20" placeholder="点位名称（如：甲根坝红石滩野路）" /></div>
@@ -290,84 +373,55 @@
             <option value="suv|建议SUV/越野">🚙 建议SUV</option>
             <option value="4wd|必须四驱+高底盘" selected>🏔️ 必须四驱</option>
           </select>
-          <select id="nsSig" class="ipt">
-            <option value="有4G信号">📶 有信号</option>
-            <option value="📵 无信号（需离线）" selected>📵 无信号</option>
-          </select>
+          <select id="nsSig" class="ipt"><option value="有4G信号">📶 有信号</option><option value="📵 无信号（需离线）" selected>📵 无信号</option></select>
         </div>
-        <div class="cell"><input class="ipt" id="nsFee" placeholder="费用（如：免费 · 无痕游览 / 卫生费 ¥20）" value="免费 · 无痕游览" /></div>
+        <div class="cell"><input class="ipt" id="nsFee" value="免费 · 无痕游览" placeholder="费用" /></div>
         <div class="cell"><input class="ipt" id="nsText" maxlength="36" placeholder="一句话亮点 / 今日实况" /></div>
-        <div class="cell"><input class="ipt" id="nsPitfall" maxlength="60" placeholder="避坑与路况提醒（如：雨天泥泞勿进）" /></div>
-      </div>
-      <p class="footnote">新点位会立刻出现在「景点」对应分类、动线图和顶部 Stories 中。</p>`);
+        <div class="cell"><input class="ipt" id="nsPitfall" maxlength="60" placeholder="避坑与路况提醒" /></div>
+      </div>`);
 
     segmented($('#nsTier'), (v) => { sel.tier = v; });
     $('#nsFile').onchange = async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
-      try {
-        sel.img = await compressImage(f, 720);
-        const box = $('#nsUploadBox'); box.style.backgroundImage = `url('${sel.img}')`; box.classList.add('has-img');
-        $('span', box).textContent = '✓ 已选实景图 · 点击更换';
-      } catch (err) { island('图片读取失败', '', 'warn'); }
+      try { sel.img = await compressImage(f, 720); const box = $('#nsUploadBox'); box.style.backgroundImage = `url('${sel.img}')`; box.classList.add('has-img'); $('span', box).textContent = '✓ 已选图'; } catch (er) { /* noop */ }
     };
     $('#newSpotGo').onclick = () => {
-      const name = $('#nsName').value.trim();
-      if (!name) { shake($('#nsGroup')); $('#nsName').focus(); return; }
-      const area = $('#nsArea').value;
-      const node = X.ROUTE.find((r) => r.name === area) || X.ROUTE[1];
+      const name = $('#nsName').value.trim(); if (!name) { shake($('#nsGroup')); return; }
+      const area = $('#nsArea').value, node = X.ROUTE.find((r) => r.name === area) || X.ROUTE[1];
       const [vehicleKey, vehicle] = $('#nsCar').value.split('|');
       const spot = {
-        id: 'custom_' + Date.now(),
-        tier: sel.tier,
-        name,
-        area,
-        alt: +$('#nsAlt').value || 3700,
-        level: 'good',
-        img: sel.img || 'assets/cover.jpg',
-        text: $('#nsText').value.trim() || '本地人新勘点实拍，风景绝佳',
-        tip: $('#nsPitfall').value.trim() || '请无痕游览，带走全部垃圾。',
-        pitfall: $('#nsPitfall').value.trim() || '野生路况多变，注意底盘与天气变化。',
-        vehicle,
-        vehicleKey,
-        signal: $('#nsSig').value,
-        fee: $('#nsFee').value.trim() || '免费',
-        crowd: sel.tier === 'wild' ? '几乎无人' : '人少清静',
-        bestTime: '全天 / 日落前后',
-        by: store.get('postBy', '') || '新都桥本地发起人',
-        lng: node.lng,
-        lat: node.lat,
-        mx: Math.max(40, Math.min(320, node.mx + (Math.random() * 28 - 14))),
-        my: Math.max(40, Math.min(250, node.my + (Math.random() * 24 - 12))),
-        likes: 1,
-        ts: Date.now(),
-        comments: []
+        id: 'custom_' + Date.now(), tier: sel.tier, name, area, alt: +$('#nsAlt').value || 3700, level: 'good',
+        img: sel.img || 'assets/cover.jpg', text: $('#nsText').value.trim() || '本地人新勘点实拍',
+        tip: $('#nsPitfall').value.trim() || '无痕游览，带走全部垃圾。', pitfall: $('#nsPitfall').value.trim() || '野生路况多变，注意底盘。',
+        vehicle, vehicleKey, signal: $('#nsSig').value, fee: $('#nsFee').value.trim() || '免费',
+        crowd: sel.tier === 'wild' ? '几乎无人' : '人少清静', bestTime: '全天 / 日落前后',
+        by: store.get('postBy', '') || '新都桥本地发起人', lng: node.lng, lat: node.lat,
+        mx: Math.max(40, Math.min(320, node.mx + (Math.random() * 28 - 14))), my: Math.max(40, Math.min(250, node.my + (Math.random() * 24 - 12))),
+        likes: 1, ts: Date.now(), comments: []
       };
-      const list = store.get('customSpots', []);
-      list.unshift(spot);
-      store.set('customSpots', list);
-      closeSheet();
-      onAdded && onAdded(spot);
-      setTimeout(() => island('新机位已上架', `[${X.TIER[spot.tier]}] ${spot.name}`), 250);
+      const list = store.get('customSpots', []); list.unshift(spot); store.set('customSpots', list);
+      closeSheet(); onAdded && onAdded(spot);
+      setTimeout(() => island('新机位已上架', `[${X.TIER[spot.tier]}] ${spot.name}`), 240);
     };
   }
 
-  /* ---------- 评论抽屉 ---------- */
-  function openCommentsSheet(spotId, onChanged) {
-    const s = X.getSpots().find((x) => x.id === spotId); if (!s) return;
+  /* ---------- INS 帖子评论抽屉 ---------- */
+  function openFeedCommentsSheet(postId, onChanged) {
+    const p = X.getFeed().find((x) => x.id === postId); if (!p) return;
     const render = () => {
-      const list = X.getCmts(spotId);
+      const list = X.getFeedCmts(postId);
       $('#cmtList').innerHTML = list.length
         ? list.map((c) => `<div class="cmt"><span class="ava">${c.e || '🧭'}</span><div><p><b>${esc(c.u)}</b>${esc(c.t)}</p><small>${esc(c.ts)}</small></div></div>`).join('')
-        : '<div class="empty"><div class="e">💬</div><b>暂无讨论</b><p>留下你此刻看到的天气或路况吧</p></div>';
+        : '<div class="empty"><div class="e">💬</div><b>暂无评论</b><p>留言问问这家店或机位的最新情况吧</p></div>';
     };
     openSheet(`
-      <div class="sheet-head"><button class="link" data-close>关闭</button><h3>${esc(s.name)} · 实况讨论</h3><span style="width:32px"></span></div>
+      <div class="sheet-head"><button class="link" data-close>关闭</button><h3>评论 · ${esc(p.author)}</h3><span style="width:32px"></span></div>
       <div id="cmtList"></div>
-      <div class="cmt-bar"><input id="cmtInput" placeholder="问问路况或分享窗外天气…" maxlength="60" /><button id="cmtSend">发布</button></div>`);
+      <div class="cmt-bar"><input id="cmtInput" placeholder="问问房态、光线或排队情况…" maxlength="60" /><button id="cmtSend">发布</button></div>`);
     render();
     const post = () => {
       const txt = $('#cmtInput').value.trim(); if (!txt) return;
-      X.addCmt(spotId, txt); $('#cmtInput').value = '';
+      X.addFeedCmt(postId, txt); $('#cmtInput').value = '';
       render(); onChanged && onChanged(); haptic(8);
     };
     $('#cmtSend').onclick = post;
@@ -382,26 +436,26 @@
   const SV_DUR = 5500;
 
   function renderStoryFrame(idx) {
-    const spots = X.getSpots();
+    const items = X.getFeed();
     if (idx < 0) idx = 0;
-    if (idx >= spots.length) { closeStory(); return; }
+    if (idx >= items.length) { closeStory(); return; }
     svIdx = idx; svElapsed = 0; svLast = performance.now();
-    const s = spots[idx];
+    const p = items[idx];
     const seen = store.get('seenStories', []);
-    if (!seen.includes(s.id)) { seen.push(s.id); store.set('seenStories', seen); X.Live && X.Live.renderStories(); }
+    if (!seen.includes(p.id)) { seen.push(p.id); store.set('seenStories', seen); X.Live && X.Live.renderStories(); }
+    const badge = X.getLiveBadgeForTarget(p.targetType, p.targetId);
 
-    svBars.innerHTML = spots.map((_, i) => `<i><b style="width:${i < idx ? 100 : 0}%"></b></i>`).join('');
-    svMedia.className = 'sv-media'; svMedia.style.backgroundImage = `url('${s.img}')`;
+    svBars.innerHTML = items.map((_, i) => `<i><b style="width:${i < idx ? 100 : 0}%"></b></i>`).join('');
+    svMedia.className = 'sv-media'; svMedia.style.backgroundImage = `url('${p.img}')`;
     void svMedia.offsetWidth; svMedia.classList.add('kb');
-    $('#svAv').style.backgroundImage = `url('${s.img}')`;
-    $('#svName').textContent = s.by; $('#svTime').textContent = fmtTime(s.ts);
+    $('#svAv').style.backgroundImage = `url('${p.avatar}')`;
+    $('#svName').textContent = p.author; $('#svTime').textContent = p.shotDate;
     svBody.innerHTML = `
-      <span class="sv-lv">${X.TIER[s.tier]} · ${X.LEVEL[s.level].e} ${X.LEVEL[s.level].t} · ${s.alt}m</span>
-      <h2>${esc(s.name)}</h2>
-      <p>${esc(s.text)}</p>
-      <div class="sv-tip">🚗 ${esc(s.vehicle)} · ${esc(s.fee)}<br/>💡 ${esc(s.tip)}</div>`;
-    svLike.classList.toggle('on', !!store.get('spotLikes', {})[s.id]);
-    svInput.placeholder = `问问 ${s.name} 此刻路况…`;
+      <span class="sv-lv">● 实时状态：${esc(badge.text)}</span>
+      <h2>${esc(p.author)}</h2>
+      <p>${esc(p.location)}</p>
+      <div class="sv-tip">${esc(p.caption)}</div>`;
+    svLike.classList.toggle('on', !!store.get('feedLikes', {})[p.id]);
     cancelAnimationFrame(svRaf);
     const tick = (now) => {
       if (!svOpen) return;
@@ -420,10 +474,10 @@
   $('#svX').onclick = closeStory;
   svInput.addEventListener('focus', () => { svPaused = true; });
   svInput.addEventListener('blur', () => { svPaused = false; svLast = performance.now(); });
-  svLike.onclick = () => { const s = X.getSpots()[svIdx]; if (s) svLike.classList.toggle('on', X.Live.toggleLike(s.id)); };
+  svLike.onclick = () => { const p = X.getFeed()[svIdx]; if (p) svLike.classList.toggle('on', X.Live.toggleLike(p.id)); };
   const sendStoryReply = () => {
-    const txt = svInput.value.trim(), s = X.getSpots()[svIdx]; if (!txt || !s) return;
-    X.addCmt(s.id, txt); svInput.value = ''; svInput.blur(); island('留言已发送', `已同步至「${s.name}」讨论区`);
+    const txt = svInput.value.trim(), p = X.getFeed()[svIdx]; if (!txt || !p) return;
+    X.addFeedCmt(p.id, txt); svInput.value = ''; svInput.blur(); island('评论已发送', p.author);
   };
   svSend.onclick = sendStoryReply;
   svInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendStoryReply(); });
@@ -447,13 +501,21 @@
     sv.addEventListener('pointerup', end); sv.addEventListener('pointercancel', end);
   })();
 
-  // 全局点击委托
+  function openTarget(type, id) {
+    if (type === 'shop') openShopDetail(id);
+    else if (type === 'spot') openSpotDetail(id);
+    else if (type === 'horse') X.Play && X.Play.openHorseDetail(id);
+    else if (type === 'service') X.Play && X.Play.openBookSheet(id);
+  }
+
   document.addEventListener('click', (e) => {
     const fav = e.target.closest('[data-fav]'); if (fav) { e.stopPropagation(); toggleFav(fav.dataset.fav); return; }
     if (e.target.closest('[data-close]')) { closeSheet(); return; }
     const shop = e.target.closest('[data-shop-id]'); if (shop) { openShopDetail(shop.dataset.shopId); return; }
     const spot = e.target.closest('[data-spot-detail]'); if (spot) { openSpotDetail(spot.dataset.spotDetail); return; }
+    const tgt = e.target.closest('[data-open-target]');
+    if (tgt) { const [t, id] = tgt.dataset.openTarget.split('|'); openTarget(t, id); }
   });
 
-  X.UI = { island, openSheet, closeSheet, actionSheet, alertBox, navTo, segmented, toggleFav, openSpotDetail, openShopDetail, openPostSpotSheet, openAddSpotSheet, openCommentsSheet, openStory, closeStory };
+  X.UI = { island, openSheet, closeSheet, actionSheet, alertBox, navTo, segmented, toggleFav, openTarget, openSpotDetail, openShopDetail, openNewInsPostSheet, openPostSpotSheet, openAddSpotSheet, openFeedCommentsSheet, openStory, closeStory };
 })();
