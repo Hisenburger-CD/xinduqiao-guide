@@ -67,25 +67,19 @@ body.sheet-open #stage {
 .ptr.loading .spinner { animation: spin .9s steps(8) infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ---------- 悬浮胶囊 TabBar ---------- */
+/* ---------- 1:1 Instagram 通栏底部导航 ---------- */
 .tabbar {
-  position: absolute; left: 14px; right: 14px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 20;
-  display: flex; gap: 4px; padding: 6px; height: 60px; border-radius: 30px;
-  background: var(--bar);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
-  box-shadow: var(--shadow-float), inset 0 0 0 .5px var(--sep);
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: flex; align-items: center; padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface); border-top: .5px solid var(--sep);
 }
 .tabbar button {
-  flex: 1; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; gap: 6px;
-  font-size: 13px; font-weight: 700; color: var(--secondary); white-space: nowrap; overflow: hidden;
-  transition: flex .48s var(--spring), background .28s, color .28s;
+  flex: 1; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 10px; font-weight: 500; color: var(--secondary); transition: color .18s;
 }
-.tabbar button span { max-width: 0; opacity: 0; transition: max-width .45s var(--spring), opacity .22s; }
-.tabbar svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--bounce); }
-.tabbar button.on { flex: 1.95; background: var(--ink); color: var(--ink-text); }
-.tabbar button.on span { max-width: 60px; opacity: 1; }
-.tabbar button.on svg { fill: currentColor; }
+.tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--bounce); }
+.tabbar button.on { color: var(--label); font-weight: 700; }
+.tabbar button.on svg { fill: currentColor; stroke-width: 2; }
 .tabbar button:active svg { transform: scale(.86); }
 
 /* ---------- 通用按钮 & 分段控件 & 分组 ---------- */

@@ -1,5 +1,5 @@
 // 离线缓存：川西无信号区域仍可正常浏览图文与离线收藏
-const CACHE = 'xdq-v6';
+const CACHE = 'xdq-v7';
 const ASSETS = [
   './',
   './index.html',

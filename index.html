@@ -20,40 +20,48 @@
 <body>
 <div id="stage">
 
-  <!-- ================= TAB 1：此刻（纯粹 Instagram 美学信息流） ================= -->
-  <section class="page active" id="page-live">
-    <header class="topbar ig-bar">
-      <div class="topbar-brand">
-        <h1 class="ig-logo">此刻·新都桥</h1>
-        <small id="liveDateShort"></small>
-      </div>
-      <div class="topbar-actions">
-        <span class="net-pill" id="netPill"></span>
-        <button class="partner-pill" id="btnOpenPartner" title="商家合作与谈店工具">🤝 商家</button>
-        <button class="icon-btn" id="btnTopFav" aria-label="离线收藏" title="我的离线收藏">
-          <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.8-4.7-9.7-9.6C1 7.4 3.4 4 6.9 4c2.1 0 3.8 1.2 5.1 3 1.3-1.8 3-3 5.1-3 3.5 0 5.9 3.4 4.6 6.9-1.9 4.9-9.7 9.6-9.7 9.6z"/></svg>
-          <span class="badge-dot" id="favBadge" style="display:none">0</span>
+  <!-- ================= TAB 1：此刻（1:1 复刻 Instagram iOS 首页） ================= -->
+  <section class="page active ig-page" id="page-live">
+    <header class="ig-topbar">
+      <button class="ig-brand-btn" id="btnIgFilter" aria-label="筛选分类">
+        <span class="ig-wordmark" id="igBrandText">此刻·新都桥</span>
+        <svg class="ig-chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
+      </button>
+      <div class="ig-top-icons">
+        <span class="ig-net-dot" id="netPill" title="网络状态"></span>
+        <button class="ig-ic-btn" id="btnIgCreate" aria-label="发布图文" title="发图文 / 传机位">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>
         </button>
+        <button class="ig-ic-btn" id="btnTopFav" aria-label="离线收藏" title="我的离线收藏">
+          <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.8-4.7-9.7-9.6C1 7.4 3.4 4 6.9 4c2.1 0 3.8 1.2 5.1 3 1.3-1.8 3-3 5.1-3 3.5 0 5.9 3.4 4.6 6.9-1.9 4.9-9.7 9.6-9.7 9.6z"/></svg>
+          <span class="ig-dot" id="favBadge" style="display:none">0</span>
+        </button>
+        <button class="ig-ic-btn" id="btnOpenPartner" aria-label="商家合作" title="商家联盟工作台">
+          <svg viewBox="0 0 24 24"><path d="M22 3 9.5 11.2M22 3l-6.8 18-3.6-7.6L3 10.2z"/></svg>
+        </button>
+      </div>
+      <!-- IG 原生左上角下拉菜单 -->
+      <div class="ig-dropdown" id="igDropdown">
+        <button data-cat="all" class="on"><span>✨ 全部精选</span><i>✓</i></button>
+        <button data-cat="stay"><span>🏨 绝美民宿</span><i>✓</i></button>
+        <button data-cat="cafe"><span>☕ 氛围咖啡</span><i>✓</i></button>
+        <button data-cat="food"><span>🍲 地道美食</span><i>✓</i></button>
+        <button data-cat="spot"><span>🏔️ 风景机位</span><i>✓</i></button>
+        <button data-cat="horse"><span>🐎 规范骑马</span><i>✓</i></button>
       </div>
     </header>
     <div class="ptr" id="ptr"><div class="spinner"></div></div>
 
-    <!-- Instagram Stories 精选动态环（+ 发图文/实况） -->
-    <div class="stories ig-stories" id="stories"></div>
+    <!-- 1:1 Instagram Stories 栏 -->
+    <div class="ig-stories-tray" id="stories"></div>
 
-    <!-- 极简美学分类胶囊（酒店/咖啡/餐馆/骑马/风景混合精选） -->
-    <div class="chip-row ig-cats" id="insFilter">
-      <button class="chip on" data-cat="all">全部精选</button>
-      <button class="chip" data-cat="stay">🏨 绝美民宿</button>
-      <button class="chip" data-cat="cafe">☕ 氛围咖啡</button>
-      <button class="chip" data-cat="food">🍲 地道美食</button>
-      <button class="chip" data-cat="spot">🏔️ 风景机位</button>
-      <button class="chip" data-cat="horse">🐎 规范骑马</button>
-    </div>
-
-    <!-- 纯粹 Instagram 视觉信息流（点击地点直接看实时房态/排队/看山实况） -->
+    <!-- 1:1 Instagram 通栏图文流 -->
     <div class="ig-feed" id="igFeed"></div>
-    <p class="footnote center" style="padding-bottom:10px">点击任意帖子下方地点卡片，即可查看该店实时房态 / 排队 / 路况 · 右下角可呼出 AI 顾问</p>
+    <div class="ig-end-note">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg>
+      <b>已看完近几日全部精选</b>
+      <p>点击右下角 AI 问问，按你的需求推荐实时好店与路线</p>
+    </div>
   </section>
 
   <!-- ================= TAB 2：景点（大众 / 小众 / 野生 + 实时能见度 + 动线图） ================= -->
@@ -244,19 +252,19 @@
     </span>
   </button>
 
-  <!-- ================= 悬浮胶囊底部导航 ================= -->
+  <!-- ================= 1:1 Instagram 通栏底部导航 ================= -->
   <nav class="tabbar" id="tabbar">
-    <button data-tab="live" class="on">
-      <svg viewBox="0 0 28 28"><rect x="4" y="4" width="20" height="20" rx="6"/><circle cx="14" cy="14" r="4.5"/><circle cx="19.8" cy="8.2" r="1.2"/></svg><span>此刻</span>
+    <button data-tab="live" class="on" aria-label="此刻">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg><span>此刻</span>
     </button>
-    <button data-tab="spots">
-      <svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10"/><polygon points="11.5,11.5 19.5,8.5 16.5,16.5 8.5,19.5"/></svg><span>景点</span>
+    <button data-tab="spots" aria-label="景点">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5 16.4 16.4"/></svg><span>景点</span>
     </button>
-    <button data-tab="places">
-      <svg viewBox="0 0 28 28"><path d="M4 13 14 4.5 24 13v10a1.5 1.5 0 0 1-1.5 1.5H17v-7h-6v7H5.5A1.5 1.5 0 0 1 4 23z"/></svg><span>吃住逛</span>
+    <button data-tab="places" aria-label="吃住逛">
+      <svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 13H6.2z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg><span>吃住逛</span>
     </button>
-    <button data-tab="play">
-      <svg viewBox="0 0 28 28"><path d="M3.5 8.5a2 2 0 0 0 2-2h17a2 2 0 0 0 2 2v3a2.5 2.5 0 0 0 0 5v3a2 2 0 0 0-2 2h-17a2 2 0 0 0-2-2v-3a2.5 2.5 0 0 0 0-5z"/></svg><span>玩乐</span>
+    <button data-tab="play" aria-label="玩乐">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 9l5.5 3-5.5 3z"/></svg><span>玩乐</span>
     </button>
   </nav>
 </div>

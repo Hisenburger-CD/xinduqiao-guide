@@ -298,6 +298,8 @@
         avatar: imgData || fallbackImg,
         location: `${area} · 新都桥`,
         img: imgData || fallbackImg,
+        images: [imgData || fallbackImg],
+        verified: true,
         caption: cap,
         tags: ($('#insTags').value.trim() || '#此刻新都桥').split(/\s+/).slice(0, 4),
         shotDate: $('#insDate').value.trim() || '近几日实拍',
@@ -446,7 +448,7 @@
     const badge = X.getLiveBadgeForTarget(p.targetType, p.targetId);
 
     svBars.innerHTML = items.map((_, i) => `<i><b style="width:${i < idx ? 100 : 0}%"></b></i>`).join('');
-    svMedia.className = 'sv-media'; svMedia.style.backgroundImage = `url('${p.img}')`;
+    svMedia.className = 'sv-media'; svMedia.style.backgroundImage = `url('${p.images?.[0] || p.img || 'assets/cover.jpg'}')`;
     void svMedia.offsetWidth; svMedia.classList.add('kb');
     $('#svAv').style.backgroundImage = `url('${p.avatar}')`;
     $('#svName').textContent = p.author; $('#svTime').textContent = p.shotDate;
