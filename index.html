@@ -18,6 +18,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="stylesheet" href="vendor/leaflet/leaflet.min.css" />
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" />
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages.css" />
@@ -74,11 +75,16 @@
       <div class="sg-hud-top">
         <div class="sg-live-pill" id="sgLivePill">
           <i class="sg-dot"></i>
-          <span>雪山可见 · 日落金山 18:12</span>
+          <span>正在同步云端实况与实时天况…</span>
         </div>
-        <button class="sg-add-btn pressable" id="btnAddSpot">
-          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>传新机位
-        </button>
+        <div class="sg-hud-btns">
+          <button class="sg-broadcast-btn pressable" id="btnPassBroadcast" title="本地站长 1 秒更新各垭口日照金山实况（全网实时同步）">
+            <svg viewBox="0 0 24 24"><path d="M5 12.5a7 7 0 0 1 14 0"/><path d="M8.5 12.5a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="14" r="1.5" fill="currentColor"/><path d="M12 15.5V20"/></svg>实况播报
+          </button>
+          <button class="sg-add-btn pressable" id="btnAddSpot" title="传新机位（支持照片自动读 GPS）">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>传机位
+          </button>
+        </div>
       </div>
       <div class="sg-filters" id="spotFilterRow">
         <button data-f="all" class="on">全部</button>
@@ -90,15 +96,23 @@
       </div>
     </div>
 
-    <!-- 右侧悬浮 GIS 操控台 -->
+    <!-- 右侧悬浮 3D GIS 操控台 -->
     <div class="sg-tools" id="sgTools">
-      <button class="sg-tbtn on" data-sg="route" title="显示驾车公路路线">
+      <button class="sg-tbtn on" data-sg="pitch" title="切换 3D 立体山脉 / 2D 俯视">
+        <svg viewBox="0 0 24 24"><path d="M3 17 12 6l9 11z"/><path d="M8.5 11.5 12 14l3.5-2.5"/></svg>
+        <span id="sgPitchTxt">3D</span>
+      </button>
+      <button class="sg-tbtn" data-sg="layer" title="切换 ArcGIS 地形 / 卫星">
+        <svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 18l9 5 9-5"/></svg>
+        <span id="sgLayerTxt">卫星</span>
+      </button>
+      <button class="sg-tbtn on" data-sg="route" title="显示驾车路线与雪山视线光束">
         <svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.2 16.5C13 14 11 10 15.8 7.5"/></svg>
         <span>路线</span>
       </button>
-      <button class="sg-tbtn" data-sg="layer" title="切换地形 / 卫星">
-        <svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 18l9 5 9-5"/></svg>
-        <span id="sgLayerTxt">卫星</span>
+      <button class="sg-tbtn" data-sg="nearby" title="在 3D 地形上叠显周边免排队咖啡与民宿">
+        <svg viewBox="0 0 24 24"><path d="M5 10h11v5a5 5 0 0 1-5 5H9a4 4 0 0 1-4-4z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/></svg>
+        <span>吃住</span>
       </button>
       <button class="sg-tbtn" data-sg="locate" title="定位 / 切出发点">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
@@ -302,6 +316,7 @@
 </div>
 
 <script src="vendor/leaflet/leaflet.min.js"></script>
+<script src="vendor/maplibre/maplibre-gl.js"></script>
 <script src="data/spots.js"></script>
 <script src="data/shops.js"></script>
 <script src="data/pass.js"></script>

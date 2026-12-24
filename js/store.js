@@ -74,7 +74,7 @@
     return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><g fill="#111">${r}</g></svg>`;
   }
 
-  function compressImage(file, maxW = 800) {
+  function compressImage(file, maxW = 800, quality = 0.8) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = reject;
@@ -87,11 +87,72 @@
           cv.width = Math.round(img.width * scale);
           cv.height = Math.round(img.height * scale);
           cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-          resolve(cv.toDataURL('image/jpeg', 0.8));
+          resolve(cv.toDataURL('image/jpeg', quality));
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+    });
+  }
+
+  // 零依赖纯前端 JPEG EXIF GPS 解析（借鉴 GitHub paramt/trip-tracker & mappics）
+  // 手机相册选图后自动提取精准经纬度与海拔，5 米内自动落点
+  function extractExifGps(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onerror = () => resolve(null);
+      reader.onload = () => {
+        try {
+          const v = new DataView(reader.result);
+          if (v.getUint16(0, false) !== 0xFFD8) return resolve(null);
+          let off = 2;
+          while (off + 4 < v.byteLength) {
+            const marker = v.getUint16(off, false); off += 2;
+            if (marker === 0xFFE1) {
+              if (v.getUint32(off + 2, false) !== 0x45786966) return resolve(null);
+              const tiff = off + 8;
+              const le = v.getUint16(tiff, false) === 0x4949;
+              const ifd0 = tiff + v.getUint32(tiff + 4, le);
+              const entries = v.getUint16(ifd0, le);
+              let gpsOff = 0;
+              for (let i = 0; i < entries; i++) {
+                const e = ifd0 + 2 + i * 12;
+                if (v.getUint16(e, le) === 0x8825) { gpsOff = tiff + v.getUint32(e + 8, le); break; }
+              }
+              if (!gpsOff) return resolve(null);
+              const gCount = v.getUint16(gpsOff, le);
+              const readRat = (pos) => {
+                const num = v.getUint32(pos, le), den = v.getUint32(pos + 4, le);
+                return den ? num / den : 0;
+              };
+              let latRef = 'N', lngRef = 'E', latArr = null, lngArr = null, alt = null;
+              for (let i = 0; i < gCount; i++) {
+                const e = gpsOff + 2 + i * 12;
+                const tag = v.getUint16(e, le);
+                const valOff = tiff + v.getUint32(e + 8, le);
+                if (tag === 1) latRef = String.fromCharCode(v.getUint8(e + 8));
+                else if (tag === 2) latArr = [readRat(valOff), readRat(valOff + 8), readRat(valOff + 16)];
+                else if (tag === 3) lngRef = String.fromCharCode(v.getUint8(e + 8));
+                else if (tag === 4) lngArr = [readRat(valOff), readRat(valOff + 8), readRat(valOff + 16)];
+                else if (tag === 6) alt = Math.round(readRat(valOff));
+              }
+              if (latArr && lngArr) {
+                let lat = latArr[0] + latArr[1] / 60 + latArr[2] / 3600;
+                let lng = lngArr[0] + lngArr[1] / 60 + lngArr[2] / 3600;
+                if (latRef === 'S') lat = -lat;
+                if (lngRef === 'W') lng = -lng;
+                if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) > 0.1) {
+                  return resolve({ lat: +lat.toFixed(5), lng: +lng.toFixed(5), alt: alt && alt > 500 && alt < 7000 ? alt : null });
+                }
+              }
+              return resolve(null);
+            } else if ((marker & 0xFF00) !== 0xFF00) break;
+            else off += v.getUint16(off, false);
+          }
+          resolve(null);
+        } catch (e) { resolve(null); }
+      };
+      reader.readAsArrayBuffer(file.slice(0, 131072));
     });
   }
 
@@ -120,17 +181,111 @@
   X.TYPE_COLOR = { stay: '#1E4E8C', cafe: '#B45309', food: '#9F1239', shop: '#5B21B6' };
   X.STAGES = ['待拜访', '已约喝茶', '已实拍', '已摆立牌'];
 
-  // 读取带实时状态更新的景点
-  X.getSpots = () => {
-    const posts = store.get('posts', {});
-    const custom = store.get('customSpots', []);
-    return [...custom, ...X.SPOTS].map((s) => (posts[s.id] ? { ...s, ...posts[s.id] } : s));
+  // 云端 D1 实时状态 + Open-Meteo 实时天况缓存（先读本地上次快照，联网后自动刷新覆盖）
+  X.CLOUD = {
+    connected: false,
+    spotReports: store.get('cloudSpotReports', {}),
+    shopLive: store.get('cloudShopLive', {}),
+    customSpots: store.get('cloudCustomSpots', []),
+    weather: store.get('cloudWeather', null)
   };
 
-  // 读取带实时房态/排队覆盖的商家
+  X.syncCloud = async () => {
+    if (!location.protocol.startsWith('http')) return false;
+    let changed = false;
+    try {
+      const [liveRes, wxRes] = await Promise.allSettled([
+        fetch('/api/live', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+        fetch('/api/weather').then((r) => (r.ok ? r.json() : null))
+      ]);
+      if (liveRes.status === 'fulfilled' && liveRes.value?.connected) {
+        const d = liveRes.value;
+        X.CLOUD.connected = true;
+        X.CLOUD.spotReports = d.spotReports || {};
+        X.CLOUD.shopLive = d.shopLive || {};
+        X.CLOUD.customSpots = d.customSpots || [];
+        store.set('cloudSpotReports', X.CLOUD.spotReports);
+        store.set('cloudShopLive', X.CLOUD.shopLive);
+        store.set('cloudCustomSpots', X.CLOUD.customSpots);
+        changed = true;
+      }
+      if (wxRes.status === 'fulfilled' && wxRes.value?.ok) {
+        X.CLOUD.weather = wxRes.value;
+        store.set('cloudWeather', wxRes.value);
+        if (wxRes.value.sunset) X.META.sunset = wxRes.value.sunset;
+        if (wxRes.value.sunrise) X.META.sunrise = wxRes.value.sunrise;
+        const firstWx = wxRes.value.spots?.yuzixi || wxRes.value.spots?.gunong;
+        if (firstWx) { X.META.temp = `${firstWx.temp}°C`; X.META.weather = firstWx.weather; }
+        changed = true;
+      }
+    } catch (e) { /* 离线静默用缓存 */ }
+    if (changed) {
+      X.Live && X.Live.renderAll && X.Live.renderAll();
+      X.Spots && X.Spots.render && X.Spots.render(false);
+      X.Places && X.Places.render && X.Places.render(false);
+    }
+    return changed;
+  };
+
+  X.pushCloud = async (payload) => {
+    const res = await fetch('/api/live', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || `云端同步失败 (${res.status})`);
+    await X.syncCloud();
+    return data;
+  };
+
+  // 读取带实时状态更新的景点（优先级：云端站长实时播报 > 本机临时更新 > Open-Meteo 实时气象底座）
+  X.getSpots = () => {
+    const localPosts = store.get('posts', {});
+    const cloudReports = X.CLOUD.spotReports || {};
+    const wxSpots = X.CLOUD.weather?.spots || {};
+    const localCustom = store.get('customSpots', []);
+    const cloudCustom = X.CLOUD.customSpots || [];
+    const seenIds = new Set();
+    const mergedBase = [...cloudCustom, ...localCustom, ...X.SPOTS].filter((s) => {
+      if (seenIds.has(s.id)) return false;
+      seenIds.add(s.id);
+      return true;
+    });
+
+    return mergedBase.map((s) => {
+      const wx = wxSpots[s.id] || null;
+      const cr = cloudReports[s.id] || null;
+      const lp = localPosts[s.id] || null;
+      const picked = cr && (!lp || (cr.ts || 0) >= (lp.ts || 0)) ? cr : lp;
+      if (picked) {
+        return {
+          ...s,
+          level: picked.level || s.level,
+          alpenglow: !!picked.alpenglow,
+          text: picked.text || s.text,
+          tip: picked.tip || s.tip,
+          by: picked.by || s.by,
+          img: picked.img || s.img,
+          ts: picked.ts || s.ts,
+          cloudVerified: !!picked.cloudVerified,
+          weather: wx
+        };
+      }
+      // 无人工最新播报时，保留实时气象字段，供 UI 展示真实气温、云量与日照金山概率
+      return { ...s, weather: wx };
+    });
+  };
+
+  // 读取带实时房态/排队覆盖的商家（云端 D1 优先）
   X.getShops = () => {
-    const overrides = store.get('shopLive', {});
-    return X.SHOPS.map((s) => (overrides[s.id] ? { ...s, live: overrides[s.id], open: overrides[s.id].open ?? s.open } : s));
+    const localOv = store.get('shopLive', {});
+    const cloudOv = X.CLOUD.shopLive || {};
+    return X.SHOPS.map((s) => {
+      const co = cloudOv[s.id], lo = localOv[s.id];
+      const ov = co && (!lo || (co.ts || 0) >= (lo.ts || 0)) ? co : lo;
+      return ov ? { ...s, live: ov, open: ov.open ?? s.open } : s;
+    });
   };
 
   // 读取 INS 精选信息流（含本地新发布图文）
@@ -180,5 +335,5 @@
     if (el) { el.style.display = n ? 'grid' : 'none'; el.textContent = n; }
   };
 
-  X.S = { $, $$, esc, haptic, store, fmtTime, copy, shake, qrMatrix, qrSVG, compressImage };
+  X.S = { $, $$, esc, haptic, store, fmtTime, copy, shake, qrMatrix, qrSVG, compressImage, extractExifGps };
 })();

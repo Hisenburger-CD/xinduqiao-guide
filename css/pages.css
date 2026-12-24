@@ -219,11 +219,18 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, .12), inset 0 .5px 0 rgba(255, 255, 255, .9);
 }
 .sg-dot { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; box-shadow: 0 0 0 3px rgba(22, 163, 74, .22); animation: pulseDot 1.8s infinite; flex: none; }
+.sg-hud-btns { display: flex; align-items: center; gap: 6px; flex: none; }
+.sg-broadcast-btn {
+  display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 11px; border-radius: 999px;
+  background: linear-gradient(135deg, #D97706, #F59E0B); color: #fff; font-size: 12px; font-weight: 600;
+  box-shadow: 0 6px 18px rgba(217, 119, 6, .36);
+}
+.sg-broadcast-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; }
 .sg-add-btn {
-  display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 13px; border-radius: 999px;
-  background: rgba(0, 122, 255, .92); color: #fff; font-size: 12.5px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 3px; height: 36px; padding: 0 11px; border-radius: 999px;
+  background: rgba(0, 122, 255, .92); color: #fff; font-size: 12px; font-weight: 600;
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-  box-shadow: 0 6px 18px rgba(0, 122, 255, .34);
+  box-shadow: 0 6px 18px rgba(0, 122, 255, .32);
 }
 .sg-add-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 
@@ -331,10 +338,50 @@
 .sgl-r1 b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sgl-alt { font-size: 11.5px; font-weight: 600; color: var(--blue); flex: none; }
 
-/* 在「景点」全屏雪山地图页，将 AI 悬浮球优雅上移至毛玻璃抽屉上方，绝不遮挡横滑卡片 */
+/* 在「景点」全屏雪山地图页，将 AI 悬浮球优雅上移至毛玻璃抽屉上方；抽屉拉起时自动轻隐 */
 body[data-tab="spots"] .ai-orb:not(.dragging) {
   bottom: calc(286px + env(safe-area-inset-bottom));
 }
+body.sg-expanded .ai-orb { opacity: 0; pointer-events: none; transform: scale(.7); }
+
+/* 日照金山高亮状态、视线标签、顺路免排按钮、实况播报面板 */
+.k-qpill.gold { color: #92400E; background: linear-gradient(135deg, #FEF3C7, #FDE68A); border-color: #F59E0B; }
+.k-qpill.gold i { background: #D97706; animation: pulseDot 1.4s infinite; }
+.k-prev-status.gold { color: #B45309; }
+.k-prev-status.gold i { background: #F59E0B; }
+.sight-tag { background: rgba(245, 158, 11, .14) !important; color: #B45309 !important; }
+.sg-near-link { font-size: 11.5px; font-weight: 600; color: var(--green); text-align: left; }
+.wx-strip {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+}
+.wx-strip span {
+  font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 7px;
+  background: var(--fill); color: var(--label);
+}
+.bc-chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 16px; }
+.bc-chip {
+  height: 32px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  background: var(--surface); color: var(--secondary); box-shadow: inset 0 0 0 .8px var(--sep-strong);
+}
+.bc-chip.on { background: var(--blue); color: #fff; box-shadow: none; }
+.bc-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px; }
+.bc-presets button {
+  padding: 11px 12px; border-radius: 14px; background: var(--surface); text-align: left;
+  box-shadow: inset 0 0 0 1.2px var(--sep-strong); transition: .2s;
+}
+.bc-presets button b { display: block; font-size: 13.5px; font-weight: 600; }
+.bc-presets button small { display: block; font-size: 11px; color: var(--secondary); margin-top: 2px; }
+.bc-presets button.on { box-shadow: inset 0 0 0 2px var(--blue); background: rgba(0, 122, 255, .07); }
+.bc-presets button.on.gold { box-shadow: inset 0 0 0 2px #D97706; background: rgba(245, 158, 11, .12); }
+.bc-presets button.on.gold b { color: #B45309; }
+.bc-quick { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+.bc-quick::-webkit-scrollbar { display: none; }
+.bc-quick button {
+  flex: none; padding: 6px 10px; border-radius: 999px; background: var(--fill);
+  color: var(--label); font-size: 11.5px; font-weight: 500;
+}
+.sg-shop-mini { opacity: .94; }
+.maplibregl-ctrl-attrib, .maplibregl-ctrl-logo { display: none !important; }
 
 /* ================== 2b. 筛选胶囊与高定卡片 ================== */
 .places-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px 6px; }

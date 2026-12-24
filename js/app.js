@@ -52,11 +52,12 @@
       if (!pulling) return; pulling = false; ptr.classList.remove('dragging');
       if (ready) {
         loading = true; ptr.classList.add('loading'); ptr.style.height = '52px';
-        setTimeout(() => {
-          X.Live.renderAll(); X.Spots.render(); X.Places.render();
+        setTimeout(async () => {
+          await X.syncCloud();
+          X.Live.renderAll(); X.Spots.render(false); X.Places.render(false);
           ptr.classList.remove('loading'); ptr.style.height = '0'; ptr.style.opacity = '0'; loading = false;
-          X.UI.island('已刷新最新动态', '房态、排队与看山实况已同步');
-        }, 800);
+          X.UI.island('已同步云端最新实况', '垭口日照金山、实时天气与房态已刷新');
+        }, 450);
       } else { ptr.style.height = '0'; ptr.style.opacity = '0'; }
     });
   })();
@@ -76,6 +77,7 @@
   X.Spots.init();
   X.Places.init();
   X.Play.init();
+  X.syncCloud();
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

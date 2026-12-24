@@ -1,5 +1,5 @@
 // 离线缓存：川西无信号区域仍可正常浏览实拍图文、离线收藏与已浏览过的 ArcGIS 地图瓦片
-const CACHE = 'xdq-v17';
+const CACHE = 'xdq-v18';
 const TILE_CACHE = 'xdq-gis-tiles-v1';
 const ASSETS = [
   './',
@@ -8,6 +8,8 @@ const ASSETS = [
   './icon.svg',
   './vendor/leaflet/leaflet.min.css',
   './vendor/leaflet/leaflet.min.js',
+  './vendor/maplibre/maplibre-gl.css',
+  './vendor/maplibre/maplibre-gl.js',
   './css/tokens.css',
   './css/components.css',
   './css/pages.css',
@@ -60,8 +62,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = e.request.url;
 
-  // 纯 ArcGIS GIS 地图瓦片：离线缓存优先，进山无信号仍可操控浏览
-  if (url.includes('arcgisonline.com/ArcGIS')) {
+  // 纯 ArcGIS GIS 地图瓦片 + 3D 高程 DEM 瓦片：离线缓存优先，进山无信号仍可操控浏览
+  if (url.includes('arcgisonline.com/ArcGIS') || url.includes('/api/dem/')) {
     e.respondWith(
       caches.open(TILE_CACHE).then((cache) =>
         cache.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {

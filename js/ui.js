@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const X = window.XDQ;
-  const { $, $$, esc, haptic, store, fmtTime, copy, shake, compressImage } = X.S;
+  const { $, $$, esc, haptic, store, fmtTime, copy, shake, compressImage, extractExifGps } = X.S;
   const I = X.ICONS;
 
   let islandT;
@@ -176,14 +176,15 @@
         <h2>${esc(s.name)}</h2>
         <p>${esc(s.area)} · 海拔 ${s.alt}m</p>`)}
 
-      <!-- 实时景点看山与拥堵看板 -->
+      <!-- 实时景点看山与拥堵看板（本地实测优先 + Open-Meteo 实时气象参考） -->
       <div class="live-board ${lvCode}">
         <div class="lb-top">
-          <span class="lb-badge"><i class="lb-dot"></i>LIVE · ${X.LEVEL[s.level].t}（${esc(s.crowd || '适中')}）</span>
+          <span class="lb-badge"><i class="lb-dot"></i>${s.cloudVerified ? '站长实测 · ' : 'LIVE · '}${s.alpenglow ? '日照金山全露' : X.LEVEL[s.level].t}（${esc(s.crowd || '适中')}）</span>
           <span class="lb-time">${fmtTime(s.ts)}</span>
         </div>
         <p class="lb-detail"><b>${esc(s.text)}</b><br/>贴士：${esc(s.tip)}</p>
-        <div class="lb-demo"><span>信息由 ${esc(s.by)} 核实</span><button id="spQuickUpdate">更新实况 →</button></div>
+        ${s.weather ? `<div class="wx-strip"><span>实时 ${s.weather.temp}°C ${esc(s.weather.weather)}</span><span>风速 ${s.weather.wind}km/h</span><span>低云 ${s.weather.cloudLow}%</span><span>金山概率 ${s.weather.score}%</span></div>` : ''}
+        <div class="lb-demo"><span>信息由 ${esc(s.by)} 核实</span><button id="spQuickUpdate">站长播报实况 →</button></div>
       </div>
 
       <div class="stat3">
@@ -212,7 +213,7 @@
     bindDetailHero();
     $('#spNavBtn').onclick = () => navTo(s.name, s.lng || 101.493, s.lat || 30.050);
     $('#spNearbyBtn').onclick = () => { closeSheet(); X.Places.filterByArea(s.area); };
-    $('#spQuickUpdate').onclick = () => { closeSheet(); setTimeout(() => openPostSpotSheet(() => { X.Live.renderAll(); X.Spots.render(); }, s.id), 220); };
+    $('#spQuickUpdate').onclick = () => { closeSheet(); setTimeout(() => openPassBroadcastSheet(() => { X.Live.renderAll(); X.Spots.render(false); }, s.id), 220); };
     $('#spAskAi').onclick = () => { closeSheet(); setTimeout(() => X.AI.open(`我想去「${s.name}」，现在去合适吗？帮我推荐顺路的咖啡或餐馆`), 220); };
   }
 
@@ -281,14 +282,22 @@
       ];
       actionSheet(`更新「${s.name}」${liveTitle}`, presets.map((p) => ({
         text: p.text, style: p.style,
-        fn: () => {
+        fn: async () => {
           const all = store.get('shopLive', {});
-          all[s.id] = p.data;
+          all[s.id] = { ...p.data, ts: Date.now() };
           store.set('shopLive', all);
+          const savedPin = store.get('adminPin', '');
+          if (savedPin) {
+            try {
+              await X.pushCloud({ action: 'shop_live', pin: savedPin, shopId: s.id, data: p.data });
+              island('云端状态已全网同步', `${s.name} · ${p.data.short}`);
+            } catch (e) { island('已更新本机演示状态', `${s.name} · ${p.data.short}`); }
+          } else {
+            island('实时状态已更新', `${s.name} · ${p.data.short}`);
+          }
           X.Live.renderAll(); X.Places.render();
           X.Map && X.Map.refreshAll && X.Map.refreshAll(false);
           openShopDetail(s.id);
-          island('实时状态已更新', `${s.name} · ${p.data.short}`);
         }
       })));
     };
@@ -358,51 +367,126 @@
     };
   }
 
-  /* ---------- 本地人更新景点实时看山状态 ---------- */
-  function openPostSpotSheet(onPosted, defaultSpotId) {
+  /* ---------- 本地站长 1 秒云端播报各垭口日照金山实况（写入 Cloudflare D1，全网实时同步） ---------- */
+  function openPassBroadcastSheet(onPosted, defaultSpotId) {
     const spots = X.getSpots();
-    const sel = { spot: defaultSpotId || spots[0].id, level: 'good', img: '' };
-    openSheet(`
-      <div class="sheet-head"><button class="link" data-close>取消</button><h3>更新景点此刻实况</h3><button class="link strong" id="postGo">发布</button></div>
-      <div class="group-label">1. 选择景点</div>
-      <div class="group"><div class="cell"><select id="postSpotSel" class="ipt" style="font-weight:600">${spots.map((s) => `<option value="${s.id}" ${s.id === sel.spot ? 'selected' : ''}>[${X.TIER[s.tier]}] ${esc(s.name)}</option>`).join('')}</select></div></div>
-      <div class="group-label">2. 此刻能见度</div>
-      <div class="level-pick" id="postLevel">${Object.entries(X.LEVEL).map(([k, v], i) => `<button data-v="${k}" class="pressable ${i ? '' : 'on'}"><span>${v.e}</span>${v.t}</button>`).join('')}</div>
-      <div class="group-label">3. 随手拍实景（选填）</div>
-      <label class="upload-box" id="postUploadBox"><input type="file" id="postFile" accept="image/*" hidden /><svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg><span style="font-size:13px;font-weight:500">点击上传实景照片</span></label>
-      <div class="group-label">4. 一句话实况与署名</div>
-      <div class="group">
-        <div class="cell"><input class="ipt" id="postText" maxlength="34" placeholder="例如：刚放晴，贡嘎主峰全露！" /></div>
-        <div class="cell"><input class="ipt" id="postTip" maxlength="48" placeholder="穿衣 / 路况 / 拥堵建议（选填）" /></div>
-        <div class="cell"><input class="ipt" id="postBy" maxlength="20" placeholder="署名（如：新都桥老扎西）" value="${esc(store.get('postBy', ''))}" /></div>
-      </div>`);
+    const selIds = new Set([defaultSpotId || spots[0].id]);
+    const state = { level: 'good', alpenglow: true, img: '' };
+    const savedPin = store.get('adminPin', '');
+    const QUICK_TEXTS = [
+      '刚放晴！贡嘎/雅拉主峰全露，日照金山绝美速冲',
+      '此刻日照金山爆发中，天空通透几乎无云',
+      '山腰云层流动偶露主峰，建议先喝咖等光',
+      '垭口大雾/降雪能见度低，暂不建议专程上山'
+    ];
 
-    $('#postSpotSel').onchange = (e) => { sel.spot = e.target.value; };
-    $$('#postLevel button').forEach((b) => b.onclick = () => { $$('#postLevel button').forEach((x) => x.classList.toggle('on', x === b)); sel.level = b.dataset.v; haptic(5); });
-    $('#postFile').onchange = async (e) => {
-      const f = e.target.files?.[0]; if (!f) return;
-      try { sel.img = await compressImage(f, 720); const box = $('#postUploadBox'); box.style.backgroundImage = `url('${sel.img}')`; box.classList.add('has-img'); $('span', box).textContent = '✓ 已选图'; } catch (er) { /* noop */ }
+    openSheet(`
+      <div class="sheet-head"><button class="link" data-close>取消</button><h3>站长垭口实况播报</h3><button class="link strong" id="bcGo">同步全网</button></div>
+      <div class="group-label">1. 选择播报垭口（支持多选同时更新）</div>
+      <div class="bc-chips" id="bcSpotChips">
+        ${spots.map((s) => `<button class="bc-chip ${selIds.has(s.id) ? 'on' : ''}" data-bc-id="${s.id}">${esc(s.name.split(/[·（(]/)[0].trim())}</button>`).join('')}
+      </div>
+      <div class="group-label">2. 此刻日照金山与能见度</div>
+      <div class="bc-presets" id="bcPresets">
+        <button data-lv="good" data-ag="1" class="on gold"><b>日照金山全露</b><small>极力推荐冲</small></button>
+        <button data-lv="good" data-ag="0"><b>雪山清晰可见</b><small>通透晴好</small></button>
+        <button data-lv="ok" data-ag="0"><b>云雾半遮偶露</b><small>碰运气等光</small></button>
+        <button data-lv="bad" data-ag="0"><b>大雾/降雪劝退</b><small>避免白跑</small></button>
+      </div>
+      <div class="group-label">3. 随手拍此刻实景（选填 · 自动压缩同步全网）</div>
+      <label class="upload-box" id="bcUploadBox" style="height:112px">
+        <input type="file" id="bcFile" accept="image/*" hidden />
+        <svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg>
+        <span style="font-size:13px;font-weight:500">拍一张此刻窗外/垭口实景</span>
+      </label>
+      <div class="group-label">4. 一句话实况与一键快语</div>
+      <div class="bc-quick" id="bcQuick">${QUICK_TEXTS.map((q) => `<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      <div class="group" id="bcGroup" style="margin-top:8px">
+        <div class="cell"><input class="ipt" id="bcText" maxlength="48" placeholder="此刻雪山实况（如：刚放晴，贡嘎主峰全露！）" value="${esc(QUICK_TEXTS[0])}" /></div>
+        <div class="cell"><input class="ipt" id="bcTip" maxlength="60" placeholder="穿衣 / 暗冰 / 拥堵提醒（选填）" /></div>
+        <div class="cell"><input class="ipt" id="bcBy" maxlength="20" placeholder="播报署名" value="${esc(store.get('postBy', '新都桥站长 · 实时亲测'))}" /></div>
+      </div>
+      <div class="group-label">5. 站长云端同步口令（验证后全网微信游客 1 秒可见）</div>
+      <div class="group">
+        <div class="cell">
+          <input class="ipt" id="bcPin" type="password" inputmode="numeric" maxlength="16" placeholder="输入站长口令（默认甘孜区号 0836）" value="${esc(savedPin)}" />
+        </div>
+      </div>
+      <p class="footnote">填写口令后会自动记住在您的手机上，下次点一下 1 秒即同步全网；口令可在 Cloudflare Pages 环境变量 <code>ADMIN_PIN</code> 随时修改。</p>`, { full: true });
+
+    $('#bcSpotChips').onclick = (e) => {
+      const b = e.target.closest('[data-bc-id]'); if (!b) return;
+      const id = b.dataset.bcId;
+      if (selIds.has(id) && selIds.size > 1) selIds.delete(id);
+      else selIds.add(id);
+      b.classList.toggle('on', selIds.has(id));
+      haptic(4);
     };
-    $('#postGo').onclick = () => {
-      const by = $('#postBy').value.trim(); if (!by) { shake($('#postBy').closest('.group')); return; }
+    $('#bcPresets').onclick = (e) => {
+      const b = e.target.closest('[data-lv]'); if (!b) return;
+      $$('#bcPresets button').forEach((x) => x.classList.toggle('on', x === b));
+      state.level = b.dataset.lv;
+      state.alpenglow = b.dataset.ag === '1';
+      haptic(5);
+    };
+    $('#bcQuick').onclick = (e) => {
+      const b = e.target.closest('[data-q]'); if (!b) return;
+      $('#bcText').value = b.dataset.q;
+      haptic(4);
+    };
+    $('#bcFile').onchange = async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        state.img = await compressImage(f, 680, 0.72);
+        const box = $('#bcUploadBox'); box.style.backgroundImage = `url('${state.img}')`; box.classList.add('has-img');
+        $('span', box).textContent = '✓ 实拍图已压缩就绪';
+      } catch (er) { /* noop */ }
+    };
+    $('#bcGo').onclick = async () => {
+      const text = $('#bcText').value.trim();
+      const pin = $('#bcPin').value.trim();
+      const by = $('#bcBy').value.trim() || '新都桥站长实测';
+      const tip = $('#bcTip').value.trim();
+      if (!text) { shake($('#bcGroup')); return; }
+      if (!pin) { shake($('#bcPin').closest('.group')); $('#bcPin').focus(); return; }
+
+      const btn = $('#bcGo');
+      btn.textContent = '同步中…'; btn.disabled = true;
       store.set('postBy', by);
-      const posts = store.get('posts', {}), base = spots.find((s) => s.id === sel.spot);
-      posts[sel.spot] = { level: sel.level, by, ts: Date.now(), img: sel.img || base.img, text: $('#postText').value.trim() || X.LEVEL[sel.level].d, tip: $('#postTip').value.trim() || base.tip };
-      store.set('posts', posts);
-      closeSheet(); onPosted && onPosted();
-      setTimeout(() => island('景点实况已更新', base.name), 240);
+
+      try {
+        await X.pushCloud({
+          action: 'spot_report',
+          pin,
+          spotIds: [...selIds],
+          level: state.level,
+          alpenglow: state.alpenglow,
+          text, tip, by,
+          img: state.img
+        });
+        store.set('adminPin', pin);
+        closeSheet();
+        onPosted && onPosted();
+        setTimeout(() => island('全网实况已同步', `已广播 ${selIds.size} 个垭口 · 所有游客即刻可见`), 220);
+      } catch (err) {
+        btn.textContent = '同步全网'; btn.disabled = false;
+        shake($('#bcPin').closest('.group'));
+        island('同步未通过', err.message || '请检查站长口令', 'warn');
+      }
     };
   }
+  const openPostSpotSheet = openPassBroadcastSheet;
 
-  /* ---------- 本地人上传全新机位（大众 / 小众 / 野生） ---------- */
+  /* ---------- 本地人上传全新机位（支持 iPhone 原图 EXIF GPS 自动精准落点 + 云端同步） ---------- */
   function openAddSpotSheet(onAdded) {
-    const sel = { tier: 'wild', img: '' };
+    const sel = { tier: 'wild', img: '', exif: null };
     openSheet(`
       <div class="sheet-head"><button class="link" data-close>取消</button><h3>本地人上传新机位</h3><button class="link strong" id="newSpotGo">发布</button></div>
       <div class="group-label">1. 点位分层</div>
       <div class="seg-wrap" style="padding-top:0"><div class="seg-ctrl" id="nsTier"><button data-v="classic">大众经典</button><button data-v="niche">小众秘境</button><button data-v="wild" class="on">野生机位</button></div></div>
-      <div class="group-label">2. 实拍无滤镜照片（选填）</div>
-      <label class="upload-box" id="nsUploadBox"><input type="file" id="nsFile" accept="image/*" hidden /><svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg><span style="font-size:13px;font-weight:500">拍一张点位实景图</span></label>
+      <div class="group-label">2. 实拍无滤镜照片（支持自动读手机 EXIF 精准坐标）</div>
+      <label class="upload-box" id="nsUploadBox"><input type="file" id="nsFile" accept="image/*" hidden /><svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg><span style="font-size:13px;font-weight:500">选一张原图 · 自动提取 GPS 坐标</span></label>
+      <p class="footnote" id="nsExifHint" style="display:none;color:var(--green);font-weight:600"></p>
       <div class="group-label">3. 基本信息与川西通行门槛</div>
       <div class="group" id="nsGroup">
         <div class="cell"><input class="ipt" id="nsName" maxlength="20" placeholder="点位名称（如：甲根坝红石滩野路）" /></div>
@@ -426,9 +510,21 @@
     segmented($('#nsTier'), (v) => { sel.tier = v; });
     $('#nsFile').onchange = async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
-      try { sel.img = await compressImage(f, 720); const box = $('#nsUploadBox'); box.style.backgroundImage = `url('${sel.img}')`; box.classList.add('has-img'); $('span', box).textContent = '✓ 已选图'; } catch (er) { /* noop */ }
+      try {
+        const [imgData, gps] = await Promise.all([compressImage(f, 680, 0.72), extractExifGps(f)]);
+        sel.img = imgData;
+        sel.exif = gps;
+        const box = $('#nsUploadBox'); box.style.backgroundImage = `url('${sel.img}')`; box.classList.add('has-img');
+        $('span', box).textContent = gps ? '✓ 已选图并读取 EXIF 精准坐标' : '✓ 已选图';
+        if (gps) {
+          const hint = $('#nsExifHint');
+          hint.style.display = '';
+          hint.textContent = `已从照片 EXIF 提取精准坐标：${gps.lat}, ${gps.lng}${gps.alt ? ` · 海拔 ${gps.alt}m` : ''}`;
+          if (gps.alt) $('#nsAlt').value = gps.alt;
+        }
+      } catch (er) { /* noop */ }
     };
-    $('#newSpotGo').onclick = () => {
+    $('#newSpotGo').onclick = async () => {
       const name = $('#nsName').value.trim(); if (!name) { shake($('#nsGroup')); return; }
       const area = $('#nsArea').value, node = X.ROUTE.find((r) => r.name === area) || X.ROUTE[1];
       const [vehicleKey, vehicle] = $('#nsCar').value.split('|');
@@ -438,13 +534,19 @@
         tip: $('#nsPitfall').value.trim() || '无痕游览，带走全部垃圾。', pitfall: $('#nsPitfall').value.trim() || '野生路况多变，注意底盘。',
         vehicle, vehicleKey, signal: $('#nsSig').value, fee: $('#nsFee').value.trim() || '免费',
         crowd: sel.tier === 'wild' ? '几乎无人' : '人少清静', bestTime: '全天 / 日落前后',
-        by: store.get('postBy', '') || '新都桥本地发起人', lng: node.lng, lat: node.lat,
+        by: store.get('postBy', '') || '新都桥本地发起人',
+        lng: sel.exif?.lng ?? node.lng, lat: sel.exif?.lat ?? node.lat,
         mx: Math.max(40, Math.min(320, node.mx + (Math.random() * 28 - 14))), my: Math.max(40, Math.min(250, node.my + (Math.random() * 24 - 12))),
         likes: 1, ts: Date.now(), comments: []
       };
       const list = store.get('customSpots', []); list.unshift(spot); store.set('customSpots', list);
+      const savedPin = store.get('adminPin', '');
+      let synced = false;
+      if (savedPin) {
+        try { await X.pushCloud({ action: 'add_spot', pin: savedPin, spot }); synced = true; } catch (e) { /* keep local */ }
+      }
       closeSheet(); onAdded && onAdded(spot);
-      setTimeout(() => island('新机位已上架', `[${X.TIER[spot.tier]}] ${spot.name}`), 240);
+      setTimeout(() => island(synced ? '新机位已云端上架' : '新机位已上架', `[${X.TIER[spot.tier]}] ${spot.name}${sel.exif ? ' · EXIF 精准落点' : ''}`), 240);
     };
   }
 
@@ -578,5 +680,5 @@
     if (tgt) { const [t, id] = tgt.dataset.openTarget.split('|'); openTarget(t, id); }
   });
 
-  X.UI = { island, openSheet, closeSheet, actionSheet, alertBox, navTo, segmented, toggleFav, openTarget, openSpotDetail, openShopDetail, openNewInsPostSheet, openPostSpotSheet, openAddSpotSheet, openFeedCommentsSheet, openStory, closeStory };
+  X.UI = { island, openSheet, closeSheet, actionSheet, alertBox, navTo, segmented, toggleFav, openTarget, openSpotDetail, openShopDetail, openNewInsPostSheet, openPassBroadcastSheet, openPostSpotSheet, openAddSpotSheet, openFeedCommentsSheet, openStory, closeStory };
 })();
