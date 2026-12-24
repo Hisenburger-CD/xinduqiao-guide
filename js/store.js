@@ -330,10 +330,7 @@
       return raw === null ? [...DEFAULT_FAVS] : (JSON.parse(raw) || []);
     } catch (e) { return [...DEFAULT_FAVS]; }
   };
-  X.updateFavBadge = () => {
-    const n = X.getFavs().length, gEl = $('#guideFavSub');
-    if (gEl) gEl.textContent = `已藏 ${n} 处 · 顺路查`;
-  };
+  X.updateFavBadge = () => {};
 
   X.S = { $, $$, esc, haptic, store, fmtTime, copy, shake, qrMatrix, qrSVG, compressImage, extractExifGps };
 })();

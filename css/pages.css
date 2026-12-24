@@ -74,30 +74,6 @@
   display: grid; place-items: center; font-style: normal; font-size: 14px; font-weight: 600; line-height: 1;
 }
 
-/* 3 秒看懂：首页三卡极简引导条 */
-.home-guide {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  padding: 10px 14px 12px; background: var(--surface); border-bottom: .5px solid var(--sep);
-}
-.hg-card {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
-  padding: 10px 10px 9px; border-radius: 14px; text-align: left;
-  background: var(--fill); transition: transform .28s var(--bounce), background .15s;
-}
-.hg-card:active { transform: scale(.95); background: var(--press); }
-.hg-ico {
-  width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; margin-bottom: 2px;
-}
-.hg-ico svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.hg-ico.amber { background: rgba(245, 158, 11, .15); color: #D97706; }
-.hg-ico.green { background: rgba(22, 163, 74, .14); color: var(--green); }
-.hg-ico.blue { background: rgba(0, 122, 255, .13); color: var(--blue); }
-.hg-card b { font-size: 12.5px; font-weight: 600; color: var(--label); letter-spacing: -.01em; line-height: 1.2; }
-.hg-card small {
-  font-size: 10px; font-weight: 500; color: var(--secondary);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
-}
-
 /* IG 帖子 */
 .ig-feed { background: var(--surface); }
 .ig-post { background: var(--surface); padding-bottom: 16px; border-bottom: .5px solid var(--sep); }
