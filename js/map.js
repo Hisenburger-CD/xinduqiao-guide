@@ -730,9 +730,43 @@
     return api;
   }
 
-  function refreshAll(fit = false) {
-    Object.values(instances).forEach((inst) => inst.refresh(fit));
+  function openGlobalLocPicker(onChanged) {
+    const apply = (loc, msg) => {
+      userLoc = loc;
+      store.set('userLoc', userLoc);
+      refreshAll(true);
+      onChanged && onChanged(userLoc);
+      X.UI.island('出发位置已更新', msg);
+    };
+    X.UI.actionSheet('设置当前出发位置（用于计算公路导航与距离）', [
+      {
+        text: '使用手机真实 GPS 定位',
+        fn: () => {
+          if (!navigator.geolocation) { X.UI.island('设备不支持定位', '可手动选择所在区域', 'warn'); return; }
+          X.UI.island('正在获取定位…');
+          navigator.geolocation.getCurrentPosition(
+            (pos) => apply({ lat: pos.coords.latitude, lng: pos.coords.longitude, label: '我的实时位置', isGps: true }, '已按实时位置重算公路导航'),
+            () => X.UI.island('未获取到定位权限', '已保留当前区域出发点，可手动切换', 'warn'),
+            { timeout: 6000 }
+          );
+        }
+      },
+      { text: '设为：新都桥镇中心', fn: () => apply({ lat: 30.04671, lng: 101.49180, label: '新都桥镇', isGps: false }, '新都桥镇 · 公路导航已重算') },
+      { text: '设为：甲根坝镇（木朗/俄色林）', fn: () => apply({ lat: 29.84651, lng: 101.55703, label: '甲根坝镇', isGps: false }, '甲根坝镇 · 公路导航已重算') },
+      { text: '设为：姑弄村（雅拉雪山谷）', fn: () => apply({ lat: 30.35716, lng: 101.50491, label: '姑弄村', isGps: false }, '姑弄村 · 公路导航已重算') },
+      { text: '设为：塔公草原（WAWU/塔公寺）', fn: () => apply({ lat: 30.32143, lng: 101.52065, label: '塔公草原', isGps: false }, '塔公草原 · 公路导航已重算') }
+    ]);
   }
 
-  X.Map = { create, refreshAll, haversineKm };
+  function refreshAll(fit = false) {
+    Object.values(instances).forEach((inst) => inst.refresh(fit));
+    X.Spots && X.Spots.onExternalSync && X.Spots.onExternalSync();
+  }
+
+  X.Map = {
+    create, refreshAll, haversineKm, fmtDist, fmtDrive, fmtSec,
+    fetchRealRoadRoute, addNavRibbon,
+    getUserLoc: () => userLoc,
+    openLocationPicker: openGlobalLocPicker
+  };
 })();

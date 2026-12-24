@@ -65,41 +65,63 @@
     <div class="ig-feed" id="igFeed"></div>
   </section>
 
-  <!-- ================= TAB 2：景点（大众 · 小众 · 野生 + 实时能见度 + 动线图） ================= -->
-  <section class="page" id="page-spots">
-    <header class="topbar">
-      <div class="topbar-brand">
-        <h1 class="serif-title">探索景点</h1>
-        <small id="spotTotalCount"></small>
-      </div>
-      <div class="topbar-actions">
-        <button class="btn ink sm pressable" id="btnAddSpot">
-          <svg class="ic14" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>传新点位
+  <!-- ================= TAB 2：景点（全屏 3D ArcGIS 雪山地图探索 + 可拖拽毛玻璃抽屉） ================= -->
+  <section class="page spots-gis-page" id="page-spots">
+    <div class="sg-canvas" id="spotsGisCanvas"></div>
+
+    <!-- 顶部悬浮毛玻璃追光 HUD -->
+    <div class="sg-hud">
+      <div class="sg-hud-top">
+        <div class="sg-live-pill" id="sgLivePill">
+          <i class="sg-dot"></i>
+          <span>雪山可见 · 日落金山 18:12</span>
+        </div>
+        <button class="sg-add-btn pressable" id="btnAddSpot">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>传新机位
         </button>
-        <div class="view-toggle" id="spotsViewToggle">
-          <button data-v="list" class="on">列表</button>
-          <button data-v="map">动线图</button>
+      </div>
+      <div class="sg-filters" id="spotFilterRow">
+        <button data-f="all" class="on">全部</button>
+        <button data-f="classic">大众经典</button>
+        <button data-f="niche">小众秘境</button>
+        <button data-f="wild">野生机位</button>
+        <button data-f="sedan">轿车直达</button>
+        <button data-f="good">此刻可见雪山</button>
+      </div>
+    </div>
+
+    <!-- 右侧悬浮 GIS 操控台 -->
+    <div class="sg-tools" id="sgTools">
+      <button class="sg-tbtn on" data-sg="route" title="显示驾车公路路线">
+        <svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.2 16.5C13 14 11 10 15.8 7.5"/></svg>
+        <span>路线</span>
+      </button>
+      <button class="sg-tbtn" data-sg="layer" title="切换地形 / 卫星">
+        <svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 18l9 5 9-5"/></svg>
+        <span id="sgLayerTxt">卫星</span>
+      </button>
+      <button class="sg-tbtn" data-sg="locate" title="定位 / 切出发点">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
+        <span>定位</span>
+      </button>
+      <button class="sg-tbtn" data-sg="fit" title="全览川西群峰">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span>全览</span>
+      </button>
+    </div>
+
+    <!-- 底部可拖拽毛玻璃雪山探索抽屉（默认横滑联动卡片，上拉展开全列表） -->
+    <div class="sg-drawer" id="sgDrawer">
+      <div class="sg-grab-zone" id="sgGrab">
+        <span class="sg-grab-bar"></span>
+        <div class="sg-grab-meta">
+          <span id="sgDrawerTitle">横滑卡片 · 地图自动飞往对应山头</span>
+          <button class="sg-expand-btn" id="sgToggleExpand">展开全部 ↑</button>
         </div>
       </div>
-    </header>
-
-    <div class="cat-pills" id="spotTierPills">
-      <button data-v="all" class="on">全部</button>
-      <button data-v="classic">大众经典</button>
-      <button data-v="niche">小众秘境</button>
-      <button data-v="wild">野生机位</button>
+      <div class="sg-carousel" id="sgCarousel"></div>
+      <div class="sg-list-wrap" id="sgListWrap"></div>
     </div>
-
-    <div class="chip-row" id="spotCarFilter">
-      <button class="chip on" data-car="all">全部车型</button>
-      <button class="chip blue" data-car="sedan">轿车直达</button>
-      <button class="chip blue" data-car="good">此刻可见雪山</button>
-      <button class="chip blue" data-car="free">免费机位</button>
-    </div>
-
-    <div id="spotsListWrap"></div>
-
-    <div class="map-shell" id="spotsMapWrap" style="display:none"></div>
   </section>
 
   <!-- ================= TAB 3：吃住逛（实时房态 · 咖啡排队 · 特色好店） ================= -->

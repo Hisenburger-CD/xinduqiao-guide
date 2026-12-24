@@ -11,11 +11,19 @@
   function goTab(name) {
     const page = $('#page-' + name); if (!page) return;
     const btn = $(`#tabbar button[data-tab="${name}"]`);
-    if (btn?.classList.contains('on')) { page.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (btn?.classList.contains('on')) {
+      if (name === 'spots' && X.Spots?.fitAll) X.Spots.fitAll();
+      else page.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     $$('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
     $$('.page').forEach((p) => p.classList.toggle('active', p === page));
+    document.body.dataset.tab = name;
     haptic(5);
+    if (name === 'spots' && X.Spots?.onShow) X.Spots.onShow();
+    if (name === 'places' && X.Map?.refreshAll) X.Map.refreshAll(false);
   }
+  document.body.dataset.tab = 'live';
   X.goTab = goTab;
 
   $$('#tabbar button').forEach((b) => b.addEventListener('click', () => goTab(b.dataset.tab)));
