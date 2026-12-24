@@ -72,6 +72,7 @@
 
   updateNet(false);
   X.updateFavBadge();
+  X.Tools && X.Tools.init();
   X.AI.init();
   X.Live.init();
   X.Spots.init();

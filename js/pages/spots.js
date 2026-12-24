@@ -623,6 +623,9 @@
         renderNearbyShops3D();
         haptic(6);
         X.UI.island(st.showNearby ? '已叠显周边吃住逛' : '已隐藏周边店铺', st.showNearby ? '点缩略图可直接看实时房态与排队' : '');
+      } else if (act === 'compass') {
+        X.Tools && X.Tools.openCompass();
+        haptic(6);
       } else if (act === 'locate') {
         X.Map.openLocationPicker(() => render(false));
       } else if (act === 'fit') {
@@ -675,8 +678,16 @@
     render(false);
   }
 
+  function jumpToSpot(id) {
+    st.filter = 'all';
+    $$('#spotFilterRow button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'all'));
+    setExpanded(false);
+    render(false);
+    selectSpot(id, { scrollCard: true, fly: true });
+  }
+
   X.Spots = {
-    init, render, onShow, fitAll,
+    init, render, onShow, fitAll, jumpToSpot,
     onExternalSync: () => { if ($('#page-spots')?.classList.contains('active')) render(false); }
   };
 })();

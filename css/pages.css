@@ -15,7 +15,7 @@
 .ig-wordmark { font-family: var(--serif); font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
 .ig-chev { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .65; transition: transform .28s var(--spring); }
 .ig-brand-btn.open .ig-chev { transform: rotate(180deg); }
-.ig-top-icons { display: flex; align-items: center; gap: 16px; }
+.ig-top-icons { display: flex; align-items: center; gap: 13px; }
 .ig-net-dot { width: 6px; height: 6px; border-radius: 50%; background: #16A34A; box-shadow: 0 0 0 3px rgba(22, 163, 74, .18); display: inline-block; margin-right: -4px; }
 .ig-net-dot.off { background: #D97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, .2); }
 .ig-ic-btn { position: relative; width: 26px; height: 26px; display: grid; place-items: center; color: var(--label); transition: opacity .15s, transform .3s var(--bounce); }
@@ -278,10 +278,17 @@
 .sg-drawer.dragging { transition: none; }
 .sg-drawer.expanded { max-height: 74%; }
 @media (prefers-color-scheme: dark) {
-  .sg-live-pill, .sg-filters button, .sg-tbtn { background: rgba(28, 28, 30, .86); color: #F4F5F7; box-shadow: 0 6px 18px rgba(0, 0, 0, .38); }
-  .sg-filters button.on { background: #0A84FF; color: #fff; }
-  .sg-drawer { background: rgba(24, 24, 27, .86); box-shadow: 0 -10px 34px rgba(0, 0, 0, .55), inset 0 .5px 0 rgba(255, 255, 255, .14); }
+  :root:not([data-theme="light"]) .sg-live-pill,
+  :root:not([data-theme="light"]) .sg-filters button,
+  :root:not([data-theme="light"]) .sg-tbtn { background: rgba(28, 28, 30, .86); color: #F4F5F7; box-shadow: 0 6px 18px rgba(0, 0, 0, .38); }
+  :root:not([data-theme="light"]) .sg-filters button.on { background: #0A84FF; color: #fff; }
+  :root:not([data-theme="light"]) .sg-drawer { background: rgba(24, 24, 27, .86); box-shadow: 0 -10px 34px rgba(0, 0, 0, .55), inset 0 .5px 0 rgba(255, 255, 255, .14); }
 }
+:root[data-theme="dark"] .sg-live-pill,
+:root[data-theme="dark"] .sg-filters button,
+:root[data-theme="dark"] .sg-tbtn { background: rgba(28, 28, 30, .86); color: #F4F5F7; box-shadow: 0 6px 18px rgba(0, 0, 0, .38); }
+:root[data-theme="dark"] .sg-filters button.on { background: #0A84FF; color: #fff; }
+:root[data-theme="dark"] .sg-drawer { background: rgba(24, 24, 27, .86); box-shadow: 0 -10px 34px rgba(0, 0, 0, .55), inset 0 .5px 0 rgba(255, 255, 255, .14); }
 
 .sg-grab-zone {
   flex: none; padding: 8px 16px 6px; cursor: grab; touch-action: none;
@@ -385,6 +392,94 @@ body.sg-expanded .ai-orb { opacity: 0; pointer-events: none; transform: scale(.7
 .bc-auto-tag span.ok.bad { background: rgba(225, 29, 72, .14); color: var(--red); }
 .sg-shop-mini { opacity: .94; }
 .maplibregl-ctrl-attrib, .maplibregl-ctrl-logo { display: none !important; }
+
+/* ================== #3 实景指山罗盘（原生 iOS 暗黑罗盘） ================== */
+.cmp-shell { background: radial-gradient(circle at 50% 24%, #17253D 0%, #090C12 68%); color: #fff; min-height: 100%; }
+.cmp-head { background: rgba(9, 12, 18, .75) !important; border-bottom-color: rgba(255, 255, 255, .1) !important; }
+.cmp-lock-banner {
+  margin: 12px 16px 0; padding: 10px 14px; border-radius: 14px; text-align: center;
+  background: rgba(255, 255, 255, .07); border: .5px solid rgba(255, 255, 255, .12);
+  font-size: 12px; color: rgba(255, 255, 255, .75); transition: .25s;
+}
+.cmp-lock-banner.locked {
+  background: rgba(245, 158, 11, .18); border-color: rgba(245, 158, 11, .65); color: #FDE68A;
+}
+.cmp-lock-banner b { display: block; font-size: 14px; color: #FBBF24; }
+.cmp-lock-banner span { display: block; margin-top: 2px; font-size: 11.5px; }
+
+.cmp-stage {
+  position: relative; width: 280px; height: 280px; margin: 16px auto 12px;
+  touch-action: none; cursor: grab; user-select: none;
+}
+.cmp-crosshair {
+  position: absolute; left: 50%; top: -6px; z-index: 5; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; pointer-events: none;
+}
+.cmp-crosshair i { width: 3px; height: 22px; border-radius: 2px; background: #F59E0B; box-shadow: 0 0 12px rgba(245, 158, 11, .9); }
+.cmp-dial { position: relative; width: 280px; height: 280px; will-change: transform; }
+.cmp-ticks { width: 280px; height: 280px; }
+.cmp-blip {
+  position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none;
+}
+.cmp-blip i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px rgba(255, 255, 255, .2), 0 0 12px var(--c); }
+.cmp-blip.pri i { width: 12px; height: 12px; }
+.cmp-blip span { font-size: 10px; font-weight: 600; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .85); white-space: nowrap; }
+.cmp-sun { position: absolute; z-index: 3; font-size: 14px; color: #FDE047; text-shadow: 0 0 10px rgba(253, 224, 71, .8); pointer-events: none; }
+.cmp-readout {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 92px; height: 92px; border-radius: 50%; background: rgba(15, 23, 42, .85);
+  border: 1px solid rgba(255, 255, 255, .15); display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;
+}
+.cmp-readout b { font-size: 24px; font-weight: 600; color: #fff; line-height: 1.1; }
+.cmp-readout small { font-size: 12px; color: #94A3B8; margin-top: 2px; }
+
+.cmp-actions { padding: 4px 16px 12px; }
+.cmp-sensor-btn {
+  width: 100%; height: 42px; border-radius: 13px; background: #0A84FF; color: #fff;
+  font-size: 14px; font-weight: 600;
+}
+.cmp-sensor-btn.on { background: rgba(48, 209, 88, .22); color: #4ADE80; border: 1px solid rgba(48, 209, 88, .45); }
+
+.cmp-targets { padding: 0 16px; display: flex; flex-direction: column; gap: 7px; }
+.cmp-trow {
+  display: flex; align-items: center; gap: 11px; padding: 11px 13px; border-radius: 14px;
+  background: rgba(255, 255, 255, .07); text-align: left; border: 1px solid transparent; transition: .2s;
+}
+.cmp-trow.locked { background: rgba(245, 158, 11, .16); border-color: rgba(245, 158, 11, .55); }
+.cmp-tdot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.cmp-tbody { flex: 1; min-width: 0; }
+.cmp-tbody b { display: block; font-size: 14px; color: #fff; font-weight: 600; }
+.cmp-tbody b small { font-size: 11.5px; color: #94A3B8; font-weight: 500; margin-left: 4px; }
+.cmp-tbody span { display: block; font-size: 11.5px; color: #CBD5E1; margin-top: 2px; }
+.cmp-trow em { font-style: normal; font-size: 12px; color: #60A5FA; font-weight: 600; flex: none; }
+
+/* ================== #5 进山离线包管理器 ================== */
+.off-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; padding-bottom: 10px; border-bottom: .5px solid var(--sep); }
+.off-stats b { display: block; font-size: 20px; font-weight: 600; color: var(--blue); }
+.off-stats span { display: block; font-size: 11px; color: var(--secondary); margin-top: 2px; }
+.off-bar { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; margin-top: 12px; }
+.off-bar i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .25s ease; border-radius: 3px; }
+.off-msg { font-size: 12.5px; color: var(--secondary); line-height: 1.55; margin-top: 10px; }
+
+/* ================== #6 全局 Spotlight 极速搜索 ================== */
+.sp-head {
+  position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px;
+  padding: 20px 16px 12px; background: var(--bar);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: .5px solid var(--sep);
+}
+.sp-bar {
+  flex: 1; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px;
+  border-radius: 12px; background: var(--fill); color: var(--secondary);
+}
+.sp-bar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
+.sp-bar input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 15px; color: var(--label); }
+.sp-hots { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 16px; }
+.sp-hots button {
+  height: 30px; padding: 0 12px; border-radius: 999px; background: var(--surface);
+  font-size: 12.5px; font-weight: 500; color: var(--label); box-shadow: inset 0 0 0 .5px var(--sep-strong);
+}
+.sp-thumb { width: 42px; height: 42px; border-radius: 10px; flex: none; background: #1e293b center / cover no-repeat; }
 
 /* ================== 2b. 筛选胶囊与高定卡片 ================== */
 .places-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px 6px; }
