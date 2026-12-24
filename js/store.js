@@ -331,8 +331,8 @@
     } catch (e) { return [...DEFAULT_FAVS]; }
   };
   X.updateFavBadge = () => {
-    const n = X.getFavs().length, el = $('#favBadge');
-    if (el) { el.style.display = n ? 'grid' : 'none'; el.textContent = n; }
+    const n = X.getFavs().length, gEl = $('#guideFavSub');
+    if (gEl) gEl.textContent = `已藏 ${n} 处 · 顺路查`;
   };
 
   X.S = { $, $$, esc, haptic, store, fmtTime, copy, shake, qrMatrix, qrSVG, compressImage, extractExifGps };

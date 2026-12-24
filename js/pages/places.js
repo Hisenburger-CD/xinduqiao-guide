@@ -7,38 +7,28 @@
   const { $, $$, esc, haptic } = X.S;
   const I = X.ICONS;
 
-  const state = { view: 'list', cat: 'all', area: 'all', tags: new Set(), onlyOpen: false, q: '' };
+  const state = { view: 'list', cat: 'all', area: 'all', onlyOpen: false };
   let placeMap = null;
 
-  function getFiltered(ignoreTags = false) {
+  function getFiltered() {
     const favs = X.getFavs();
-    const q = state.q.toLowerCase();
     return X.getShops().filter((s) => {
       if (state.cat === 'fav' && !favs.includes(s.id)) return false;
       if (state.cat !== 'all' && state.cat !== 'fav' && s.type !== state.cat) return false;
       if (state.area !== 'all' && s.area !== state.area) return false;
-      if (state.onlyOpen && !s.open) return false;
-      if (!ignoreTags && ![...state.tags].every((t) => s.tags.includes(t))) return false;
-      if (q && !(s.name + s.area + (s.live?.label || '') + (s.highlight || '') + s.tags.join('') + s.desc).toLowerCase().includes(q)) return false;
+      if (state.onlyOpen && !(s.open && s.live?.code === 'ok')) return false;
       return true;
     });
   }
 
   function renderRouteFilter() {
     const areas = ['all', ...X.ROUTE.map((r) => r.name)];
-    $('#routeFilter').innerHTML = areas.map((a) => `
+    $('#routeFilter').innerHTML =
+      `<button class="rf-open-btn ${state.onlyOpen ? 'on' : ''}" data-open-toggle><i></i>只看有房/免排</button>` +
+      areas.map((a) => `
       <button class="rf-btn ${state.area === a ? 'on' : ''}" data-area="${esc(a)}">
-        ${a === 'all' ? '全部沿线' : esc(a)}
+        ${a === 'all' ? '全部区域' : esc(a)}
       </button>`).join('');
-  }
-
-  function renderTagChips() {
-    const pool = getFiltered(true);
-    const allTags = [...new Set(pool.flatMap((s) => s.tags))];
-    [...state.tags].forEach((t) => { if (!allTags.includes(t)) state.tags.delete(t); });
-    $('#tagChips').innerHTML =
-      `<button class="chip green ${state.onlyOpen ? 'on' : ''}" data-open-toggle>只看营业 / 有房</button>` +
-      allTags.map((t) => `<button class="chip blue ${state.tags.has(t) ? 'on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('');
   }
 
   function renderList(list) {
@@ -89,8 +79,8 @@
   }
 
   function render(fitMap = false) {
-    renderRouteFilter(); renderTagChips();
-    const list = getFiltered(false);
+    renderRouteFilter();
+    const list = getFiltered();
     $('#shopCount').textContent = `共 ${list.length} 家`;
     $('#placesListWrap').style.display = state.view === 'list' ? '' : 'none';
     $('#placesMapWrap').style.display = state.view === 'map' ? '' : 'none';
@@ -110,13 +100,13 @@
   function syncViewUI() { $$('#placesViewToggle button').forEach((b) => b.classList.toggle('on', b.dataset.v === state.view)); }
 
   function filterByArea(area) {
-    state.cat = 'all'; state.area = area; state.tags.clear(); syncCatUI();
+    state.cat = 'all'; state.area = area; syncCatUI();
     X.goTab('places'); render(true);
     X.UI.island(`已筛选「${area}」`, '点击店铺可看实时房态与排队');
   }
 
   function openFavMap() {
-    state.cat = 'fav'; state.area = 'all'; state.tags.clear(); state.view = 'map';
+    state.cat = 'fav'; state.area = 'all'; state.view = 'map';
     syncCatUI(); syncViewUI(); X.goTab('places'); render(true);
     X.UI.island('已生成收藏顺路图', '点任意排队多的店可一键换最近免排队备选');
   }
@@ -135,17 +125,10 @@
       state.cat = b.dataset.v; syncCatUI(); haptic(5); render(true);
     });
     $('#routeFilter').addEventListener('click', (e) => {
+      if (e.target.closest('[data-open-toggle]')) { state.onlyOpen = !state.onlyOpen; haptic(6); render(true); return; }
       const b = e.target.closest('[data-area]'); if (!b) return;
       state.area = b.dataset.area; haptic(5); render(true);
     });
-    $('#tagChips').addEventListener('click', (e) => {
-      if (e.target.closest('[data-open-toggle]')) { state.onlyOpen = !state.onlyOpen; haptic(6); render(true); return; }
-      const b = e.target.closest('[data-tag]'); if (!b) return;
-      const t = b.dataset.tag; state.tags.has(t) ? state.tags.delete(t) : state.tags.add(t);
-      haptic(5); render(true);
-    });
-    let qT;
-    $('#shopSearch').addEventListener('input', (e) => { clearTimeout(qT); qT = setTimeout(() => { state.q = e.target.value.trim(); render(true); }, 150); });
     render();
   }
 

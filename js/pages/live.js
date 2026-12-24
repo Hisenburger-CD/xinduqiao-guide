@@ -76,7 +76,7 @@
     const likes = store.get('feedLikes', {}), saved = store.get('feedSaved', {}), seen = store.get('seenStories', []);
 
     if (!list.length) {
-      $('#igFeed').innerHTML = '<div class="empty"><b>该分类暂无图文</b><p>点右上角「+」上传一张川西大片</p></div>';
+      $('#igFeed').innerHTML = '<div class="empty"><b>该分类暂无图文</b><p>点上方「你的动态」或右上角菜单上传川西大片</p></div>';
       return;
     }
 
@@ -180,7 +180,22 @@
     ]);
   }
 
-  function renderAll() { renderStories(); renderFeed(); }
+  function renderGuide() {
+    const spots = X.getSpots();
+    const shops = X.getShops();
+    const verified = spots.filter((s) => s.cloudVerified).length;
+    const good = spots.filter((s) => s.level === 'good').length;
+    const sunset = X.CLOUD?.weather?.sunset || X.META.sunset;
+    const okShops = shops.filter((s) => s.open && s.live?.code === 'ok').length;
+    const favCnt = X.getFavs().length;
+
+    const sEl = $('#guideSpotSub'), pEl = $('#guidePlaceSub'), fEl = $('#guideFavSub');
+    if (sEl) sEl.textContent = verified ? `实测 ${verified} 处 · 日落 ${sunset}` : `${good} 处可见 · 日落 ${sunset}`;
+    if (pEl) pEl.textContent = `${okShops} 家有房 / 免排`;
+    if (fEl) fEl.textContent = `已藏 ${favCnt} 处 · 顺路查`;
+  }
+
+  function renderAll() { renderStories(); renderGuide(); renderFeed(); }
 
   function init() {
     const dd = $('#igDropdown'), btn = $('#btnIgFilter');
@@ -195,7 +210,15 @@
     });
     document.addEventListener('click', (e) => { if (!e.target.closest('#igDropdown, #btnIgFilter')) closeDD(); });
 
-    $('#btnIgCreate').onclick = openCreateMenu;
+    $('#homeGuide')?.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-guide]'); if (!b) return;
+      haptic(6);
+      const k = b.dataset.guide;
+      if (k === 'spots') X.goTab('spots');
+      else if (k === 'places') X.goTab('places');
+      else if (k === 'favmap') X.Places.openFavMap();
+    });
+
     $('#stories').addEventListener('click', (e) => {
       if (e.target.closest('[data-story-post]')) { openCreateMenu(); return; }
       const b = e.target.closest('[data-story]'); if (b) X.UI.openStory(+b.dataset.story);

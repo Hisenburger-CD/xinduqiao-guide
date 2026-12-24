@@ -420,7 +420,7 @@
       : `横滑切山头（${curIdx}/${list.length}）· 3D 镜头自动飞往`;
 
     if (!list.length) {
-      wrap.innerHTML = `<div class="sg-empty">该筛选暂无点位，试试点「全部」或右上角「＋传机位」</div>`;
+      wrap.innerHTML = `<div class="sg-empty">该筛选暂无点位，点「全部」或右侧「更多 → 上传新机位」</div>`;
       listWrap.innerHTML = '';
       return;
     }
@@ -611,31 +611,35 @@
         st.tileStyle = st.tileStyle === 'topo' ? 'sat' : 'topo';
         applyLayers();
         haptic(5);
-      } else if (act === 'route') {
-        st.showRoute = !st.showRoute;
-        b.classList.toggle('on', st.showRoute);
-        const cur = getFiltered().find((x) => x.id === st.activeId);
-        drawRouteAndSightline(cur);
+      } else if (act === 'more') {
+        const loc = X.Map.getUserLoc();
         haptic(5);
-      } else if (act === 'nearby') {
-        st.showNearby = !st.showNearby;
-        b.classList.toggle('on', st.showNearby);
-        renderNearbyShops3D();
-        haptic(6);
-        X.UI.island(st.showNearby ? '已叠显周边吃住逛' : '已隐藏周边店铺', st.showNearby ? '点缩略图可直接看实时房态与排队' : '');
-      } else if (act === 'compass') {
-        X.Tools && X.Tools.openCompass();
-        haptic(6);
-      } else if (act === 'locate') {
-        X.Map.openLocationPicker(() => render(false));
-      } else if (act === 'fit') {
-        fitAll();
-        haptic(6);
+        X.UI.actionSheet('3D 地图工具', [
+          { text: '实景指山罗盘（识别贡嘎 / 雅拉）', fn: () => X.Tools && X.Tools.openCompass() },
+          {
+            text: st.showNearby ? '隐藏周边咖啡与民宿' : '叠显周边免排队咖啡与民宿',
+            fn: () => {
+              st.showNearby = !st.showNearby;
+              renderNearbyShops3D();
+              X.UI.island(st.showNearby ? '已叠显周边吃住逛' : '已隐藏周边店铺', st.showNearby ? '点缩略图可直接看实时房态与排队' : '');
+            }
+          },
+          {
+            text: st.showRoute ? '隐藏驾车公路线与视线光束' : '显示驾车公路线与视线光束',
+            fn: () => {
+              st.showRoute = !st.showRoute;
+              const cur = getFiltered().find((x) => x.id === st.activeId);
+              drawRouteAndSightline(cur);
+            }
+          },
+          { text: `切换出发定位（当前：${loc?.label || '新都桥镇'}）`, fn: () => X.Map.openLocationPicker(() => render(false)) },
+          { text: '全览川西群峰', fn: () => fitAll() },
+          { text: '上传新机位（支持照片自动读 GPS）', fn: () => X.UI.openAddSpotSheet(() => { render(true); X.Live.renderAll(); }) }
+        ]);
       }
     });
 
     $('#btnPassBroadcast').onclick = () => X.UI.openPassBroadcastSheet(() => { render(false); X.Live.renderAll(); }, st.activeId);
-    $('#btnAddSpot').onclick = () => X.UI.openAddSpotSheet(() => { render(true); X.Live.renderAll(); });
     $('#sgToggleExpand').onclick = () => { setExpanded(!st.expanded); haptic(6); };
 
     let scT;

@@ -27,8 +27,6 @@
   X.goTab = goTab;
 
   $$('#tabbar button').forEach((b) => b.addEventListener('click', () => goTab(b.dataset.tab)));
-  $('#btnOpenPartner').onclick = () => X.Partner.open();
-  $('#btnTopFav').onclick = () => X.Places.showFavs();
 
   // 下拉刷新
   (() => {
@@ -63,8 +61,7 @@
   })();
 
   function updateNet(notify) {
-    const on = navigator.onLine, el = $('#netPill');
-    if (el) { el.classList.toggle('off', !on); el.title = on ? '在线' : '离线模式'; }
+    const on = navigator.onLine;
     if (notify) on ? X.UI.island('网络已恢复', '已同步最新状态') : X.UI.island('进入离线模式', '已缓存图文与收藏仍可查看', 'warn');
   }
   window.addEventListener('online', () => updateNet(true));

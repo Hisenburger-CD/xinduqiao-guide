@@ -528,11 +528,77 @@
     setTimeout(() => inp.focus(), 220);
   }
 
+  /* ==================== E. 统一「更多」抽屉（收拢次要工具与站长后台，还主界面极致清爽） ==================== */
+  function openMoreMenu() {
+    const curTheme = getTheme();
+    const favCnt = X.getFavs().length;
+    const online = navigator.onLine;
+    X.UI.openSheet(`
+      <div class="sheet-head"><button class="link" data-close>关闭</button><h3>工具与设置</h3><span style="width:32px"></span></div>
+
+      <div class="group-label">外观主题</div>
+      <div class="seg-wrap" style="padding-top:0">
+        <div class="seg-ctrl" id="moreThemeSeg">
+          <button data-v="light" class="${curTheme === 'light' ? 'on' : ''}">浅色日间</button>
+          <button data-v="dark" class="${curTheme === 'dark' ? 'on' : ''}">纯黑暗夜</button>
+          <button data-v="auto" class="${curTheme === 'auto' ? 'on' : ''}">跟随系统</button>
+        </div>
+      </div>
+
+      <div class="group-label">出行工具</div>
+      <div class="group">
+        <div class="cell tappable" id="mOpenFav">
+          <div class="cell-body"><div class="cell-title">我的收藏顺路图</div><div class="cell-sub">按当前位置生成免排队顺路地图</div></div>
+          <span class="cell-detail blue">已藏 ${favCnt} 处</span>${I.chev}
+        </div>
+        <div class="cell tappable" id="mOpenCompass">
+          <div class="cell-body"><div class="cell-title">实景指山罗盘（贡嘎 / 雅拉）</div><div class="cell-sub">离线识别雪山主峰方位与太阳光向</div></div>
+          ${I.chev}
+        </div>
+        <div class="cell tappable" id="mOpenOffline">
+          <div class="cell-body"><div class="cell-title">进山离线包与桌面安装</div><div class="cell-sub">断网照常看 3D 地形与全站实拍图</div></div>
+          <span class="cell-detail" style="color:${online ? 'var(--green)' : 'var(--orange)'}">${online ? '在线' : '离线'}</span>${I.chev}
+        </div>
+      </div>
+
+      <div class="group-label">本地站长与商家</div>
+      <div class="group">
+        <div class="cell tappable" id="mOpenBroadcast">
+          <div class="cell-body"><div class="cell-title">3 秒垭口实况播报</div><div class="cell-sub">一张实拍 + 一句话同步全网日照金山</div></div>
+          ${I.chev}
+        </div>
+        <div class="cell tappable" id="mOpenPost">
+          <div class="cell-body"><div class="cell-title">发布 INS 精选图文</div><div class="cell-sub">上传酒店、咖啡馆或雪山大片到首页</div></div>
+          ${I.chev}
+        </div>
+        <div class="cell tappable" id="mOpenAddSpot">
+          <div class="cell-body"><div class="cell-title">上传新机位（自动读照片 GPS）</div><div class="cell-sub">补充小众秘境与野生观景台坐标</div></div>
+          ${I.chev}
+        </div>
+        <div class="cell tappable" id="mOpenPartner">
+          <div class="cell-body"><div class="cell-title">商家联盟与谈店工作台</div><div class="cell-sub">更新实时房态排队 · 合作商户管理</div></div>
+          ${I.chev}
+        </div>
+      </div>`);
+
+    X.UI.segmented($('#moreThemeSeg'), (v) => {
+      applyTheme(v);
+      X.UI.island('主题已切换', v === 'dark' ? '纯黑暗夜模式' : v === 'light' ? '浅色日间模式' : '跟随系统外观');
+    });
+    $('#mOpenFav').onclick = () => { X.UI.closeSheet(); X.Places.openFavMap(); };
+    $('#mOpenCompass').onclick = () => openCompass();
+    $('#mOpenOffline').onclick = () => openSettingsHub();
+    $('#mOpenBroadcast').onclick = () => X.UI.openPassBroadcastSheet(() => { X.Spots.render(false); X.Live.renderAll(); });
+    $('#mOpenPost').onclick = () => X.UI.openNewInsPostSheet(() => X.Live.renderAll());
+    $('#mOpenAddSpot').onclick = () => X.UI.openAddSpotSheet(() => { X.Spots.render(true); X.Live.renderAll(); });
+    $('#mOpenPartner').onclick = () => X.Partner.open();
+  }
+
   function init() {
     applyTheme(getTheme());
     $('#btnGlobalSearch')?.addEventListener('click', () => openSpotlight());
-    $('#btnAppTools')?.addEventListener('click', () => openSettingsHub());
-    $('#netPill')?.addEventListener('click', () => openSettingsHub());
+    $('#btnPlacesSearch')?.addEventListener('click', () => openSpotlight());
+    $('#btnMoreMenu')?.addEventListener('click', () => openMoreMenu());
 
     // 桌面快捷键 Cmd+K / Ctrl+K 唤起 Spotlight 全站搜索
     document.addEventListener('keydown', (e) => {
@@ -543,5 +609,5 @@
     });
   }
 
-  X.Tools = { init, openCompass, openSettingsHub, openSpotlight, applyTheme, getTheme };
+  X.Tools = { init, openMoreMenu, openCompass, openSettingsHub, openSpotlight, applyTheme, getTheme };
 })();

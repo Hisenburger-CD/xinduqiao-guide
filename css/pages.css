@@ -74,6 +74,30 @@
   display: grid; place-items: center; font-style: normal; font-size: 14px; font-weight: 600; line-height: 1;
 }
 
+/* 3 秒看懂：首页三卡极简引导条 */
+.home-guide {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  padding: 10px 14px 12px; background: var(--surface); border-bottom: .5px solid var(--sep);
+}
+.hg-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  padding: 10px 10px 9px; border-radius: 14px; text-align: left;
+  background: var(--fill); transition: transform .28s var(--bounce), background .15s;
+}
+.hg-card:active { transform: scale(.95); background: var(--press); }
+.hg-ico {
+  width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; margin-bottom: 2px;
+}
+.hg-ico svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hg-ico.amber { background: rgba(245, 158, 11, .15); color: #D97706; }
+.hg-ico.green { background: rgba(22, 163, 74, .14); color: var(--green); }
+.hg-ico.blue { background: rgba(0, 122, 255, .13); color: var(--blue); }
+.hg-card b { font-size: 12.5px; font-weight: 600; color: var(--label); letter-spacing: -.01em; line-height: 1.2; }
+.hg-card small {
+  font-size: 10px; font-weight: 500; color: var(--secondary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+
 /* IG 帖子 */
 .ig-feed { background: var(--surface); }
 .ig-post { background: var(--surface); padding-bottom: 16px; border-bottom: .5px solid var(--sep); }
@@ -493,8 +517,14 @@ body.sg-expanded .ai-orb { opacity: 0; pointer-events: none; transform: scale(.7
 .view-toggle { display: flex; background: var(--fill); padding: 2px; border-radius: 9px; height: 32px; flex: none; }
 .view-toggle button { padding: 0 12px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--label); transition: .2s; }
 .view-toggle button.on { background: var(--surface); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
+.tb-icon-btn {
+  width: 32px; height: 32px; border-radius: 9px; background: var(--fill); color: var(--label);
+  display: grid; place-items: center; flex: none; transition: opacity .15s, transform .25s var(--bounce);
+}
+.tb-icon-btn:active { opacity: .6; transform: scale(.92); }
+.tb-icon-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.cat-pills { display: flex; gap: 7px; overflow-x: auto; padding: 8px 16px 4px; scrollbar-width: none; }
+.cat-pills { display: flex; gap: 7px; overflow-x: auto; padding: 10px 16px 4px; scrollbar-width: none; }
 .cat-pills::-webkit-scrollbar { display: none; }
 .cat-pills button {
   flex: none; height: 32px; padding: 0 14px; border-radius: 999px;
@@ -504,8 +534,17 @@ body.sg-expanded .ai-orb { opacity: 0; pointer-events: none; transform: scale(.7
 .cat-pills button:active { opacity: .6; }
 .cat-pills button.on { background: var(--ink); color: var(--ink-text); }
 
-.route-filter { display: flex; gap: 4px; overflow-x: auto; padding: 6px 16px 2px; scrollbar-width: none; }
+.route-filter { display: flex; align-items: center; gap: 5px; overflow-x: auto; padding: 6px 16px 12px; scrollbar-width: none; }
 .route-filter::-webkit-scrollbar { display: none; }
+.rf-open-btn {
+  flex: none; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--surface); color: var(--green); box-shadow: inset 0 0 0 .6px rgba(22, 163, 74, .45);
+  transition: .2s;
+}
+.rf-open-btn i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.rf-open-btn.on { background: var(--green); color: #fff; box-shadow: none; }
+.rf-open-btn.on i { background: #fff; }
 .rf-btn { flex: none; height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--secondary); transition: .2s; }
 .rf-btn.on { background: rgba(0, 122, 255, .11); color: var(--alpine); }
 
