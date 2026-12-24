@@ -358,28 +358,31 @@ body.sg-expanded .ai-orb { opacity: 0; pointer-events: none; transform: scale(.7
   font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 7px;
   background: var(--fill); color: var(--label);
 }
-.bc-chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 16px; }
+.bc-spot-bar { display: flex; gap: 6px; overflow-x: auto; padding: 12px 16px 10px; scrollbar-width: none; }
+.bc-spot-bar::-webkit-scrollbar { display: none; }
 .bc-chip {
-  height: 32px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
-  background: var(--surface); color: var(--secondary); box-shadow: inset 0 0 0 .8px var(--sep-strong);
+  flex: none; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  background: var(--surface); color: var(--secondary); box-shadow: inset 0 0 0 .6px var(--sep-strong);
 }
 .bc-chip.on { background: var(--blue); color: #fff; box-shadow: none; }
-.bc-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px; }
-.bc-presets button {
-  padding: 11px 12px; border-radius: 14px; background: var(--surface); text-align: left;
-  box-shadow: inset 0 0 0 1.2px var(--sep-strong); transition: .2s;
+.bc-photo-box {
+  margin: 0 16px; height: 196px; border-radius: 18px; border: 1.5px dashed var(--sep-strong);
+  background: var(--surface) center / cover no-repeat; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; color: var(--secondary); cursor: pointer; overflow: hidden;
 }
-.bc-presets button b { display: block; font-size: 13.5px; font-weight: 600; }
-.bc-presets button small { display: block; font-size: 11px; color: var(--secondary); margin-top: 2px; }
-.bc-presets button.on { box-shadow: inset 0 0 0 2px var(--blue); background: rgba(0, 122, 255, .07); }
-.bc-presets button.on.gold { box-shadow: inset 0 0 0 2px #D97706; background: rgba(245, 158, 11, .12); }
-.bc-presets button.on.gold b { color: #B45309; }
-.bc-quick { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
-.bc-quick::-webkit-scrollbar { display: none; }
-.bc-quick button {
-  flex: none; padding: 6px 10px; border-radius: 999px; background: var(--fill);
-  color: var(--label); font-size: 11.5px; font-weight: 500;
+.bc-photo-box svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.bc-photo-box b { font-size: 14px; color: var(--label); font-weight: 600; }
+.bc-photo-box small { font-size: 11.5px; opacity: .8; }
+.bc-photo-box.has-img svg { display: none; }
+.bc-photo-box.has-img b, .bc-photo-box.has-img small {
+  background: rgba(0, 0, 0, .58); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 12px;
 }
+.bc-auto-tag { padding: 8px 20px 0; font-size: 12px; color: var(--secondary); }
+.bc-auto-tag span.ok { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+.bc-auto-tag span.ok.gold { background: rgba(245, 158, 11, .16); color: #B45309; }
+.bc-auto-tag span.ok.good { background: rgba(22, 163, 74, .14); color: var(--green); }
+.bc-auto-tag span.ok.ok { background: rgba(217, 119, 6, .14); color: var(--orange); }
+.bc-auto-tag span.ok.bad { background: rgba(225, 29, 72, .14); color: var(--red); }
 .sg-shop-mini { opacity: .94; }
 .maplibregl-ctrl-attrib, .maplibregl-ctrl-logo { display: none !important; }
 

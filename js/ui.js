@@ -367,111 +367,136 @@
     };
   }
 
-  /* ---------- 本地站长 1 秒云端播报各垭口日照金山实况（写入 Cloudflare D1，全网实时同步） ---------- */
+  /* ---------- 极简 3 秒站长实况播报：一张照片 + 一句话（智能识别垭口、日照金山/晴/雾 + EXIF 自动匹配最近垭口） ---------- */
   function openPassBroadcastSheet(onPosted, defaultSpotId) {
     const spots = X.getSpots();
-    const selIds = new Set([defaultSpotId || spots[0].id]);
-    const state = { level: 'good', alpenglow: true, img: '' };
-    const savedPin = store.get('adminPin', '');
-    const QUICK_TEXTS = [
-      '刚放晴！贡嘎/雅拉主峰全露，日照金山绝美速冲',
-      '此刻日照金山爆发中，天空通透几乎无云',
-      '山腰云层流动偶露主峰，建议先喝咖等光',
-      '垭口大雾/降雪能见度低，暂不建议专程上山'
-    ];
+    let spotId = defaultSpotId || spots[0].id;
+    let imgData = '';
+    let savedPin = store.get('adminPin', '');
+
+    // 根据一句话自动判断能见度与是否日照金山（无需手动填复杂选项）
+    function inferFromText(txt) {
+      const t = txt || '';
+      if (/大雾|看不到|下雪|暴雪|暗冰|封路|劝退|白跑|下雨|全遮|阴天/.test(t)) return { level: 'bad', alpenglow: false, label: '自动识别：大雾/降雪劝退' };
+      if (/半遮|多云|有点云|云厚|偶露|碰运气|等光/.test(t)) return { level: 'ok', alpenglow: false, label: '自动识别：云雾半遮' };
+      if (/金山|金顶|火烧云|日出|晚霞|全露|绝美|爆发/.test(t)) return { level: 'good', alpenglow: true, label: '自动识别：日照金山全露' };
+      return { level: 'good', alpenglow: false, label: '自动识别：雪山可见' };
+    }
 
     openSheet(`
-      <div class="sheet-head"><button class="link" data-close>取消</button><h3>站长垭口实况播报</h3><button class="link strong" id="bcGo">同步全网</button></div>
-      <div class="group-label">1. 选择播报垭口（支持多选同时更新）</div>
-      <div class="bc-chips" id="bcSpotChips">
-        ${spots.map((s) => `<button class="bc-chip ${selIds.has(s.id) ? 'on' : ''}" data-bc-id="${s.id}">${esc(s.name.split(/[·（(]/)[0].trim())}</button>`).join('')}
+      <div class="sheet-head"><button class="link" data-close>取消</button><h3>3 秒实况播报</h3><button class="link strong" id="bcGo">发布</button></div>
+
+      <div class="bc-spot-bar" id="bcSpotChips">
+        ${spots.map((s) => `<button class="bc-chip ${s.id === spotId ? 'on' : ''}" data-bc-id="${s.id}">${esc(s.name.split(/[·（(]/)[0].trim())}</button>`).join('')}
       </div>
-      <div class="group-label">2. 此刻日照金山与能见度</div>
-      <div class="bc-presets" id="bcPresets">
-        <button data-lv="good" data-ag="1" class="on gold"><b>日照金山全露</b><small>极力推荐冲</small></button>
-        <button data-lv="good" data-ag="0"><b>雪山清晰可见</b><small>通透晴好</small></button>
-        <button data-lv="ok" data-ag="0"><b>云雾半遮偶露</b><small>碰运气等光</small></button>
-        <button data-lv="bad" data-ag="0"><b>大雾/降雪劝退</b><small>避免白跑</small></button>
-      </div>
-      <div class="group-label">3. 随手拍此刻实景（选填 · 自动压缩同步全网）</div>
-      <label class="upload-box" id="bcUploadBox" style="height:112px">
+
+      <label class="bc-photo-box" id="bcUploadBox">
         <input type="file" id="bcFile" accept="image/*" hidden />
-        <svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg>
-        <span style="font-size:13px;font-weight:500">拍一张此刻窗外/垭口实景</span>
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.2-2h5.6L16 5"/></svg>
+        <b>拍一张 / 选一张此刻实景</b>
+        <small>选手机原图可自动识别所在垭口</small>
       </label>
-      <div class="group-label">4. 一句话实况与一键快语</div>
-      <div class="bc-quick" id="bcQuick">${QUICK_TEXTS.map((q) => `<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-      <div class="group" id="bcGroup" style="margin-top:8px">
-        <div class="cell"><input class="ipt" id="bcText" maxlength="48" placeholder="此刻雪山实况（如：刚放晴，贡嘎主峰全露！）" value="${esc(QUICK_TEXTS[0])}" /></div>
-        <div class="cell"><input class="ipt" id="bcTip" maxlength="60" placeholder="穿衣 / 暗冰 / 拥堵提醒（选填）" /></div>
-        <div class="cell"><input class="ipt" id="bcBy" maxlength="20" placeholder="播报署名" value="${esc(store.get('postBy', '新都桥站长 · 实时亲测'))}" /></div>
-      </div>
-      <div class="group-label">5. 站长云端同步口令（验证后全网微信游客 1 秒可见）</div>
-      <div class="group">
+
+      <div class="group" id="bcGroup" style="margin-top:12px">
         <div class="cell">
-          <input class="ipt" id="bcPin" type="password" inputmode="numeric" maxlength="16" placeholder="输入站长口令（默认甘孜区号 0836）" value="${esc(savedPin)}" />
+          <textarea class="ipt" id="bcText" rows="2" maxlength="60" placeholder="说一句话播报（如：鱼子西刚放晴，日照金山全露速来！）"></textarea>
         </div>
       </div>
-      <p class="footnote">填写口令后会自动记住在您的手机上，下次点一下 1 秒即同步全网；口令可在 Cloudflare Pages 环境变量 <code>ADMIN_PIN</code> 随时修改。</p>`, { full: true });
+      <div class="bc-auto-tag" id="bcAutoTag"><span>系统将根据您的描述自动标亮 金山 / 可见 / 雾雪 状态</span></div>
+
+      <div id="bcPinWrap" style="margin-top:10px;display:${savedPin ? 'none' : ''}">
+        <div class="group">
+          <div class="cell">
+            <input class="ipt" id="bcPin" type="password" inputmode="numeric" maxlength="16" placeholder="首次播报输站长口令（默认 0836，此后自动记住）" value="${esc(savedPin)}" />
+          </div>
+        </div>
+      </div>
+      ${savedPin ? `<p class="footnote center"><button class="link" id="bcChangePin" style="font-size:12px;color:var(--secondary)">站长已认证 · 自动全网同步（切换口令）</button></p>` : ''}`);
+
+    const setSpot = (id) => {
+      spotId = id;
+      $$('#bcSpotChips .bc-chip').forEach((x) => x.classList.toggle('on', x.dataset.bcId === id));
+    };
 
     $('#bcSpotChips').onclick = (e) => {
       const b = e.target.closest('[data-bc-id]'); if (!b) return;
-      const id = b.dataset.bcId;
-      if (selIds.has(id) && selIds.size > 1) selIds.delete(id);
-      else selIds.add(id);
-      b.classList.toggle('on', selIds.has(id));
-      haptic(4);
+      setSpot(b.dataset.bcId); haptic(4);
     };
-    $('#bcPresets').onclick = (e) => {
-      const b = e.target.closest('[data-lv]'); if (!b) return;
-      $$('#bcPresets button').forEach((x) => x.classList.toggle('on', x === b));
-      state.level = b.dataset.lv;
-      state.alpenglow = b.dataset.ag === '1';
-      haptic(5);
+
+    // 输入文字时实时自动识别垭口名称 + 日照金山/雾雪状态
+    $('#bcText').oninput = () => {
+      const val = $('#bcText').value.trim();
+      const hitSpot = spots.find((s) => val.includes(s.name.split(/[·（(]/)[0].trim().slice(0, 2)));
+      if (hitSpot && hitSpot.id !== spotId) setSpot(hitSpot.id);
+      const inf = inferFromText(val);
+      const tag = $('#bcAutoTag');
+      if (tag) tag.innerHTML = val
+        ? `<span class="ok ${inf.alpenglow ? 'gold' : inf.level}">${esc(inf.label)}</span>`
+        : '<span>系统将根据您的描述自动标亮 金山 / 可见 / 雾雪 状态</span>';
     };
-    $('#bcQuick').onclick = (e) => {
-      const b = e.target.closest('[data-q]'); if (!b) return;
-      $('#bcText').value = b.dataset.q;
-      haptic(4);
-    };
+
+    const chgPin = $('#bcChangePin');
+    if (chgPin) chgPin.onclick = () => { $('#bcPinWrap').style.display = ''; $('#bcPin').focus(); };
+
     $('#bcFile').onchange = async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
       try {
-        state.img = await compressImage(f, 680, 0.72);
-        const box = $('#bcUploadBox'); box.style.backgroundImage = `url('${state.img}')`; box.classList.add('has-img');
-        $('span', box).textContent = '✓ 实拍图已压缩就绪';
+        const [dataUrl, gps] = await Promise.all([compressImage(f, 720, 0.75), extractExifGps(f)]);
+        imgData = dataUrl;
+        const box = $('#bcUploadBox');
+        box.style.backgroundImage = `url('${imgData}')`;
+        box.classList.add('has-img');
+        $('b', box).textContent = '✓ 已选实景图 · 点此更换';
+        if (gps && X.Map?.haversineKm) {
+          let best = spots[0], minKm = Infinity;
+          spots.forEach((s) => {
+            const d = X.Map.haversineKm(gps.lat, gps.lng, s.lat, s.lng);
+            if (d < minKm) { minKm = d; best = s; }
+          });
+          if (minKm < 35) {
+            setSpot(best.id);
+            $('small', box).textContent = `已自动定位到：${best.name.split(/[·（(]/)[0]}`;
+          }
+        }
       } catch (er) { /* noop */ }
     };
+
     $('#bcGo').onclick = async () => {
       const text = $('#bcText').value.trim();
-      const pin = $('#bcPin').value.trim();
-      const by = $('#bcBy').value.trim() || '新都桥站长实测';
-      const tip = $('#bcTip').value.trim();
-      if (!text) { shake($('#bcGroup')); return; }
-      if (!pin) { shake($('#bcPin').closest('.group')); $('#bcPin').focus(); return; }
+      const pin = ($('#bcPin')?.value || savedPin || '').trim();
+      if (!text && !imgData) { shake($('#bcGroup')); $('#bcText').focus(); return; }
+      if (!pin) {
+        $('#bcPinWrap').style.display = '';
+        shake($('#bcPin').closest('.group')); $('#bcPin').focus(); return;
+      }
 
+      const finalText = text || '刚刚实拍，此刻雪山清晰可见';
+      const inf = inferFromText(finalText);
       const btn = $('#bcGo');
       btn.textContent = '同步中…'; btn.disabled = true;
-      store.set('postBy', by);
 
       try {
         await X.pushCloud({
           action: 'spot_report',
           pin,
-          spotIds: [...selIds],
-          level: state.level,
-          alpenglow: state.alpenglow,
-          text, tip, by,
-          img: state.img
+          spotIds: [spotId],
+          level: inf.level,
+          alpenglow: inf.alpenglow,
+          text: finalText,
+          tip: '',
+          by: store.get('postBy', '新都桥站长 · 现场实拍'),
+          img: imgData
         });
         store.set('adminPin', pin);
+        const curName = spots.find((x) => x.id === spotId)?.name.split(/[·（(]/)[0] || '垭口';
         closeSheet();
         onPosted && onPosted();
-        setTimeout(() => island('全网实况已同步', `已广播 ${selIds.size} 个垭口 · 所有游客即刻可见`), 220);
+        setTimeout(() => island('实况已全网同步', `${curName} · ${finalText.slice(0, 18)}`), 220);
       } catch (err) {
-        btn.textContent = '同步全网'; btn.disabled = false;
+        btn.textContent = '发布'; btn.disabled = false;
+        $('#bcPinWrap').style.display = '';
         shake($('#bcPin').closest('.group'));
-        island('同步未通过', err.message || '请检查站长口令', 'warn');
+        island('同步失败', err.message || '口令有误（默认 0836）', 'warn');
       }
     };
   }
