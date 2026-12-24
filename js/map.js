@@ -283,24 +283,21 @@
       </div>
       <div data-role="preview"></div>`;
 
+    const gisUrl = (layer) => {
+      if (/pages\.dev$/i.test(location.hostname)) return `${location.origin}/api/gis/${layer}/{z}/{y}/{x}`;
+      const svc = layer === 'sat' ? 'World_Imagery' : layer === 'labels' ? 'Reference/World_Boundaries_and_Places' : 'World_Topo_Map';
+      return `https://server.arcgisonline.com/ArcGIS/rest/services/${svc}/MapServer/tile/{z}/{y}/{x}`;
+    };
+
     const applyTileLayer = () => {
       if (!st.map) return;
       if (st.tileLayer) st.map.removeLayer(st.tileLayer);
       if (st.labelLayer) { st.map.removeLayer(st.labelLayer); st.labelLayer = null; }
       if (st.tileStyle === 'topo') {
-        st.tileLayer = L.tileLayer(
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-          { maxZoom: 17, minZoom: 8, crossOrigin: true }
-        ).addTo(st.map);
+        st.tileLayer = L.tileLayer(gisUrl('topo'), { maxNativeZoom: 13, maxZoom: 17, minZoom: 8, crossOrigin: true }).addTo(st.map);
       } else {
-        st.tileLayer = L.tileLayer(
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-          { maxZoom: 17, minZoom: 8, crossOrigin: true }
-        ).addTo(st.map);
-        st.labelLayer = L.tileLayer(
-          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-          { maxZoom: 17, minZoom: 8, crossOrigin: true, opacity: 0.9 }
-        ).addTo(st.map);
+        st.tileLayer = L.tileLayer(gisUrl('sat'), { maxNativeZoom: 16, maxZoom: 17, minZoom: 8, crossOrigin: true }).addTo(st.map);
+        st.labelLayer = L.tileLayer(gisUrl('labels'), { maxNativeZoom: 13, maxZoom: 17, minZoom: 8, crossOrigin: true, opacity: 0.9 }).addTo(st.map);
       }
       const txt = $('[data-role="layerTxt"]', host);
       if (txt) txt.textContent = st.tileStyle === 'topo' ? '卫星' : '地形';

@@ -48,7 +48,7 @@
 
   const st = {
     filter: 'all',
-    tileStyle: 'topo', // topo | sat
+    tileStyle: 'sat', // sat（3D 高清实景雪山默认）| topo（地形等高线，原生封顶 z=13 绝无灰块）
     is3D: true,
     showRoute: true,
     showNearby: false,
@@ -83,8 +83,20 @@
     return PEAKS[SPOT_TARGET_PEAK[s.id] || (s.lat > 30.26 ? 'yala' : 'gongga')];
   }
 
+  const useEdgeProxy = () => /pages\.dev$/i.test(location.hostname);
+
+  function gisTileUrl(layer) {
+    if (useEdgeProxy()) return `${location.origin}/api/gis/${layer}/{z}/{y}/{x}`;
+    const svc = layer === 'sat'
+      ? 'World_Imagery'
+      : layer === 'labels'
+        ? 'Reference/World_Boundaries_and_Places'
+        : 'World_Topo_Map';
+    return `https://server.arcgisonline.com/ArcGIS/rest/services/${svc}/MapServer/tile/{z}/{y}/{x}`;
+  }
+
   function demTileUrl() {
-    return location.protocol.startsWith('http')
+    return useEdgeProxy()
       ? `${location.origin}/api/dem/{z}/{x}/{y}.png`
       : 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
   }
@@ -95,18 +107,18 @@
       sources: {
         'arcgis-topo': {
           type: 'raster',
-          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'],
-          tileSize: 256, maxzoom: 17
+          tiles: [gisTileUrl('topo')],
+          tileSize: 256, maxzoom: 13
         },
         'arcgis-sat': {
           type: 'raster',
-          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-          tileSize: 256, maxzoom: 17
+          tiles: [gisTileUrl('sat')],
+          tileSize: 256, maxzoom: 16
         },
         'arcgis-labels': {
           type: 'raster',
-          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
-          tileSize: 256, maxzoom: 17
+          tiles: [gisTileUrl('labels')],
+          tileSize: 256, maxzoom: 13
         },
         'terrain-dem': {
           type: 'raster-dem',
@@ -128,9 +140,9 @@
         'fog-ground-blend': 0.35
       },
       layers: [
-        { id: 'lyr-topo', type: 'raster', source: 'arcgis-topo', layout: { visibility: 'visible' } },
-        { id: 'lyr-sat', type: 'raster', source: 'arcgis-sat', layout: { visibility: 'none' } },
-        { id: 'lyr-labels', type: 'raster', source: 'arcgis-labels', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.9 } },
+        { id: 'lyr-topo', type: 'raster', source: 'arcgis-topo', layout: { visibility: 'none' } },
+        { id: 'lyr-sat', type: 'raster', source: 'arcgis-sat', layout: { visibility: 'visible' } },
+        { id: 'lyr-labels', type: 'raster', source: 'arcgis-labels', layout: { visibility: 'visible' }, paint: { 'raster-opacity': 0.9 } },
         // 真实公路蓝线（深蓝外框 + 亮蓝路芯）
         {
           id: 'lyr-road-casing', type: 'line', source: 'road-route',
@@ -187,7 +199,8 @@
     } else if (typeof L !== 'undefined') {
       // 无 WebGL 老设备无感降级 2D Leaflet ArcGIS
       st.map = L.map('spotsGisCanvas', { center: [30.18, 101.52], zoom: 10.5, zoomControl: false, attributionControl: false });
-      st.lfLayers.tile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17 }).addTo(st.map);
+      st.lfLayers.tile = L.tileLayer(gisTileUrl('sat'), { maxNativeZoom: 16, maxZoom: 17, crossOrigin: true }).addTo(st.map);
+      st.lfLayers.labels = L.tileLayer(gisTileUrl('labels'), { maxNativeZoom: 13, maxZoom: 17, crossOrigin: true, opacity: 0.9 }).addTo(st.map);
       st.lfLayers.route = L.layerGroup().addTo(st.map);
       st.lfLayers.markers = L.layerGroup().addTo(st.map);
       st.mapReady = true;
@@ -208,12 +221,17 @@
 
   function applyLayers() {
     if (!st.map || !st.mapReady) return;
+    const isSat = st.tileStyle === 'sat';
     if (st.use3D) {
-      const isSat = st.tileStyle === 'sat';
       st.map.setLayoutProperty('lyr-topo', 'visibility', isSat ? 'none' : 'visible');
       st.map.setLayoutProperty('lyr-sat', 'visibility', isSat ? 'visible' : 'none');
       st.map.setLayoutProperty('lyr-labels', 'visibility', isSat ? 'visible' : 'none');
       st.map.setTerrain(st.is3D ? { source: 'terrain-dem', exaggeration: 1.55 } : null);
+    } else if (typeof L !== 'undefined') {
+      if (st.lfLayers.tile) st.map.removeLayer(st.lfLayers.tile);
+      if (st.lfLayers.labels) { st.map.removeLayer(st.lfLayers.labels); st.lfLayers.labels = null; }
+      st.lfLayers.tile = L.tileLayer(gisTileUrl(isSat ? 'sat' : 'topo'), { maxNativeZoom: isSat ? 16 : 13, maxZoom: 17, crossOrigin: true }).addTo(st.map);
+      if (isSat) st.lfLayers.labels = L.tileLayer(gisTileUrl('labels'), { maxNativeZoom: 13, maxZoom: 17, crossOrigin: true, opacity: 0.9 }).addTo(st.map);
     }
     const lbl = $('#sgLayerTxt');
     if (lbl) lbl.textContent = st.tileStyle === 'topo' ? '卫星' : '地形';
@@ -230,8 +248,8 @@
       const b = st.is3D ? Math.round(bearingDeg(s.lat, s.lng, pk.lat, pk.lng) * 0.45) : 0;
       const opts = {
         center: [s.lng, s.lat],
-        zoom: st.is3D ? 12.6 : 13.4,
-        pitch: st.is3D ? 60 : 0,
+        zoom: st.is3D ? 12.2 : 12.8,
+        pitch: st.is3D ? 58 : 0,
         bearing: b,
         padding: { top: 96, bottom: 230, left: 20, right: 20 }
       };

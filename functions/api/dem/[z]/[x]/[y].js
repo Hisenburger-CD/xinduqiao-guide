@@ -9,7 +9,7 @@ export async function onRequestGet({ params }) {
     return new Response('Bad DEM tile coords', { status: 400 });
   }
   const upstream = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
-  const r = await fetch(upstream);
+  const r = await fetch(upstream, { cf: { cacheTtl: 2592000, cacheEverything: true } });
   if (!r.ok) return new Response('DEM tile unavailable', { status: r.status });
   return new Response(r.body, {
     status: 200,

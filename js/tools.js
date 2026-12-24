@@ -251,14 +251,18 @@
   // 计算川西核心区域（折多山–新都桥–甲根坝–塔公–姑弄村）z=10..11 真实 ArcGIS 地形 & 3D DEM 瓦片列表
   function getOfflineTileUrls() {
     const urls = [];
+    const proxy = /pages\.dev$/i.test(location.hostname);
+    const gis = (layer, z, y, x) => proxy
+      ? `${location.origin}/api/gis/${layer}/${z}/${y}/${x}`
+      : `https://server.arcgisonline.com/ArcGIS/rest/services/${layer === 'sat' ? 'World_Imagery' : 'World_Topo_Map'}/MapServer/tile/${z}/${y}/${x}`;
     // z=10 (x:800..801, y:421..422) & z=11 (x:1600..1602, y:842..845) — 精准覆盖全川西核心环线！
     for (let x = 800; x <= 801; x++) for (let y = 421; y <= 422; y++) {
-      urls.push(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/10/${y}/${x}`);
-      if (location.protocol.startsWith('http')) urls.push(`${location.origin}/api/dem/10/${x}/${y}.png`);
+      urls.push(gis('sat', 10, y, x), gis('topo', 10, y, x));
+      if (proxy) urls.push(`${location.origin}/api/dem/10/${x}/${y}.png`);
     }
     for (let x = 1600; x <= 1602; x++) for (let y = 842; y <= 845; y++) {
-      urls.push(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/11/${y}/${x}`);
-      if (location.protocol.startsWith('http')) urls.push(`${location.origin}/api/dem/11/${x}/${y}.png`);
+      urls.push(gis('sat', 11, y, x), gis('topo', 11, y, x));
+      if (proxy) urls.push(`${location.origin}/api/dem/11/${x}/${y}.png`);
     }
     return urls;
   }
@@ -353,7 +357,7 @@
       const urls = getOfflineTileUrls();
       let ok = 0, done = 0;
       try {
-        const tileCache = await caches.open('xdq-gis-tiles-v1');
+        const tileCache = await caches.open('xdq-gis-tiles-v2');
         // 同时确保本地实拍图进缓存
         const imgUrls = [...new Set([
           ...X.getSpots().flatMap((s) => [s.img, ...(s.images || [])]),
@@ -389,7 +393,7 @@
     };
 
     $('#btnClearPack').onclick = async () => {
-      if ('caches' in window) await caches.delete('xdq-gis-tiles-v1');
+      if ('caches' in window) await caches.delete('xdq-gis-tiles-v2');
       const ns = await inspectCacheStats();
       $('#offTileCnt').textContent = ns.tileCount;
       $('#offMb').textContent = ns.mb;
