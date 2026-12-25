@@ -264,24 +264,19 @@
 }
 .sg-fav-chip.on b { background: #C94A38; color: #fff; }
 
-/* 右侧 4 枚雪白陶瓷圆形操控钮（1:1 呼应参考图右上罗盘圆钮质感） */
+/* 右侧极简无字双陶瓷圆钮（仅定位 + 更多，3D/素雪默认生效不写废字） */
 .sg-tools {
-  position: absolute; right: 14px; top: calc(env(safe-area-inset-top) + 106px); z-index: 420;
+  position: absolute; right: 14px; top: calc(env(safe-area-inset-top) + 108px); z-index: 420;
   display: flex; flex-direction: column; gap: 8px;
 }
 .sg-orb-btn {
-  width: 42px; height: 42px; border-radius: 50%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center;
   background: linear-gradient(180deg, rgba(255, 255, 255, .95) 0%, rgba(243, 242, 237, .92) 100%);
   color: #1A211D; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   box-shadow: 0 4px 12px rgba(24, 34, 28, .11), 0 1px 2px rgba(24, 34, 28, .05), inset 0 1px 1px #FFFFFF;
-  font-size: 8.5px; font-weight: 600; letter-spacing: -.01em;
 }
-.sg-orb-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.sg-orb-btn.on {
-  background: linear-gradient(180deg, #28342C 0%, #17201B 100%); color: #F7F7F4;
-  box-shadow: 0 6px 14px rgba(18, 28, 22, .25), inset 0 1px .5px rgba(255, 255, 255, .18);
-}
+.sg-orb-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 瑞士洁白极简地图气泡标点（含实拍小圆图 + 收藏推荐序号） */
 .alp-pin { display: flex; flex-direction: column; align-items: center; cursor: pointer; }

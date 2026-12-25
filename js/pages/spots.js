@@ -348,10 +348,6 @@
       if (st.lfLayers.tile) st.map.removeLayer(st.lfLayers.tile);
       st.lfLayers.tile = L.tileLayer(gisTileUrl(isSat ? 'sat' : 'topo'), { maxNativeZoom: isSat ? 16 : 13, maxZoom: 17, crossOrigin: true }).addTo(st.map);
     }
-    const lbl = $('#sgLayerTxt');
-    if (lbl) lbl.textContent = isSat ? '素雪' : '卫星';
-    const pl = $('#sgPitchTxt');
-    if (pl) pl.textContent = st.is3D ? '3D' : '2D';
     $('#spotsGisCanvas')?.classList.toggle('sat-mode', isSat);
   }
 
@@ -863,43 +859,29 @@
     $('#sgTools').addEventListener('click', (e) => {
       const b = e.target.closest('[data-sg]'); if (!b) return;
       const act = b.dataset.sg;
-      if (act === 'pitch') {
-        st.is3D = !st.is3D;
-        b.classList.toggle('on', st.is3D);
-        applyLayers();
-        const cur = getFiltered().find((x) => x.id === st.activeId);
-        if (cur) flyToSpot(cur);
-        haptic(6);
-      } else if (act === 'layer') {
-        st.tileStyle = st.tileStyle === 'relief' ? 'sat' : 'relief';
-        b.classList.toggle('on', st.tileStyle === 'sat');
-        applyLayers();
+      if (act === 'locate') {
         haptic(5);
-      } else if (act === 'compass') {
-        X.Tools && X.Tools.openCompass();
-        haptic(5);
+        X.Map.openLocationPicker(() => {
+          if (st.filter === 'fav') st.activeId = null;
+          render(true);
+        });
       } else if (act === 'more') {
-        const loc = X.Map.getUserLoc();
         haptic(5);
-        X.UI.actionSheet('3D 地图工具', [
+        X.UI.actionSheet('地图设置', [
           {
-            text: st.showNearby ? '隐藏周边咖啡与民宿' : '叠显周边免排队咖啡与民宿',
-            fn: () => {
-              st.showNearby = !st.showNearby;
-              renderNearbyShops3D();
-              X.UI.island(st.showNearby ? '已叠显周边吃住逛' : '已隐藏周边店铺');
-            }
+            text: st.tileStyle === 'relief' ? '切换高清实景卫星图' : '切回极简素雪地形',
+            fn: () => { st.tileStyle = st.tileStyle === 'relief' ? 'sat' : 'relief'; applyLayers(); }
           },
           {
-            text: st.showRoute ? '隐藏驾车公路线与视线光束' : '显示驾车公路线与视线光束',
-            fn: () => {
-              st.showRoute = !st.showRoute;
-              const cur = getFiltered().find((x) => x.id === st.activeId);
-              drawRouteAndSightline(cur);
-            }
+            text: st.is3D ? '切换 2D 平面视图' : '恢复 3D 立体视图',
+            fn: () => { st.is3D = !st.is3D; applyLayers(); const cur = getFiltered().find((x) => x.id === st.activeId); if (cur) flyToSpot(cur); }
           },
-          { text: `切换出发定位（当前：${loc?.label || '新都桥镇'}）`, fn: () => X.Map.openLocationPicker(() => { if (st.filter === 'fav') st.activeId = null; render(true); }) },
-          { text: '全览川西群峰', fn: () => fitAll() },
+          { text: '实景指山罗盘（识别贡嘎 / 雅拉）', fn: () => X.Tools && X.Tools.openCompass() },
+          {
+            text: st.showNearby ? '隐藏周边吃住逛' : '在地图显示周边吃住逛',
+            fn: () => { st.showNearby = !st.showNearby; renderNearbyShops3D(); }
+          },
+          { text: '全览全部点位', fn: () => fitAll() },
           { text: '上传新机位（自动读照片 GPS）', fn: () => X.UI.openAddSpotSheet(() => { render(true); X.Live.renderAll(); }) }
         ]);
       }

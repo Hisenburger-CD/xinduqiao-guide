@@ -103,27 +103,13 @@
       </div>
     </div>
 
-    <!-- 右侧 3 枚雪白陶瓷圆形操控钮（素雪/卫星、3D/2D、更多工具含指山罗盘） -->
+    <!-- 右侧极简无字双圆钮（仅留 定位 + 更多，3D/素雪默认开启，专业工具静默收进更多） -->
     <div class="sg-tools" id="sgTools">
-      <button class="sg-orb-btn on pressable" data-sg="pitch" title="切换 3D 立体雪山 / 2D 俯视">
-        <svg viewBox="0 0 24 24"><path d="M3.5 17.5 11.5 6l4.6 7.4 2.4-3.4 2 7.5z"/></svg>
-        <span id="sgPitchTxt">3D</span>
+      <button class="sg-orb-btn pressable" data-sg="locate" aria-label="我的位置" title="定位 / 切换当前位置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3"/></svg>
       </button>
-      <button class="sg-orb-btn pressable" data-sg="layer" title="切换 素雪 3D 浮雕 / 高清卫星雪山">
-        <svg viewBox="0 0 24 24"><path d="M12 4 3.5 8.8 12 13.5l8.5-4.7zM3.5 13.4 12 18l8.5-4.6"/></svg>
-        <span id="sgLayerTxt">卫星</span>
-      </button>
-      <button class="sg-orb-btn pressable" data-sg="compass" title="实景指山罗盘（贡嘎 / 雅拉）">
-        <svg viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.4" fill="none" opacity=".55"/>
-          <path d="M12 6.8 14 12 12 11.2 10 12z" fill="#C94A38" stroke="none"/>
-          <path d="M12 17.2 10 12 12 12.8 14 12z" fill="currentColor" stroke="none" opacity=".75"/>
-        </svg>
-        <span>指山</span>
-      </button>
-      <button class="sg-orb-btn pressable" data-sg="more" title="定位 · 周边吃住 · 路线 · 全览 · 传机位">
-        <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
-        <span>更多</span>
+      <button class="sg-orb-btn pressable" data-sg="more" aria-label="更多" title="图层 · 指山 · 传机位">
+        <svg viewBox="0 0 24 24"><circle cx="6.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="17.5" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
       </button>
     </div>
 
