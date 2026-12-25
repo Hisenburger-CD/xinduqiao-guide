@@ -48,12 +48,21 @@
       return !!(window.maplibregl && (c.getContext('webgl2') || c.getContext('webgl')));
     } catch (e) { return false; }
   }
-  function cleanShort(name, maxLen = 7) {
-    const base = String(name || '').split(/[·（(]/)[0].trim()
-      .replace(/观景台|藏式设计民宿|野奢观景居|全景咖啡酒廊|高原牦牛肉汤锅|隐世酒店/g, (m) => ({
-        '观景台': '', '藏式设计民宿': '民宿', '野奢观景居': '观景居', '全景咖啡酒廊': '全景咖', '高原牦牛肉汤锅': '牦牛汤锅', '隐世酒店': '隐世'
+  function cleanShort(name, maxLen = 4) {
+    const base = String(name || '').split(/[·（(&]/)[0].trim()
+      .replace(/观景台|藏式设计民宿|野奢观景居|全景咖啡酒廊|高原牦牛肉汤锅|隐世酒店|野生雪山垭口|垭口|360°/g, (m) => ({
+        '观景台': '', '藏式设计民宿': '民宿', '野奢观景居': '观景居', '全景咖啡酒廊': '全景咖',
+        '高原牦牛肉汤锅': '牦牛锅', '隐世酒店': '隐世', '野生雪山垭口': '', '垭口': '', '360°': ''
       }[m] ?? m))
       .replace(/\s*咖啡$/, '')
+      .replace(/^八郎生都村$/, '八郎生都')
+      .replace(/^甲根坝冷杉林$/, '甲根坝林')
+      .replace(/^新都桥国网.*$/, '镇超充')
+      .replace(/^塔公镇特来电.*$/, '塔公快充')
+      .replace(/^新都桥中石油.*$/, '镇中石油')
+      .replace(/^甲根坝中石化.*$/, '甲根坝油')
+      .replace(/^新都桥中心卫生院.*$/, '镇卫生院')
+      .replace(/^318 氧气.*$/, '318氧气')
       .trim();
     return base.length > maxLen ? base.slice(0, maxLen) : base;
   }
@@ -70,8 +79,10 @@
     map: null,
     mapReady: false,
     mlMarkers: [],
+    mlPinMeta: [],
     mlNearbyMarkers: [],
     mlPeakMarkers: [],
+    mlZoneMeta: [],
     lfLayers: {},
     routeSeq: 0,
     suppressScroll: false,
@@ -93,7 +104,7 @@
         return {
           waitMin: 0, code: 'ok',
           label: isStay ? (lv.label || '今日有房') : `免排队 · 0分钟（${lv.short || '随到随坐'}）`,
-          badge: isStay ? (lv.short || '今日有房') : '免排队'
+          badge: isStay ? (lv.short || '有房') : '免排'
         };
       }
       if (lv.code === 'warn') {
@@ -102,29 +113,29 @@
         return {
           waitMin: isStay ? 4 : w, code: 'warn',
           label: isStay ? (lv.label || '房态紧张') : `排队约 ${w} 分钟 · ${lv.short || '少量排队'}`,
-          badge: isStay ? (lv.short || '仅剩1间') : `排队约${w}分`
+          badge: isStay ? (lv.short || '剩1间') : `约${w}分`
         };
       }
       const w = parsedMin || 25;
       return {
         waitMin: w, code: 'full',
         label: parsedMin ? `排队约 ${w} 分钟 · 高峰较满` : (lv.label || '当前排队较久 / 满房'),
-        badge: parsedMin ? `排队约${w}分` : (lv.short || '较满')
+        badge: parsedMin ? `约${w}分` : (lv.short || '较满')
       };
     }
 
     const crowd = item.crowd || '';
     const carMatch = crowd.match(/(\d+)\s*车/);
     const parsedMin = carMatch ? Math.max(5, Math.round(+carMatch[1] * 1.2)) : 0;
-    if (item.level === 'bad') return { waitMin: 30, code: 'full', label: '暗冰/易缓行 · 谨慎前往', badge: '易缓行' };
-    if (/排队|缓行/.test(crowd)) {
+    if (item.level === 'bad') return { waitMin: 30, code: 'full', label: '暗冰/易缓行 · 谨慎前往', badge: '缓行' };
+    if (!/免排/.test(crowd) && /排队|缓行/.test(crowd)) {
       const w = parsedMin || 12;
-      return { waitMin: w, code: 'warn', label: `排队约 ${w} 分钟（${crowd}）`, badge: `排队约${w}分` };
+      return { waitMin: w, code: 'warn', label: `排队约 ${w} 分钟（${crowd}）`, badge: `约${w}分` };
     }
     return {
       waitMin: 0, code: 'ok',
       label: item.alpenglow ? '免排队 · 日照金山正爆发' : `免排队 · ${crowd || '随到随拍'}`,
-      badge: item.alpenglow ? '免排·金山' : '免排队'
+      badge: item.alpenglow ? '金山·免排' : '免排'
     };
   }
 
@@ -356,6 +367,8 @@
           collapseDrawer();
         }
       });
+      st.map.on('moveend', () => declutterPins3D());
+      st.map.on('zoomend', () => declutterPins3D());
     } else if (typeof L !== 'undefined') {
       st.map = L.map('spotsGisCanvas', { center: [30.18, 101.52], zoom: 10.5, zoomControl: false, attributionControl: false });
       st.lfLayers.tile = L.tileLayer(gisTileUrl('topo'), { maxNativeZoom: 13, maxZoom: 17, crossOrigin: true }).addTo(st.map);
@@ -369,6 +382,7 @@
   function addPeakMarkers3D() {
     st.mlPeakMarkers.forEach((m) => m.remove());
     st.mlPeakMarkers = [];
+    st.mlZoneMeta = [];
     // 1. 两大主峰雪山坐标地标
     Object.values(PEAKS).forEach((pk) => {
       const el = document.createElement('div');
@@ -376,12 +390,59 @@
       el.innerHTML = `<svg viewBox="0 0 16 16"><path d="M2.2 12.6 8 3.2l5.8 9.4z"/></svg><span>${pk.name} ${pk.alt}</span>`;
       st.mlPeakMarkers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([pk.lng, pk.lat]).addTo(st.map));
     });
-    // 2. 迪士尼分区式中文片区地标（新都桥镇 / 塔公草原 / 姑弄村 / 甲根坝 / 折多山），让整张川西地图一眼看懂方位与国道！
+    // 2. 迪士尼分区式中文片区地标（与点位发生视觉重叠时自动隐藏避让，绝不叠字）
     (X.ROUTE || []).forEach((z) => {
       const el = document.createElement('div');
       el.className = 'alp-zone-tag';
       el.innerHTML = `<b>${esc(z.name)}</b><em>${esc(z.road)}</em>`;
-      st.mlPeakMarkers.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([z.lng, z.lat]).addTo(st.map));
+      const m = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([z.lng, z.lat]).addTo(st.map);
+      st.mlPeakMarkers.push(m);
+      st.mlZoneMeta.push({ el, lng: z.lng, lat: z.lat });
+    });
+  }
+
+  function declutterPins3D() {
+    if (!st.use3D || !st.map || !st.mapReady) return;
+    const cvs = $('#spotsGisCanvas');
+    const W = cvs?.clientWidth || 390, H = cvs?.clientHeight || 844;
+    const padTop = 104, padBot = st.drawerMode === 'collapsed' ? 128 : 254;
+    const placed = [];
+    const hit = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+    const candidates = [
+      [0, 0], [0, -34], [52, -8], [-52, -8], [0, 32],
+      [62, -34], [-62, -34], [62, 22], [-62, 22], [0, -68], [0, 64]
+    ];
+
+    const sorted = [...st.mlPinMeta].sort((a, b) => (b.active ? 1 : 0) - (a.active ? 1 : 0) || a.lat - b.lat);
+    sorted.forEach((p) => {
+      const pt = st.map.project([p.lng, p.lat]);
+      const bw = Math.max(66, p.body.offsetWidth || 72) + 6;
+      const bh = Math.max(28, p.body.offsetHeight || 30) + 5;
+      let chosen = [0, 0];
+      for (const [dx, dy] of candidates) {
+        const cx = pt.x + dx;
+        const by = pt.y + dy;
+        const box = { x1: cx - bw / 2, x2: cx + bw / 2, y1: by - bh, y2: by };
+        if (box.x1 < 6 || box.x2 > W - 6 || box.y1 < padTop || box.y2 > H - padBot) continue;
+        if (!placed.some((o) => hit(box, o))) {
+          chosen = [dx, dy];
+          placed.push(box);
+          break;
+        }
+      }
+      if (!placed.length || (chosen[0] === 0 && chosen[1] === 0)) {
+        const box = { x1: pt.x - bw / 2, x2: pt.x + bw / 2, y1: pt.y - bh, y2: pt.y };
+        if (!placed.some((o) => hit(box, o))) placed.push(box);
+      }
+      p.body.style.transform = (chosen[0] || chosen[1]) ? `translate(${chosen[0]}px, ${chosen[1]}px)` : '';
+      p.el.classList.toggle('shifted', Math.abs(chosen[0]) > 10 || Math.abs(chosen[1]) > 10);
+    });
+
+    st.mlZoneMeta.forEach((z) => {
+      const pt = st.map.project([z.lng, z.lat]);
+      const box = { x1: pt.x - 42, x2: pt.x + 42, y1: pt.y - 12, y2: pt.y + 12 };
+      const collide = placed.some((o) => hit(box, o));
+      z.el.style.opacity = collide ? '0' : '1';
     });
   }
 
@@ -437,8 +498,8 @@
         bounds.extend([me.lng, me.lat]);
       }
       st.map.fitBounds(bounds, {
-        padding: { top: 118, bottom: padBottom, left: 42, right: 52 },
-        pitch: st.is3D ? 44 : 0,
+        padding: { top: 112, bottom: padBottom, left: 38, right: 44 },
+        pitch: st.is3D ? 30 : 0,
         bearing: 0,
         maxZoom: 12.6,
         duration: instant ? 0 : 820
@@ -498,44 +559,51 @@
     }
   }
 
-  // 瑞士雪白陶瓷双行紧凑标点（地图小图标内直接用小字展示实时排队 / 房态 / 补给状态）
+  // 瑞士雪白陶瓷双行紧凑标点（地图小图标内直接用小字展示实时排队 / 房态 / 补给状态，支持自动防重叠避让）
   function makeAlpinePin(s, active) {
     if (s.kind === 'supply') {
-      const short = cleanShort(s.name, 6);
+      const short = cleanShort(s.name, 4);
+      const badgeShort = String(s.badge || s.kindLabel || '').replace(/\s+/g, '').replace(/免费借·.*/, '免费借');
       const tone = s.supKind === 'med' ? 'full' : 'ok';
       const el = document.createElement('div');
       el.className = `alp-pin ${active ? 'on' : ''} st-${tone} sup-${s.supKind}`;
       el.innerHTML = `
-        <div class="alp-pin-pill">
-          <span class="alp-sup-ico ${s.supKind}">${SUP_SVG[s.supKind] || SUP_SVG.ev}</span>
-          <span class="alp-pin-txt">
-            <b>${esc(short)}</b>
-            <em class="alp-pin-q"><i></i>${esc(s.badge || s.kindLabel)}</em>
-          </span>
+        <div class="alp-pin-body">
+          <div class="alp-pin-pill">
+            <span class="alp-sup-ico ${s.supKind}">${SUP_SVG[s.supKind] || SUP_SVG.ev}</span>
+            <span class="alp-pin-txt">
+              <b>${esc(short)}</b>
+              <em class="alp-pin-q"><i></i>${esc(badgeShort)}</em>
+            </span>
+          </div>
+          <span class="alp-pin-stem"></span>
         </div>
-        <span class="alp-pin-stem"></span>`;
+        <span class="alp-pin-anchor"></span>`;
       return el;
     }
 
     const wait = s.wait || getWaitInfo(s);
     const tone = s.alpenglow && wait.code === 'ok' ? 'gold' : wait.code;
-    const short = cleanShort(s.name, 6);
+    const short = cleanShort(s.name, 4);
     const inFav = st.filter === 'fav';
-    const queueTxt = wait.badge || (s.kind === 'shop' ? (s.live?.short || '营业') : '免排队');
+    const queueTxt = wait.badge || (s.kind === 'shop' ? (s.live?.short || '营业') : '免排');
 
     const el = document.createElement('div');
     el.className = `alp-pin ${active ? 'on' : ''} st-${tone}`;
     el.innerHTML = `
-      <div class="alp-pin-pill">
-        <span class="alp-pin-av" style="background-image:url('${s.img}')">
-          ${inFav && s.rank ? `<i class="alp-pin-rank ${s.recTone || ''}">${s.rank}</i>` : ''}
-        </span>
-        <span class="alp-pin-txt">
-          <b>${esc(short)}</b>
-          <em class="alp-pin-q"><i></i>${esc(queueTxt)}</em>
-        </span>
+      <div class="alp-pin-body">
+        <div class="alp-pin-pill">
+          <span class="alp-pin-av" style="background-image:url('${s.img}')">
+            ${inFav && s.rank ? `<i class="alp-pin-rank ${s.recTone || ''}">${s.rank}</i>` : ''}
+          </span>
+          <span class="alp-pin-txt">
+            <b>${esc(short)}</b>
+            <em class="alp-pin-q"><i></i>${esc(queueTxt)}</em>
+          </span>
+        </div>
+        <span class="alp-pin-stem"></span>
       </div>
-      <span class="alp-pin-stem"></span>`;
+      <span class="alp-pin-anchor"></span>`;
     return el;
   }
 
@@ -572,6 +640,7 @@
     if (st.use3D) {
       st.mlMarkers.forEach((m) => m.remove());
       st.mlMarkers = [];
+      st.mlPinMeta = [];
 
       if (me) {
         const meEl = document.createElement('div');
@@ -590,9 +659,13 @@
           if (st.drawerMode === 'card' && st.activeId === s.id) { openItemDetail(s); return; }
           selectSpot(s.id, { scrollCard: true, fly: true, openCard: true });
         };
-        st.mlMarkers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([s.lng, s.lat]).addTo(st.map));
+        const m = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([s.lng, s.lat]).addTo(st.map);
+        st.mlMarkers.push(m);
+        const body = el.querySelector('.alp-pin-body');
+        if (body) st.mlPinMeta.push({ el, body, lng: s.lng, lat: s.lat, active });
       });
       renderNearbyShops3D();
+      requestAnimationFrame(() => declutterPins3D());
     } else if (st.lfLayers.markers) {
       st.lfLayers.markers.clearLayers();
       list.forEach((s) => {
