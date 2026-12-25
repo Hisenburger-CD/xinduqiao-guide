@@ -219,7 +219,7 @@
       <path d="${area}" fill="url(#ag)"/>
       <path d="${line}" fill="none" stroke="#1C2620" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
       ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#FFFFFF" stroke="${R[i].status === 'warn' ? '#C94A38' : '#1C2620'}" stroke-width="2.2"/>
-        <text class="t-alt" x="${p[0]}" y="${p[1] - 9}" text-anchor="middle">${R[i].alt}m</text>
+        <text class="t-alt" x="${p[0]}" y="${p[1] - 11}" text-anchor="middle" style="paint-order:stroke;stroke:#FFFFFF;stroke-width:3.5px;stroke-linejoin:round">${R[i].alt}m</text>
         <text class="t-name" x="${p[0]}" y="${H - 6}" text-anchor="middle">${esc(R[i].name)}</text>`).join('')}
     </svg>`;
 

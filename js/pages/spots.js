@@ -1097,6 +1097,7 @@
   function openSupplyMap(targetId) {
     st.filter = 'supply';
     $$('#spotFilterRow button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'supply'));
+    $('#spotFilterRow button[data-f="supply"]')?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     setExpanded(false);
     st.activeId = targetId || null;
     X.goTab('spots');
