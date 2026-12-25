@@ -19,6 +19,12 @@
   };
 
   const PLAY_SVG = '<svg viewBox="0 0 12 12"><path d="M3 2.2 10 6 3 9.8z" fill="currentColor"/></svg>';
+  const SUP_SVG = {
+    ev:  '<svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5h6.2L9.8 22l9.7-11.5h-6.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+    gas: '<svg viewBox="0 0 24 24"><path d="M5 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M4 20h12M8 8h4M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0v-6l-2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    med: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    wc:  '<svg viewBox="0 0 24 24"><path d="M12 3.5c3.8 4.8 6 8.2 6 11a6 6 0 1 1-12 0c0-2.8 2.2-6.2 6-11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+  };
 
   function bearingDeg(lat1, lng1, lat2, lng2) {
     const r = Math.PI / 180, dL = (lng2 - lng1) * r;
@@ -135,12 +141,25 @@
       return { roadLevel: 'warn', roadTag: '碎石坡 · 建议SUV', segs: ['frost', 'ok', 'ok', 'warn'] };
     }
     const statusTxt = r?.statusText === '晴 · 视野佳' ? '畅通' : (r?.statusText || '畅通');
+    const shortRoad = roadName.replace(/南$/, '');
     const wait = getWaitInfo(item);
     return {
       roadLevel: 'ok',
-      roadTag: `${roadName} ${statusTxt}`,
+      roadTag: `${shortRoad} ${statusTxt.replace(/^路况/, '')}`,
       segs: wait.code === 'full' ? ['frost', 'ok', 'ok', 'full'] : wait.code === 'warn' ? ['frost', 'ok', 'ok', 'warn'] : ['frost', 'ok', 'ok', 'stone']
     };
+  }
+
+  function buildSupplyItems() {
+    const me = X.Map?.getUserLoc ? X.Map.getUserLoc() : { lat: 30.04671, lng: 101.49180, label: '新都桥镇' };
+    return (X.SUPPLY || [])
+      .filter((u) => Number.isFinite(u.lat) && Number.isFinite(u.lng))
+      .map((u) => {
+        const km = X.Map.haversineKm(me.lat, me.lng, u.lat, u.lng);
+        const driveMin = Math.max(1, Math.round((km / 38) * 60));
+        return { ...u, kind: 'supply', supKind: u.kind || 'ev', km, driveMin };
+      })
+      .sort((a, b) => a.km - b.km);
   }
 
   function buildFavItems() {
@@ -199,6 +218,7 @@
 
   function getFiltered() {
     if (st.filter === 'fav') return buildFavItems();
+    if (st.filter === 'supply') return buildSupplyItems();
     return X.getSpots()
       .filter((s) => {
         if (st.filter === 'classic' || st.filter === 'niche' || st.filter === 'wild') return s.tier === st.filter;
@@ -208,6 +228,7 @@
   }
 
   function levelCode(s) {
+    if (s.kind === 'supply') return s.supKind === 'med' ? 'full' : 'ok';
     if (s.kind === 'shop') return s.live?.code || (s.open ? 'ok' : 'full');
     return s.level === 'good' ? 'ok' : s.level === 'ok' ? 'warn' : 'full';
   }
@@ -373,13 +394,14 @@
     if (!st.map || !s) return;
     if (st.use3D) {
       const pk = targetPeakOf(s);
+      const isPoi = s.kind === 'shop' || s.kind === 'supply';
       const b = st.is3D
-        ? (s.kind === 'shop' ? 14 : Math.round(bearingDeg(s.lat, s.lng, pk.lat, pk.lng) * 0.45))
+        ? (isPoi ? 14 : Math.round(bearingDeg(s.lat, s.lng, pk.lat, pk.lng) * 0.45))
         : 0;
       const opts = {
         center: [s.lng, s.lat],
-        zoom: st.is3D ? (s.kind === 'shop' ? 12.8 : 12.1) : 12.8,
-        pitch: st.is3D ? (s.kind === 'shop' ? 52 : 60) : 0,
+        zoom: st.is3D ? (isPoi ? 12.8 : 12.1) : 12.8,
+        pitch: st.is3D ? (isPoi ? 52 : 60) : 0,
         bearing: b,
         padding: { top: 108, bottom: 248, left: 20, right: 20 }
       };
@@ -462,8 +484,22 @@
     }
   }
 
-  // 瑞士雪白陶瓷语音气泡标点（含实景小圆缩略图 + 实时状态/排队时间 + 收藏序号）
+  // 瑞士雪白陶瓷语音气泡标点（支持 景点 / 收藏店铺 / 补给设施 三类统一高定气泡）
   function makeAlpinePin(s, active) {
+    if (s.kind === 'supply') {
+      const short = cleanShort(s.name, 7);
+      const el = document.createElement('div');
+      el.className = `alp-pin ${active ? 'on' : ''} sup-${s.supKind}`;
+      el.innerHTML = `
+        <div class="alp-pin-pill">
+          <span class="alp-sup-ico ${s.supKind}">${SUP_SVG[s.supKind] || SUP_SVG.ev}</span>
+          <b>${esc(short)}</b>
+          <em>${esc(s.badge || s.kindLabel)}</em>
+        </div>
+        <span class="alp-pin-stem"></span>`;
+      return el;
+    }
+
     const code = levelCode(s);
     const short = cleanShort(s.name, 7);
     const inFav = st.filter === 'fav';
@@ -495,7 +531,7 @@
   function renderNearbyShops3D() {
     st.mlNearbyMarkers.forEach((m) => m.remove());
     st.mlNearbyMarkers = [];
-    if (!st.use3D || !st.map || !st.showNearby || st.filter === 'fav') return;
+    if (!st.use3D || !st.map || !st.showNearby || st.filter === 'fav' || st.filter === 'supply') return;
     X.getShops().filter((sh) => sh.open && sh.lat && sh.lng).forEach((sh) => {
       const short = cleanShort(sh.name, 6);
       const code = sh.live?.code || 'ok';
@@ -509,6 +545,11 @@
 
   function openItemDetail(item) {
     if (!item) return;
+    if (item.kind === 'supply') {
+      if (item.shopId) X.UI.openShopDetail(item.shopId);
+      else X.UI.navTo(item.name, item.lng, item.lat);
+      return;
+    }
     if (item.kind === 'shop') X.UI.openShopDetail(item.id);
     else X.UI.openSpotDetail(item.id);
   }
@@ -573,6 +614,7 @@
     const favs = new Set(X.getFavs());
     const me = X.Map.getUserLoc();
     const inFav = st.filter === 'fav';
+    const inSup = st.filter === 'supply';
     syncFavCountBadge();
 
     const pillEl = $('#sgLivePill');
@@ -581,6 +623,9 @@
       const okAll = list.filter((x) => x.wait?.code === 'ok').length;
       pillEl.classList.add('tappable');
       pillEl.innerHTML = `<i class="sg-dot coral"></i><span>${esc(me?.label || '新都桥镇')} · ${okNear ? `周边推荐 ${okNear} 处` : `可去 ${okAll} 处`}</span><svg class="sg-chev" viewBox="0 0 16 16"><path d="M4.5 6.4 8 9.9l3.5-3.5"/></svg>`;
+    } else if (inSup) {
+      pillEl.classList.add('tappable');
+      pillEl.innerHTML = `<i class="sg-dot"></i><span>${esc(me?.label || '新都桥镇')} · 快充/加油/吸氧/净厕</span><svg class="sg-chev" viewBox="0 0 16 16"><path d="M4.5 6.4 8 9.9l3.5-3.5"/></svg>`;
     } else {
       const allSpots = X.getSpots();
       const goodCount = allSpots.filter((s) => s.level === 'good').length;
@@ -596,10 +641,59 @@
       $('#sgDrawerTitle').textContent = st.expanded
         ? `我的收藏（${list.length} 处 · 按位置/排队/路况排序）`
         : `按「${me?.label || '你'}」周边推荐（${list.length ? `${curIdx}/${list.length}` : '0'}）`;
+    } else if (inSup) {
+      $('#sgDrawerTitle').textContent = st.expanded
+        ? `川西刚需补给点（${list.length} 处 · 按距离排序）`
+        : `距「${me?.label || '你'}」最近补给（${curIdx}/${list.length}）· 充电/吸氧/净厕`;
     } else {
       $('#sgDrawerTitle').textContent = st.expanded
         ? `川西全部机位（${list.length} 处 · 按海拔排序）`
         : `横滑切换山头（${curIdx}/${list.length}）· 3D 镜头联动`;
+    }
+
+    if (inSup) {
+      wrap.innerHTML = list.map((u) => {
+        const active = u.id === st.activeId;
+        return `
+          <article class="sg-card ${active ? 'on' : ''}" data-sg-card="${u.id}">
+            <div class="sg-card-top">
+              <div class="sg-sup-box ${u.supKind}">
+                ${SUP_SVG[u.supKind] || SUP_SVG.ev}
+                <span>${esc(u.kindLabel)}</span>
+              </div>
+              <div class="sg-card-info">
+                <div class="sg-card-head">
+                  <b>${esc(u.name)}</b>
+                </div>
+                <div class="k-prev-status ${u.supKind === 'med' ? 'full' : 'ok'}">
+                  <i></i><span>${esc(u.badge)}</span>
+                </div>
+                <div class="sg-card-meta">
+                  <span data-sg-dist="${u.id}">${X.Map.fmtDist(u.km)} · 约${u.driveMin}分</span>
+                  <span>${esc(u.area || '新都桥')}</span>
+                </div>
+              </div>
+            </div>
+            <div class="sg-card-foot">
+              <p>${esc(u.meta)}</p>
+              <div class="sg-card-acts">
+                ${u.phone ? `<a class="sg-ceramic-btn pressable" href="tel:${esc(u.phone)}" style="display:inline-flex;align-items:center">拨号</a>` : (u.shopId ? `<button class="sg-ceramic-btn pressable" data-shop-id="${u.shopId}">看店</button>` : '')}
+                <button class="sg-pine-btn pressable" data-sg-nav="${u.id}">${PLAY_SVG}<span>导航</span></button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+
+      listWrap.innerHTML = `<div class="sg-list-inner">${list.map((u) => `
+        <div class="sg-list-row ${u.id === st.activeId ? 'on' : ''}" data-sg-jump="${u.id}">
+          <div class="sg-sup-mini ${u.supKind}">${SUP_SVG[u.supKind] || SUP_SVG.ev}</div>
+          <div class="sgl-body">
+            <div class="sgl-r1"><b>${esc(u.name)}</b><span class="sgl-alt">${X.Map.fmtDist(u.km)}</span></div>
+            <div class="k-prev-status ${u.supKind === 'med' ? 'full' : 'ok'}"><i></i><span>${esc(u.badge)} · ${esc(u.area || '')}</span></div>
+          </div>
+          <button class="sg-pine-btn pressable" data-sg-nav="${u.id}">${PLAY_SVG}<span>导航</span></button>
+        </div>`).join('')}</div>`;
+      return;
     }
 
     if (!list.length) {
@@ -864,11 +958,10 @@
     });
 
     $('#sgLivePill').addEventListener('click', () => {
-      if (st.filter !== 'fav') return;
+      if (st.filter !== 'fav' && st.filter !== 'supply') return;
       haptic(5);
       X.Map.openLocationPicker(() => {
-        const favList = buildFavItems();
-        st.activeId = favList[0]?.id || null;
+        st.activeId = null;
         render(true);
       });
     });
@@ -879,12 +972,16 @@
       if (act === 'locate') {
         haptic(5);
         X.Map.openLocationPicker(() => {
-          if (st.filter === 'fav') st.activeId = null;
+          if (st.filter === 'fav' || st.filter === 'supply') st.activeId = null;
           render(true);
         });
       } else if (act === 'more') {
         haptic(5);
         X.UI.actionSheet('地图设置', [
+          {
+            text: '找附近快充 / 加油 / 吸氧 / 干净厕所',
+            fn: () => openSupplyMap()
+          },
           {
             text: st.tileStyle === 'sat' ? '切换等高线地形图' : '切回高清 3D 卫星图',
             fn: () => { st.tileStyle = st.tileStyle === 'sat' ? 'topo' : 'sat'; applyLayers(); }
@@ -945,6 +1042,12 @@
     });
 
     $('#sgListWrap').addEventListener('click', (e) => {
+      const nv = e.target.closest('[data-sg-nav]');
+      if (nv) {
+        const item = getFiltered().find((x) => x.id === nv.dataset.sgNav);
+        if (item) X.UI.navTo(item.name, item.lng, item.lat);
+        return;
+      }
       const op = e.target.closest('[data-open-item]');
       if (op) {
         const [k, id] = op.dataset.openItem.split('|');
@@ -991,8 +1094,22 @@
     }
   }
 
+  function openSupplyMap(targetId) {
+    st.filter = 'supply';
+    $$('#spotFilterRow button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'supply'));
+    setExpanded(false);
+    st.activeId = targetId || null;
+    X.goTab('spots');
+    render(!targetId);
+    if (targetId) {
+      setTimeout(() => selectSpot(targetId, { scrollCard: true, fly: true }), 180);
+    } else {
+      X.UI.island('已标注周边补给设施', '快充 · 加油 · 吸氧 · 洁净洗手间按距离排序');
+    }
+  }
+
   X.Spots = {
-    init, render, onShow, fitAll, jumpToSpot, openMyFavs, onFavChanged,
+    init, render, onShow, fitAll, jumpToSpot, openMyFavs, openSupplyMap, onFavChanged,
     onExternalSync: () => { if ($('#page-spots')?.classList.contains('active')) render(false); }
   };
 })();

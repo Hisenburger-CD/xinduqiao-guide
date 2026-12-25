@@ -99,6 +99,9 @@
           <button data-f="wild">
             <svg viewBox="0 0 16 16"><path d="M3 13c1.8-3.8 3.8-4.5 5-4.5s3.2.7 5 4.5M5.5 7.5 8 3.2l2.5 4.3"/></svg><span>野生机位</span>
           </button>
+          <button data-f="supply" class="sg-sup-chip">
+            <svg viewBox="0 0 16 16"><path d="M9 2 3.8 9.2h4.1L7 14l5.2-7.2H8.1z"/></svg><span>补给</span>
+          </button>
         </div>
       </div>
     </div>
@@ -145,13 +148,15 @@
       </div>
     </header>
 
-    <div class="cat-pills" id="shopCat">
-      <button data-v="all" class="on">全部</button>
-      <button data-v="stay">酒店</button>
-      <button data-v="cafe">咖啡</button>
-      <button data-v="food">餐馆</button>
-      <button data-v="shop">好店</button>
-      <button data-v="fav">收藏</button>
+    <div class="alp-cat-track">
+      <div class="cat-pills" id="shopCat">
+        <button data-v="all" class="on">全部</button>
+        <button data-v="stay">酒店</button>
+        <button data-v="cafe">咖啡</button>
+        <button data-v="food">餐馆</button>
+        <button data-v="shop">好店</button>
+        <button data-v="fav">收藏</button>
+      </div>
     </div>
 
     <div class="route-filter" id="routeFilter"></div>
@@ -242,7 +247,7 @@
       <div class="group chart-card" id="altChart"></div>
       <div class="section-bar"><h2>出发前安全自检</h2><span id="chkProgress"></span></div>
       <div class="group pad" id="survivalList"></div>
-      <div class="section-bar"><h2>镇内加油 · 快充 · 吸氧补给</h2><span>一键导航</span></div>
+      <div class="section-bar"><h2>加油 · 快充 · 吸氧 · 净厕补给</h2><button id="btnSupplyOnMap">地图查看 →</button></div>
       <div class="group" id="supplyList"></div>
     </div>
   </section>

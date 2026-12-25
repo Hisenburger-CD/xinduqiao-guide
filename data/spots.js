@@ -230,7 +230,13 @@ window.XDQ.SURVIVAL = [
 ];
 
 window.XDQ.SUPPLY = [
-  { icon: "⛽", name: "新都桥镇中石油加油站", meta: "92# / 95# / 柴油充足 · 24h 营业", lng: 101.494, lat: 30.052 },
-  { icon: "⚡", name: "新都桥镇国网超充站", meta: "6 根 120kW 快充 · 当前空闲 4 根", lng: 101.491, lat: 30.047 },
-  { icon: "🏥", name: "新都桥人民医院 / 中心卫生院", meta: "高反吸氧 / 基础急救 · 镇中心主街", phone: "0836-2866120", lng: 101.49216, lat: 30.04886 }
+  { id: "sup_ev1",  kind: "ev",  kindLabel: "超充", badge: "空 4/6 桩",   name: "新都桥国网 120kW 超充站",   area: "新都桥镇", meta: "6 根 120kW 快充 · 当前空闲 4 根 · 无需排队", lng: 101.49100, lat: 30.04700 },
+  { id: "sup_ev2",  kind: "ev",  kindLabel: "快充", badge: "空 3/4 桩",   name: "塔公镇特来电快充站",         area: "塔公草原", meta: "4 根快充桩 · 进姑弄村/八郎生都前补电首选",  lng: 101.52180, lat: 30.31980 },
+  { id: "sup_gas1", kind: "gas", kindLabel: "加油", badge: "24h 营业",    name: "新都桥中石油加油站",         area: "新都桥镇", meta: "92# / 95# / 柴油充足 · 24h 营业不排队",     lng: 101.49400, lat: 30.05200 },
+  { id: "sup_gas2", kind: "gas", kindLabel: "加油", badge: "92/95 充足",  name: "甲根坝中石化加油点",         area: "甲根坝",   meta: "92# / 95# 正常供应 · 去木朗/冷嘎措前补油",  lng: 101.55610, lat: 29.84820 },
+  { id: "sup_med1", kind: "med", kindLabel: "吸氧", badge: "24h 急救",    name: "新都桥中心卫生院（吸氧）",   area: "新都桥镇", meta: "高反吸氧 / 应急医疗 · 镇中心主街", phone: "0836-2866120", lng: 101.49216, lat: 30.04886 },
+  { id: "sup_med2", kind: "med", kindLabel: "氧气", badge: "氧瓶+防滑链", name: "318 氧气与防滑链驿站",       area: "新都桥镇", meta: "医用钢瓶/便携氧 + 师傅免费安装防滑链", shopId: "g3", lng: 101.51450, lat: 30.04220 },
+  { id: "sup_wc1",  kind: "wc",  kindLabel: "净厕", badge: "免费借 · 暖气", name: "Blue Hi 咖啡 · 洁净洗手间", area: "新都桥镇", meta: "联盟商家免费借用 · 室内暖气干净免排", shopId: "c1", lng: 101.48220, lat: 30.05680 },
+  { id: "sup_wc2",  kind: "wc",  kindLabel: "净厕", badge: "免费借 · 干净", name: "WAWU 咖啡 · 洁净洗手间",    area: "塔公草原", meta: "各日马村草甸沿线 · 干净室内卫生间",   shopId: "c3", lng: 101.57004, lat: 30.34549 },
+  { id: "sup_wc3",  kind: "wc",  kindLabel: "净厕", badge: "免费借 · 暖气", name: "姑弄日落吧台 · 洁净洗手间", area: "姑弄村",   meta: "姑弄村室内暖气卫生间 · 顺便看雅拉雪山", shopId: "c4", lng: 101.49640, lat: 30.35809 }
 ];

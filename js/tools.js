@@ -449,7 +449,7 @@
       const spots = X.getSpots().filter((s) => (s.name + s.area + s.text + s.tip + s.vehicle + X.TIER[s.tier]).toLowerCase().includes(q));
       const shops = X.getShops().filter((s) => (s.name + s.area + (s.live?.label || '') + s.highlight + s.tags.join('') + s.desc + X.TYPE[s.type]).toLowerCase().includes(q));
       const horses = (X.HORSE_ROUTES || []).filter((h) => (h.name + h.area + h.level + h.route + '骑马马队').toLowerCase().includes(q));
-      const supplies = (X.SUPPLY || []).filter((u) => (u.name + u.meta + '补给加油快充充电医院吸氧').toLowerCase().includes(q));
+      const supplies = (X.SUPPLY || []).filter((u) => (u.name + (u.area || '') + (u.kindLabel || '') + (u.badge || '') + u.meta + '补给加油快充充电医院吸氧厕所洗手间卫生间').toLowerCase().includes(q));
       const toolHits = [
         { k: 'compass', name: '实景指山罗盘', sub: '电子罗盘指贡嘎/雅拉', kw: '罗盘指南针指山方位贡嘎雅拉' },
         { k: 'offline', name: '进山离线包与暗夜主题', sub: '离线缓存 3D 瓦片 / 切换深色模式', kw: '离线下载缓存主题暗黑深色浅色安装桌面' },
@@ -486,11 +486,11 @@
           </div>`).join('')}</div>`);
 
       if (supplies.length) sections.push(`
-        <div class="group-label">加油 · 快充 · 吸氧补给 (${supplies.length})</div>
-        <div class="group">${supplies.map((u, idx) => `
-          <div class="cell tappable" data-sp-sup="${idx}">
-            <div class="cell-body"><div class="cell-title">${esc(u.name)}</div><div class="cell-sub">${esc(u.meta)}</div></div>
-            <span class="cell-detail blue">导航</span>
+        <div class="group-label">快充 · 加油 · 吸氧 · 干净厕所 (${supplies.length})</div>
+        <div class="group">${supplies.map((u) => `
+          <div class="cell tappable" data-sp-sup="${u.id}">
+            <div class="cell-body"><div class="cell-title">${esc(u.name)}</div><div class="cell-sub">${esc(u.badge ? u.badge + ' · ' : '')}${esc(u.meta)}</div></div>
+            <span class="cell-detail blue">3D 定位</span>
           </div>`).join('')}</div>`);
 
       if (toolHits.length) sections.push(`
@@ -516,7 +516,15 @@
       const hr = e.target.closest('[data-sp-horse]');
       if (hr) { X.Play && X.Play.openHorseDetail(hr.dataset.spHorse); return; }
       const sup = e.target.closest('[data-sp-sup]');
-      if (sup) { const u = X.SUPPLY[+sup.dataset.spSup]; if (u) X.UI.navTo(u.name, u.lng, u.lat); return; }
+      if (sup) {
+        const u = (X.SUPPLY || []).find((x) => x.id === sup.dataset.spSup);
+        if (u) {
+          X.UI.closeSheet();
+          if (X.Spots && X.Spots.openSupplyMap) X.Spots.openSupplyMap(u.id);
+          else X.UI.navTo(u.name, u.lng, u.lat);
+        }
+        return;
+      }
       const tl = e.target.closest('[data-sp-tool]');
       if (tl) {
         const k = tl.dataset.spTool;

@@ -14,6 +14,14 @@
   const getHistory = () => store.get('redeemLogs', []);
   const getIntents = () => store.get('svcIntents', []);
 
+  const PLAY_TRI = '<svg viewBox="0 0 12 12" style="width:9px;height:9px;fill:currentColor;stroke:none;flex:none"><path d="M3 2l7 4-7 4z"/></svg>';
+  const SUP_ICON_SVG = {
+    ev: '<svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg>',
+    gas: '<svg viewBox="0 0 24 24"><path d="M4 20V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14M3 20h13M7 9h5"/><path d="M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9.5L19.5 7"/></svg>',
+    med: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+    wc: '<svg viewBox="0 0 24 24"><path d="M12 3.5c3.5 4.4 5.5 7.4 5.5 10.2a5.5 5.5 0 1 1-11 0c0-2.8 2-5.8 5.5-10.2z"/></svg>'
+  };
+
   function renderHorses() {
     $('#horseList').innerHTML = X.HORSE_ROUTES.map((h) => `
       <article class="horse-card" data-horse="${h.id}">
@@ -31,7 +39,7 @@
           <div class="hc-badges">${h.badges.map((b) => `<span>✓ ${esc(b)}</span>`).join('')}</div>
           <div class="hc-foot">
             <div class="hc-price"><b>¥${h.price}</b><small>${esc(h.unit)}</small></div>
-            <button class="btn ink sm pressable">透明预约 →</button>
+            <button class="alp-cta-sm pressable">${PLAY_TRI}<span>透明预约</span></button>
           </div>
         </div>
       </article>`).join('');
@@ -102,7 +110,7 @@
           <p>${esc(s.desc)}</p>
           <div class="svc-foot">
             <b>${esc(s.price)}</b>
-            <button class="btn ink sm pressable" data-book="${s.id}">预约意向</button>
+            <button class="alp-cta-sm pressable" data-book="${s.id}">${PLAY_TRI}<span>预约意向</span></button>
           </div>
         </div>
       </div>`).join('');
@@ -180,7 +188,7 @@
       return `<div class="voucher-card">
         <span class="vc-badge ${rem ? '' : 'done'}">${rem ? `×${rem}` : '已用'}</span>
         <div class="vc-body"><b>${esc(v.title)}</b><small>${esc(v.desc)}</small></div>
-        <button class="btn ${rem ? 'ink' : 'ghost'} sm pressable" ${rem ? '' : 'disabled'} data-redeem="${v.id}">${rem ? '去核销' : '已核销'}</button>
+        <button class="${rem ? 'alp-cta-sm' : 'sg-ceramic-btn'} pressable" ${rem ? '' : 'disabled style="opacity:.52"'} data-redeem="${v.id}">${rem ? `${PLAY_TRI}<span>去核销</span>` : '已核销'}</button>
       </div>`;
     }).join('');
 
@@ -207,10 +215,10 @@
     const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
     const area = `${line} L${pts[pts.length - 1][0]} ${H - 22} L${pts[0][0]} ${H - 22} Z`;
     $('#altChart').innerHTML = `<svg class="alt-chart" viewBox="0 0 ${W} ${H}">
-      <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#007AFF" stop-opacity=".28"/><stop offset="1" stop-color="#007AFF" stop-opacity="0"/></linearGradient></defs>
+      <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C2620" stop-opacity=".18"/><stop offset="1" stop-color="#1C2620" stop-opacity="0"/></linearGradient></defs>
       <path d="${area}" fill="url(#ag)"/>
-      <path d="${line}" fill="none" stroke="#007AFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-      ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="4.2" fill="var(--surface)" stroke="#007AFF" stroke-width="2.4"/>
+      <path d="${line}" fill="none" stroke="#1C2620" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#FFFFFF" stroke="${R[i].status === 'warn' ? '#C94A38' : '#1C2620'}" stroke-width="2.2"/>
         <text class="t-alt" x="${p[0]}" y="${p[1] - 9}" text-anchor="middle">${R[i].alt}m</text>
         <text class="t-name" x="${p[0]}" y="${H - 6}" text-anchor="middle">${esc(R[i].name)}</text>`).join('')}
     </svg>`;
@@ -231,9 +239,9 @@
 
     $('#supplyList').innerHTML = X.SUPPLY.map((s, i) => `
       <div class="cell tappable" data-sup="${i}" style="--inset:60px">
-        <span class="cell-icon" style="background:var(--fill);font-size:18px">${s.icon}</span>
-        <div class="cell-body"><div class="cell-title">${esc(s.name)}</div><div class="cell-sub">${esc(s.meta)}</div></div>
-        <span class="cell-detail blue">${s.phone ? '导航/电话' : '导航'}</span>${I.chev}
+        <span class="sup-cell-ico ${s.kind || 'ev'}">${SUP_ICON_SVG[s.kind] || SUP_ICON_SVG.ev}</span>
+        <div class="cell-body"><div class="cell-title">${esc(s.name)}</div><div class="cell-sub">${esc(s.badge ? s.badge + ' · ' : '')}${esc(s.meta)}</div></div>
+        <span class="cell-detail blue">${s.phone ? '导航/电话' : s.shopId ? '看店/导航' : '导航'}</span>${I.chev}
       </div>`).join('');
   }
 
@@ -323,8 +331,24 @@
     $('#supplyList').addEventListener('click', (e) => {
       const it = e.target.closest('[data-sup]'); if (!it) return;
       const s = X.SUPPLY[+it.dataset.sup];
-      if (s.phone) X.UI.actionSheet(s.name, [{ text: '一键导航前往', fn: () => X.UI.navTo(s.name, s.lng, s.lat) }, { text: `拨打电话 ${s.phone}`, fn: () => { location.href = `tel:${s.phone}`; } }]);
-      else X.UI.navTo(s.name, s.lng, s.lat);
+      if (!s) return;
+      if (s.phone) {
+        X.UI.actionSheet(s.name, [
+          { text: '一键导航前往', fn: () => X.UI.navTo(s.name, s.lng, s.lat) },
+          { text: `拨打电话 ${s.phone}`, fn: () => { location.href = `tel:${s.phone}`; } }
+        ]);
+      } else if (s.shopId) {
+        X.UI.actionSheet(s.name, [
+          { text: '一键导航前往', fn: () => X.UI.navTo(s.name, s.lng, s.lat) },
+          { text: '查看该联盟咖啡馆详情', fn: () => X.UI.openShopDetail(s.shopId) }
+        ]);
+      } else {
+        X.UI.navTo(s.name, s.lng, s.lat);
+      }
+    });
+    $('#btnSupplyOnMap')?.addEventListener('click', () => {
+      if (X.Spots && X.Spots.openSupplyMap) X.Spots.openSupplyMap();
+      else X.goTab('spots');
     });
 
     renderHorses(); renderServices(); renderPass(); renderRoad();

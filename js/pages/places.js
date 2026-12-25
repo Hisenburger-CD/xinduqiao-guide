@@ -39,7 +39,7 @@
           <b>已同步 ${favs.length} 个收藏到「景点 · 我的收藏」</b>
           <span>按当前位置智能推荐 · 自动算排队时间与路况</span>
         </div>
-        <button class="btn ink sm">3D 周边推荐 →</button>
+        <button class="alp-cta-sm">3D 周边推荐</button>
       </div>` : '';
 
     if (!list.length) {
