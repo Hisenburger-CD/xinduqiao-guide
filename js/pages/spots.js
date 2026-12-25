@@ -53,8 +53,8 @@
   }
 
   const st = {
-    filter: 'all',       // all | fav | classic | niche | wild
-    tileStyle: 'relief', // relief（瑞士纯白素雪 3D DEM 山体浮雕）| sat（高清卫星实景雪山）
+    filter: 'all',     // all | fav | classic | niche | wild
+    tileStyle: 'topo', // topo（全彩清晰 3D 地形公路图，封顶原生 z=13 绝无灰块）| sat（高清卫星雪山）
     is3D: true,
     showRoute: true,
     showNearby: false,
@@ -231,6 +231,7 @@
     return {
       version: 8,
       sources: {
+        'arcgis-topo': { type: 'raster', tiles: [gisTileUrl('topo')], tileSize: 256, maxzoom: 13 },
         'arcgis-sat': { type: 'raster', tiles: [gisTileUrl('sat')], tileSize: 256, maxzoom: 16 },
         'arcgis-labels': { type: 'raster', tiles: [gisTileUrl('labels')], tileSize: 256, maxzoom: 13 },
         'terrain-dem': { type: 'raster-dem', tiles: [demTileUrl()], encoding: 'terrarium', tileSize: 256, maxzoom: 13 },
@@ -238,31 +239,36 @@
         'road-route': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
         'sight-line': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }
       },
-      terrain: { source: 'terrain-dem', exaggeration: 1.82 },
+      terrain: { source: 'terrain-dem', exaggeration: 1.55 },
       sky: {
-        'sky-color': '#ECEBE6',
-        'sky-horizon-blend': 0.78,
-        'horizon-color': '#F1F0EC',
-        'horizon-fog-blend': 0.85,
-        'fog-color': '#F1F0EC',
-        'fog-ground-blend': 0.45
+        'sky-color': '#B6D3EA',
+        'sky-horizon-blend': 0.58,
+        'horizon-color': '#F2EDE2',
+        'horizon-fog-blend': 0.72,
+        'fog-color': '#E4ECF2',
+        'fog-ground-blend': 0.32
       },
       layers: [
-        // 瑞士纯白素雪 3D DEM 山体浮雕（无灰块、无杂乱文字，还原参考图雪白山峰雕刻质感）
-        { id: 'lyr-snow-bg', type: 'background', paint: { 'background-color': '#EFEFE9' } },
+        // 清晰全彩 ArcGIS 地形公路图（含山谷绿意、蓝河、G318/G248 公路线与城镇地形，严格封顶原生 z=13 绝无灰块）
         {
-          id: 'lyr-relief', type: 'hillshade', source: 'hillshade-dem',
+          id: 'lyr-topo', type: 'raster', source: 'arcgis-topo',
+          layout: { visibility: 'visible' },
+          paint: { 'raster-saturation': 0.14, 'raster-contrast': 0.08, 'raster-brightness-min': 0.02 }
+        },
+        { id: 'lyr-sat', type: 'raster', source: 'arcgis-sat', layout: { visibility: 'none' } },
+        { id: 'lyr-labels', type: 'raster', source: 'arcgis-labels', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.88 } },
+        // 柔和 3D 山脊阴影叠加，让彩色地形在立体视角下山谷层次更分明、一眼看懂地理方位
+        {
+          id: 'lyr-hillshade', type: 'hillshade', source: 'hillshade-dem',
           layout: { visibility: 'visible' },
           paint: {
             'hillshade-illumination-direction': 315,
-            'hillshade-exaggeration': 0.88,
-            'hillshade-shadow-color': '#88948E',
+            'hillshade-exaggeration': 0.34,
+            'hillshade-shadow-color': '#354940',
             'hillshade-highlight-color': '#FFFFFF',
-            'hillshade-accent-color': '#55645C'
+            'hillshade-accent-color': '#2B3D35'
           }
         },
-        { id: 'lyr-sat', type: 'raster', source: 'arcgis-sat', layout: { visibility: 'none' } },
-        { id: 'lyr-labels', type: 'raster', source: 'arcgis-labels', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.85 } },
         // 瑞士赤陶红渐变 3D 真实公路路线丝带
         {
           id: 'lyr-road-glow', type: 'line', source: 'road-route',
@@ -272,18 +278,18 @@
         {
           id: 'lyr-road-casing', type: 'line', source: 'road-route',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#FFFFFF', 'line-width': 6, 'line-opacity': 0.95 }
+          paint: { 'line-color': '#FFFFFF', 'line-width': 6.4, 'line-opacity': 0.96 }
         },
         {
           id: 'lyr-road-core', type: 'line', source: 'road-route',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#C94A38', 'line-width': 3.5, 'line-opacity': 1 }
+          paint: { 'line-color': '#C94A38', 'line-width': 3.8, 'line-opacity': 1 }
         },
-        // 观景台 → 贡嘎 / 雅拉 金色极细视线光束
+        // 观景台 → 贡嘎 / 雅拉 金色视线光束
         {
           id: 'lyr-sight-core', type: 'line', source: 'sight-line',
           layout: { 'line-cap': 'round' },
-          paint: { 'line-color': '#D97706', 'line-width': 2, 'line-dasharray': [2.5, 2.5], 'line-opacity': 0.88 }
+          paint: { 'line-color': '#D97706', 'line-width': 2.2, 'line-dasharray': [2.5, 2.5], 'line-opacity': 0.92 }
         }
       ]
     };
@@ -328,11 +334,19 @@
   function addPeakMarkers3D() {
     st.mlPeakMarkers.forEach((m) => m.remove());
     st.mlPeakMarkers = [];
+    // 1. 两大主峰雪山坐标地标
     Object.values(PEAKS).forEach((pk) => {
       const el = document.createElement('div');
       el.className = 'alp-peak-tag';
       el.innerHTML = `<svg viewBox="0 0 16 16"><path d="M2.2 12.6 8 3.2l5.8 9.4z"/></svg><span>${pk.name} ${pk.alt}</span>`;
       st.mlPeakMarkers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([pk.lng, pk.lat]).addTo(st.map));
+    });
+    // 2. 迪士尼分区式中文片区地标（新都桥镇 / 塔公草原 / 姑弄村 / 甲根坝 / 折多山），让整张川西地图一眼看懂方位与国道！
+    (X.ROUTE || []).forEach((z) => {
+      const el = document.createElement('div');
+      el.className = 'alp-zone-tag';
+      el.innerHTML = `<b>${esc(z.name)}</b><em>${esc(z.road)}</em>`;
+      st.mlPeakMarkers.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([z.lng, z.lat]).addTo(st.map));
     });
   }
 
@@ -340,10 +354,11 @@
     if (!st.map || !st.mapReady) return;
     const isSat = st.tileStyle === 'sat';
     if (st.use3D) {
-      st.map.setLayoutProperty('lyr-relief', 'visibility', isSat ? 'none' : 'visible');
+      st.map.setLayoutProperty('lyr-topo', 'visibility', isSat ? 'none' : 'visible');
+      st.map.setLayoutProperty('lyr-hillshade', 'visibility', isSat ? 'none' : 'visible');
       st.map.setLayoutProperty('lyr-sat', 'visibility', isSat ? 'visible' : 'none');
       st.map.setLayoutProperty('lyr-labels', 'visibility', isSat ? 'visible' : 'none');
-      st.map.setTerrain(st.is3D ? { source: 'terrain-dem', exaggeration: 1.82 } : null);
+      st.map.setTerrain(st.is3D ? { source: 'terrain-dem', exaggeration: 1.55 } : null);
     } else if (typeof L !== 'undefined') {
       if (st.lfLayers.tile) st.map.removeLayer(st.lfLayers.tile);
       st.lfLayers.tile = L.tileLayer(gisTileUrl(isSat ? 'sat' : 'topo'), { maxNativeZoom: isSat ? 16 : 13, maxZoom: 17, crossOrigin: true }).addTo(st.map);
@@ -869,8 +884,8 @@
         haptic(5);
         X.UI.actionSheet('地图设置', [
           {
-            text: st.tileStyle === 'relief' ? '切换高清实景卫星图' : '切回极简素雪地形',
-            fn: () => { st.tileStyle = st.tileStyle === 'relief' ? 'sat' : 'relief'; applyLayers(); }
+            text: st.tileStyle === 'topo' ? '切换高清实景卫星图' : '切回全彩立体地形图',
+            fn: () => { st.tileStyle = st.tileStyle === 'topo' ? 'sat' : 'topo'; applyLayers(); }
           },
           {
             text: st.is3D ? '切换 2D 平面视图' : '恢复 3D 立体视图',
