@@ -278,22 +278,22 @@
 }
 .sg-orb-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
 
-/* 瑞士洁白极简地图气泡标点（含实拍小圆图 + 收藏推荐序号） */
+/* 瑞士洁白极简地图小图标（实拍小圆图 + 标题 + 小字实时排队/房态/补给状态） */
 .alp-pin { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 .alp-pin-pill {
-  display: inline-flex; align-items: center; gap: 5px; padding: 3.5px 10px 3.5px 4px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 3.5px; border-radius: 15px;
   background: linear-gradient(180deg, rgba(255, 255, 255, .97) 0%, rgba(246, 245, 241, .94) 100%);
-  color: #1A211D; font-size: 11px; white-space: nowrap;
+  color: #1A211D; white-space: nowrap;
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  box-shadow: 0 4px 16px rgba(15, 23, 20, .14), inset 0 1px .5px #FFFFFF;
-  transition: transform .25s var(--bounce), background .2s;
+  box-shadow: 0 4px 14px rgba(15, 23, 20, .16), inset 0 1px .5px #FFFFFF;
+  transition: transform .25s var(--bounce), background .2s, box-shadow .2s;
 }
 .alp-pin.on .alp-pin-pill {
   background: linear-gradient(180deg, #28342C 0%, #17201B 100%); color: #fff;
-  box-shadow: 0 8px 20px rgba(15, 23, 20, .28), inset 0 1px .5px rgba(255, 255, 255, .18); transform: scale(1.07);
+  box-shadow: 0 8px 20px rgba(15, 23, 20, .32), inset 0 1px .5px rgba(255, 255, 255, .18); transform: scale(1.08);
 }
 .alp-pin-av {
-  position: relative; width: 22px; height: 22px; border-radius: 50%; flex: none;
+  position: relative; width: 24px; height: 24px; border-radius: 50%; flex: none;
   background: #334155 center / cover no-repeat; border: 1.5px solid #fff;
 }
 .alp-pin-rank {
@@ -304,18 +304,25 @@
 .alp-pin-rank.best { background: #205B3D; }
 .alp-pin-rank.avoid { background: #C94A38; }
 .alp-pin-rank.warn { background: #B45309; }
-.alp-pin-dot { width: 6px; height: 6px; border-radius: 50%; background: #205B3D; flex: none; margin-left: 4px; }
+.alp-pin-txt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.16; gap: 1px; }
+.alp-pin-txt b { font-size: 10.5px; font-weight: 600; letter-spacing: -.01em; }
+.alp-pin-q {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-style: normal; font-size: 8.5px; font-weight: 600; color: #205B3D; letter-spacing: .01em;
+}
+.alp-pin-q i { width: 4.5px; height: 4.5px; border-radius: 50%; background: currentColor; flex: none; }
+.alp-pin.st-warn:not(.on) .alp-pin-q { color: #B45309; }
+.alp-pin.st-full:not(.on) .alp-pin-q { color: #C94A38; }
+.alp-pin.st-gold:not(.on) .alp-pin-q { color: #B45309; }
+.alp-pin.on .alp-pin-q { color: #E8C58E; }
+.alp-pin-dot { width: 5.5px; height: 5.5px; border-radius: 50%; background: #205B3D; flex: none; margin-left: 3px; }
 .alp-pin.st-warn .alp-pin-dot { background: #D97706; }
 .alp-pin.st-full .alp-pin-dot { background: #C94A38; }
-.alp-pin-pill b { font-weight: 600; }
-.alp-pin-pill em { font-style: normal; font-size: 10px; color: #205B3D; font-weight: 600; }
-.alp-pin.st-warn:not(.on) .alp-pin-pill em { color: #B45309; }
-.alp-pin.st-full:not(.on) .alp-pin-pill em { color: #C94A38; }
-.alp-pin.st-gold:not(.on) .alp-pin-pill em { color: #B45309; }
-.alp-pin.on .alp-pin-pill em { color: #E8C58E; }
-.alp-pin-stem { width: 1.5px; height: 7px; background: rgba(26, 33, 29, .32); }
+.alp-pin-stem { width: 1.5px; height: 6px; background: rgba(255, 255, 255, .86); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
 .alp-pin.on .alp-pin-stem { height: 9px; background: #C94A38; }
-.alp-pin.mini .alp-pin-pill { padding: 3px 8px 3px 5px; font-size: 10px; opacity: .92; }
+.alp-pin.mini .alp-pin-pill { padding: 2.5px 7px 2.5px 4px; opacity: .94; }
+.alp-pin.mini .alp-pin-txt b { font-size: 9.5px; }
+.alp-pin.mini .alp-pin-q { font-size: 8px; }
 .alp-peak-tag {
   display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
   background: rgba(24, 34, 28, .72); color: #fff; font-size: 9.5px; font-weight: 600;
@@ -340,17 +347,21 @@
 .alp-me-pill i { width: 6px; height: 6px; border-radius: 50%; background: #C94A38; }
 .alp-me-dot { width: 10px; height: 10px; border-radius: 50%; background: #C94A38; border: 2px solid #fff; box-shadow: 0 0 0 5px rgba(201, 74, 56, .22); }
 
-/* 底部可拖拽暖雪瓷抽屉（停靠在悬浮雪帽胶囊底栏上方，留出通透呼吸间距） */
+/* 底部可拖拽暖雪瓷抽屉（默认缩起成极简雪瓷条，点击地图标点后平滑弹出卡片） */
 .sg-drawer {
   position: absolute; left: 0; right: 0; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 430;
-  margin: 0 10px; border-radius: 26px;
-  background: rgba(242, 241, 236, .9);
+  margin: 0 10px; border-radius: 26px; overflow: hidden;
+  background: rgba(242, 241, 236, .92);
   -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
   box-shadow: 0 -6px 30px rgba(24, 34, 28, .12), 0 8px 24px rgba(24, 34, 28, .08), inset 0 1px 1px rgba(255, 255, 255, .95);
   max-height: 234px; display: flex; flex-direction: column;
-  transition: max-height .45s var(--ios-sheet), transform .35s var(--ios-sheet);
+  transition: max-height .42s var(--ios-sheet), border-radius .32s var(--ios-sheet), transform .35s var(--ios-sheet);
 }
 .sg-drawer.dragging { transition: none; }
+.sg-drawer.collapsed { max-height: 46px; border-radius: 22px; }
+.sg-drawer.collapsed .sg-carousel,
+.sg-drawer.collapsed .sg-list-wrap { display: none; }
+.sg-drawer.collapsed .sg-grab-zone { padding: 7px 16px 9px; gap: 4px; }
 .sg-drawer.expanded { max-height: 70%; }
 
 .sg-grab-zone {
@@ -358,7 +369,11 @@
   display: flex; flex-direction: column; align-items: center; gap: 5px;
 }
 .sg-grab-bar { width: 34px; height: 3.5px; border-radius: 2px; background: rgba(26, 33, 29, .18); }
-.sg-grab-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #767D78; font-weight: 500; }
+.sg-grab-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: #767D78; font-weight: 500; }
+.sg-grab-meta > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-grab-acts { display: flex; align-items: center; gap: 10px; flex: none; }
+.sg-close-btn { font-size: 11.5px; font-weight: 600; color: #767D78; display: none; }
+.sg-drawer:not(.collapsed):not(.expanded) .sg-close-btn { display: inline-block; }
 .sg-expand-btn { font-size: 11.5px; font-weight: 600; color: #1A211D; }
 
 /* 横滑雪白陶瓷大卡 */
@@ -477,6 +492,7 @@
   :root:not([data-theme="light"]) .sg-card-meta span,
   :root:not([data-theme="light"]) .sg-ceramic-btn { background: rgba(255, 255, 255, .09); color: #E2E5E2; box-shadow: none; }
   :root:not([data-theme="light"]) .sg-expand-btn { color: #E8EAE6; }
+  :root:not([data-theme="light"]) .sg-close-btn { color: #A6ADA8; }
 }
 :root[data-theme="dark"] .spots-gis-page { --alp-bg: #101312; --alp-track: rgba(24, 29, 26, .88); --alp-ink: #F2F3F0; }
 :root[data-theme="dark"] .sg-live-pill,
@@ -488,6 +504,7 @@
 :root[data-theme="dark"] .sg-card-meta span,
 :root[data-theme="dark"] .sg-ceramic-btn { background: rgba(255, 255, 255, .09); color: #E2E5E2; box-shadow: none; }
 :root[data-theme="dark"] .sg-expand-btn { color: #E8EAE6; }
+:root[data-theme="dark"] .sg-close-btn { color: #A6ADA8; }
 
 /* 地图补给点专属瑞士细线图标徽章（快充/加油/吸氧/净厕） */
 .sg-sup-chip svg { color: #205B3D; }
@@ -580,9 +597,13 @@ body[data-tab="play"] .tabbar button.on svg { fill: none; stroke-width: 1.9; tra
   color: #F2F3F0; background: rgba(255, 255, 255, .1); box-shadow: inset 0 1px .5px rgba(255, 255, 255, .16);
 }
 
-/* AI 球在景点/吃住逛/玩乐三页统一为雪白陶瓷红星圆钮 */
+/* AI 球在景点/吃住逛/玩乐三页统一为雪白陶瓷红星圆钮（景点页随卡片缩起/弹出自动让位） */
 body[data-tab="spots"] .ai-orb:not(.dragging) {
-  width: 40px; height: 40px; left: 14px; right: auto; bottom: calc(306px + env(safe-area-inset-bottom)); top: auto;
+  width: 40px; height: 40px; left: 14px; right: auto; bottom: calc(130px + env(safe-area-inset-bottom)); top: auto;
+  transition: bottom .4s var(--ios-sheet), opacity .25s, transform .25s;
+}
+body[data-tab="spots"].sg-card-open .ai-orb:not(.dragging) {
+  bottom: calc(306px + env(safe-area-inset-bottom));
 }
 body[data-tab="places"] .ai-orb:not(.dragging),
 body[data-tab="play"] .ai-orb:not(.dragging) {

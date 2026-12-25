@@ -59,12 +59,12 @@
   }
 
   const st = {
-    filter: 'all',     // all | fav | classic | niche | wild
-    tileStyle: 'sat',  // sat（高清 3D 卫星实景 + 路网地名，16 级超清一眼看懂山谷道路）| topo（彩色地形图）
+    filter: 'all',           // all | fav | supply | classic | niche | wild
+    tileStyle: 'sat',        // sat（高清 3D 卫星实景 + 路网地名）| topo（彩色地形图）
     is3D: true,
     showRoute: true,
     showNearby: false,
-    expanded: false,
+    drawerMode: 'collapsed', // collapsed（默认缩起）| card（点击标点弹出）| expanded（全列表）
     activeId: null,
     use3D: false,
     map: null,
@@ -93,7 +93,7 @@
         return {
           waitMin: 0, code: 'ok',
           label: isStay ? (lv.label || '今日有房') : `免排队 · 0分钟（${lv.short || '随到随坐'}）`,
-          badge: isStay ? (lv.short || '有房') : '免排'
+          badge: isStay ? (lv.short || '今日有房') : '免排队'
         };
       }
       if (lv.code === 'warn') {
@@ -102,29 +102,29 @@
         return {
           waitMin: isStay ? 4 : w, code: 'warn',
           label: isStay ? (lv.label || '房态紧张') : `排队约 ${w} 分钟 · ${lv.short || '少量排队'}`,
-          badge: isStay ? (lv.short || '剩1间') : `${w}分`
+          badge: isStay ? (lv.short || '仅剩1间') : `排队约${w}分`
         };
       }
       const w = parsedMin || 25;
       return {
         waitMin: w, code: 'full',
         label: parsedMin ? `排队约 ${w} 分钟 · 高峰较满` : (lv.label || '当前排队较久 / 满房'),
-        badge: parsedMin ? `${w}分` : (lv.short || '较满')
+        badge: parsedMin ? `排队约${w}分` : (lv.short || '较满')
       };
     }
 
     const crowd = item.crowd || '';
     const carMatch = crowd.match(/(\d+)\s*车/);
     const parsedMin = carMatch ? Math.max(5, Math.round(+carMatch[1] * 1.2)) : 0;
-    if (item.level === 'bad') return { waitMin: 30, code: 'full', label: '云雾/路况预警 · 谨慎前往', badge: '预警' };
+    if (item.level === 'bad') return { waitMin: 30, code: 'full', label: '暗冰/易缓行 · 谨慎前往', badge: '易缓行' };
     if (/排队|缓行/.test(crowd)) {
       const w = parsedMin || 12;
-      return { waitMin: w, code: 'warn', label: `排队约 ${w} 分钟（${crowd}）`, badge: `${w}分` };
+      return { waitMin: w, code: 'warn', label: `排队约 ${w} 分钟（${crowd}）`, badge: `排队约${w}分` };
     }
     return {
       waitMin: 0, code: 'ok',
       label: item.alpenglow ? '免排队 · 日照金山正爆发' : `免排队 · ${crowd || '随到随拍'}`,
-      badge: item.alpenglow ? '日照金山' : '免排'
+      badge: item.alpenglow ? '免排·金山' : '免排队'
     };
   }
 
@@ -340,10 +340,20 @@
         addPeakMarkers3D();
         const list = getFiltered();
         renderMarkers(list);
-        const cur = list.find((x) => x.id === st.activeId) || list[0];
-        if (cur) {
-          flyToSpot(cur, true);
-          drawRouteAndSightline(cur);
+        if (st.drawerMode === 'card' && st.activeId) {
+          const cur = list.find((x) => x.id === st.activeId);
+          if (cur) {
+            flyToSpot(cur, true);
+            drawRouteAndSightline(cur);
+            return;
+          }
+        }
+        fitAll(true);
+      });
+      st.map.on('click', (e) => {
+        if (e.originalEvent?.target?.closest?.('.alp-pin, .alp-me-pin')) return;
+        if (st.drawerMode !== 'collapsed') {
+          collapseDrawer();
         }
       });
     } else if (typeof L !== 'undefined') {
@@ -351,6 +361,7 @@
       st.lfLayers.tile = L.tileLayer(gisTileUrl('topo'), { maxNativeZoom: 13, maxZoom: 17, crossOrigin: true }).addTo(st.map);
       st.lfLayers.route = L.layerGroup().addTo(st.map);
       st.lfLayers.markers = L.layerGroup().addTo(st.map);
+      st.map.on('click', () => { if (st.drawerMode !== 'collapsed') collapseDrawer(); });
       st.mapReady = true;
     }
   }
@@ -412,25 +423,28 @@
     }
   }
 
-  function fitAll() {
+  function fitAll(instant = false) {
     if (!st.map) return;
     const list = getFiltered();
     if (!list.length) return;
-    setExpanded(false);
+    if (st.drawerMode === 'expanded') setDrawerMode('collapsed');
+    const padBottom = st.drawerMode === 'collapsed' ? 132 : 254;
     if (st.use3D) {
       const bounds = new maplibregl.LngLatBounds();
       list.forEach((s) => bounds.extend([s.lng, s.lat]));
       const me = X.Map.getUserLoc();
-      if (me) bounds.extend([me.lng, me.lat]);
+      if (me && list[0] && X.Map.haversineKm(me.lat, me.lng, list[0].lat, list[0].lng) < 75) {
+        bounds.extend([me.lng, me.lat]);
+      }
       st.map.fitBounds(bounds, {
-        padding: { top: 124, bottom: 264, left: 46, right: 56 },
-        pitch: st.is3D ? 46 : 0,
+        padding: { top: 118, bottom: padBottom, left: 42, right: 52 },
+        pitch: st.is3D ? 44 : 0,
         bearing: 0,
         maxZoom: 12.6,
-        duration: 880
+        duration: instant ? 0 : 820
       });
     } else {
-      st.map.fitBounds(L.latLngBounds(list.map((s) => [s.lat, s.lng])), { padding: [60, 120] });
+      st.map.fitBounds(L.latLngBounds(list.map((s) => [s.lat, s.lng])), { padding: [56, 110] });
     }
   }
 
@@ -484,45 +498,42 @@
     }
   }
 
-  // 瑞士雪白陶瓷语音气泡标点（支持 景点 / 收藏店铺 / 补给设施 三类统一高定气泡）
+  // 瑞士雪白陶瓷双行紧凑标点（地图小图标内直接用小字展示实时排队 / 房态 / 补给状态）
   function makeAlpinePin(s, active) {
     if (s.kind === 'supply') {
-      const short = cleanShort(s.name, 7);
+      const short = cleanShort(s.name, 6);
+      const tone = s.supKind === 'med' ? 'full' : 'ok';
       const el = document.createElement('div');
-      el.className = `alp-pin ${active ? 'on' : ''} sup-${s.supKind}`;
+      el.className = `alp-pin ${active ? 'on' : ''} st-${tone} sup-${s.supKind}`;
       el.innerHTML = `
         <div class="alp-pin-pill">
           <span class="alp-sup-ico ${s.supKind}">${SUP_SVG[s.supKind] || SUP_SVG.ev}</span>
-          <b>${esc(short)}</b>
-          <em>${esc(s.badge || s.kindLabel)}</em>
+          <span class="alp-pin-txt">
+            <b>${esc(short)}</b>
+            <em class="alp-pin-q"><i></i>${esc(s.badge || s.kindLabel)}</em>
+          </span>
         </div>
         <span class="alp-pin-stem"></span>`;
       return el;
     }
 
-    const code = levelCode(s);
-    const short = cleanShort(s.name, 7);
+    const wait = s.wait || getWaitInfo(s);
+    const tone = s.alpenglow && wait.code === 'ok' ? 'gold' : wait.code;
+    const short = cleanShort(s.name, 6);
     const inFav = st.filter === 'fav';
-    let badgeTxt = '';
-    if (inFav && s.wait) {
-      badgeTxt = s.rank === 1 && s.wait.code === 'ok' ? `首推·${s.wait.badge}` : s.wait.badge;
-    } else if (s.kind === 'shop') {
-      badgeTxt = s.live?.short || '营业';
-    } else {
-      badgeTxt = s.alpenglow
-        ? '日照金山'
-        : (s.cloudVerified ? `实测·${X.LEVEL[s.level].t}` : (s.weather ? `${s.weather.score}%金山` : `${X.LEVEL[s.level].t}`));
-    }
+    const queueTxt = wait.badge || (s.kind === 'shop' ? (s.live?.short || '营业') : '免排队');
 
     const el = document.createElement('div');
-    el.className = `alp-pin ${active ? 'on' : ''} st-${s.alpenglow ? 'gold' : code}`;
+    el.className = `alp-pin ${active ? 'on' : ''} st-${tone}`;
     el.innerHTML = `
       <div class="alp-pin-pill">
         <span class="alp-pin-av" style="background-image:url('${s.img}')">
           ${inFav && s.rank ? `<i class="alp-pin-rank ${s.recTone || ''}">${s.rank}</i>` : ''}
         </span>
-        <b>${esc(short)}</b>
-        <em>${esc(badgeTxt)}</em>
+        <span class="alp-pin-txt">
+          <b>${esc(short)}</b>
+          <em class="alp-pin-q"><i></i>${esc(queueTxt)}</em>
+        </span>
       </div>
       <span class="alp-pin-stem"></span>`;
     return el;
@@ -533,11 +544,11 @@
     st.mlNearbyMarkers = [];
     if (!st.use3D || !st.map || !st.showNearby || st.filter === 'fav' || st.filter === 'supply') return;
     X.getShops().filter((sh) => sh.open && sh.lat && sh.lng).forEach((sh) => {
-      const short = cleanShort(sh.name, 6);
-      const code = sh.live?.code || 'ok';
+      const short = cleanShort(sh.name, 5);
+      const wait = getWaitInfo({ ...sh, kind: 'shop' });
       const el = document.createElement('div');
-      el.className = `alp-pin mini st-${code}`;
-      el.innerHTML = `<div class="alp-pin-pill"><i class="alp-pin-dot"></i><b>${esc(short)}</b><em>${esc(sh.live?.short?.slice(0, 4) || '营业')}</em></div>`;
+      el.className = `alp-pin mini st-${wait.code}`;
+      el.innerHTML = `<div class="alp-pin-pill"><i class="alp-pin-dot"></i><span class="alp-pin-txt"><b>${esc(short)}</b><em class="alp-pin-q">${esc(wait.badge)}</em></span></div>`;
       el.onclick = (e) => { e.stopPropagation(); X.UI.openShopDetail(sh.id); };
       st.mlNearbyMarkers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([sh.lng, sh.lat]).addTo(st.map));
     });
@@ -571,13 +582,13 @@
       }
 
       list.forEach((s) => {
-        const active = s.id === st.activeId;
+        const active = st.drawerMode !== 'collapsed' && s.id === st.activeId;
         const el = makeAlpinePin(s, active);
         el.style.zIndex = active ? '12' : '2';
         el.onclick = (e) => {
           e.stopPropagation();
-          if (st.activeId === s.id && !st.expanded) { openItemDetail(s); return; }
-          selectSpot(s.id, { scrollCard: true, fly: true });
+          if (st.drawerMode === 'card' && st.activeId === s.id) { openItemDetail(s); return; }
+          selectSpot(s.id, { scrollCard: true, fly: true, openCard: true });
         };
         st.mlMarkers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([s.lng, s.lat]).addTo(st.map));
       });
@@ -585,10 +596,10 @@
     } else if (st.lfLayers.markers) {
       st.lfLayers.markers.clearLayers();
       list.forEach((s) => {
-        const el = makeAlpinePin(s, s.id === st.activeId);
+        const el = makeAlpinePin(s, st.drawerMode !== 'collapsed' && s.id === st.activeId);
         L.marker([s.lat, s.lng], {
-          icon: L.divIcon({ className: 'k-pin-host', iconSize: [120, 36], iconAnchor: [60, 36], html: el.outerHTML })
-        }).on('click', () => selectSpot(s.id, { scrollCard: true, fly: true })).addTo(st.lfLayers.markers);
+          icon: L.divIcon({ className: 'k-pin-host', iconSize: [110, 40], iconAnchor: [55, 40], html: el.outerHTML })
+        }).on('click', (e) => { e.originalEvent?.stopPropagation(); selectSpot(s.id, { scrollCard: true, fly: true, openCard: true }); }).addTo(st.lfLayers.markers);
       });
     }
   }
@@ -636,20 +647,7 @@
       pillEl.innerHTML = `<i class="sg-dot"></i><span>${firstTemp}° · ${verifiedCount ? `实测 ${verifiedCount} 处` : `${goodCount} 处可见`} · 日落 ${esc(sunsetTxt)}</span>`;
     }
 
-    const curIdx = Math.max(1, list.findIndex((x) => x.id === st.activeId) + 1);
-    if (inFav) {
-      $('#sgDrawerTitle').textContent = st.expanded
-        ? `我的收藏（${list.length} 处 · 按位置/排队/路况排序）`
-        : `按「${me?.label || '你'}」周边推荐（${list.length ? `${curIdx}/${list.length}` : '0'}）`;
-    } else if (inSup) {
-      $('#sgDrawerTitle').textContent = st.expanded
-        ? `川西刚需补给点（${list.length} 处 · 按距离排序）`
-        : `距「${me?.label || '你'}」最近补给（${curIdx}/${list.length}）· 充电/吸氧/净厕`;
-    } else {
-      $('#sgDrawerTitle').textContent = st.expanded
-        ? `川西全部机位（${list.length} 处 · 按海拔排序）`
-        : `横滑切换山头（${curIdx}/${list.length}）· 3D 镜头联动`;
-    }
+    updateDrawerHeader(list);
 
     if (inSup) {
       wrap.innerHTML = list.map((u) => {
@@ -824,88 +822,134 @@
     }).join('')}</div>`;
   }
 
-  function selectSpot(id, { scrollCard = false, fly = true } = {}) {
+  function updateDrawerHeader(list = getFiltered()) {
+    const me = X.Map.getUserLoc();
+    const curIdx = Math.max(1, list.findIndex((x) => x.id === st.activeId) + 1);
+    const titleEl = $('#sgDrawerTitle');
+    const expBtn = $('#sgToggleExpand');
+    if (expBtn) {
+      expBtn.textContent = st.drawerMode === 'expanded' ? '收起地图 ↓' : '列表 ↑';
+    }
+    if (!titleEl) return;
+    if (st.drawerMode === 'collapsed') {
+      if (st.filter === 'fav') {
+        titleEl.textContent = list.length ? `我的收藏（${list.length} 处）· 点地图标点看排队与路线` : '还没有收藏 · 点列表去逛逛';
+      } else if (st.filter === 'supply') {
+        titleEl.textContent = `附近 ${list.length} 处补给 · 点地图标点一键导航`;
+      } else {
+        titleEl.textContent = `共 ${list.length} 处机位 · 点地图小图标弹出详情`;
+      }
+      return;
+    }
+    if (st.filter === 'fav') {
+      titleEl.textContent = st.drawerMode === 'expanded'
+        ? `我的收藏（${list.length} 处 · 按位置/排队/路况排序）`
+        : `按「${me?.label || '你'}」周边推荐（${list.length ? `${curIdx}/${list.length}` : '0'}）`;
+    } else if (st.filter === 'supply') {
+      titleEl.textContent = st.drawerMode === 'expanded'
+        ? `川西刚需补给点（${list.length} 处 · 按距离排序）`
+        : `距「${me?.label || '你'}」最近补给（${curIdx}/${list.length}）`;
+    } else {
+      titleEl.textContent = st.drawerMode === 'expanded'
+        ? `川西全部机位（${list.length} 处 · 按海拔排序）`
+        : `横滑切换山头（${curIdx}/${list.length}）· 3D 镜头联动`;
+    }
+  }
+
+  function setDrawerMode(mode) {
+    st.drawerMode = mode;
+    const dr = $('#sgDrawer');
+    if (dr) {
+      dr.classList.toggle('collapsed', mode === 'collapsed');
+      dr.classList.toggle('expanded', mode === 'expanded');
+      dr.style.transform = '';
+    }
+    document.body.classList.toggle('sg-expanded', mode === 'expanded');
+    document.body.classList.toggle('sg-card-open', mode === 'card');
+    updateDrawerHeader();
+  }
+
+  function collapseDrawer() {
+    st.activeId = null;
+    setDrawerMode('collapsed');
+    const list = getFiltered();
+    renderMarkers(list);
+    drawRouteAndSightline(null);
+    haptic(4);
+  }
+
+  function selectSpot(id, { scrollCard = false, fly = true, openCard = true } = {}) {
     const list = getFiltered();
     const target = list.find((x) => x.id === id) || list[0];
     if (!target) return;
-    const changed = st.activeId !== target.id;
+    const changed = st.activeId !== target.id || st.drawerMode !== 'card';
     st.activeId = target.id;
+    if (openCard) setDrawerMode('card');
 
     $$('#sgCarousel .sg-card').forEach((el) => el.classList.toggle('on', el.dataset.sgCard === target.id));
     $$('#sgListWrap .sg-list-row').forEach((el) => el.classList.toggle('on', el.dataset.sgJump === target.id));
-    const idx = list.findIndex((x) => x.id === target.id) + 1;
-    const me = X.Map.getUserLoc();
-    $('#sgDrawerTitle').textContent = st.filter === 'fav'
-      ? (st.expanded ? `我的收藏（${list.length} 处 · 按位置/排队/路况排序）` : `按「${me?.label || '你'}」周边推荐（${idx}/${list.length}）`)
-      : (st.expanded ? `川西全部机位（${list.length} 处 · 按海拔排序）` : `横滑切换山头（${idx}/${list.length}）· 3D 镜头联动`);
+    updateDrawerHeader(list);
 
     renderMarkers(list);
     if (fly) flyToSpot(target);
     drawRouteAndSightline(target);
 
     if (scrollCard) {
-      const card = $(`#sgCarousel [data-sg-card="${target.id}"]`);
-      if (card) {
-        st.suppressScroll = true;
-        card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        setTimeout(() => { st.suppressScroll = false; }, 520);
-      }
+      setTimeout(() => {
+        const card = $(`#sgCarousel [data-sg-card="${target.id}"]`);
+        if (card) {
+          st.suppressScroll = true;
+          card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          setTimeout(() => { st.suppressScroll = false; }, 520);
+        }
+      }, 30);
     }
     if (changed) haptic(5);
   }
 
-  function setExpanded(on) {
-    st.expanded = !!on;
-    const dr = $('#sgDrawer');
-    if (dr) {
-      dr.classList.toggle('expanded', st.expanded);
-      dr.style.transform = '';
+  function render(shouldFit = false) {
+    const list = getFiltered();
+    if (!list.length && st.filter === 'fav') {
+      setDrawerMode('card');
+    } else if (st.activeId && !list.find((x) => x.id === st.activeId)) {
+      st.activeId = null;
     }
-    document.body.classList.toggle('sg-expanded', st.expanded);
-    const btn = $('#sgToggleExpand');
-    if (btn) btn.textContent = st.expanded ? '收起看 3D 雪山 ↓' : '展开全部 ↑';
-    const list = getFiltered();
-    const me = X.Map.getUserLoc();
-    const idx = Math.max(1, list.findIndex((x) => x.id === st.activeId) + 1);
-    $('#sgDrawerTitle').textContent = st.filter === 'fav'
-      ? (st.expanded ? `我的收藏（${list.length} 处 · 按位置/排队/路况排序）` : `按「${me?.label || '你'}」周边推荐（${list.length ? `${idx}/${list.length}` : '0'}）`)
-      : (st.expanded ? `川西全部机位（${list.length} 处 · 按海拔排序）` : `横滑切换山头（${idx}/${list.length}）· 3D 镜头联动`);
-  }
-
-  function render(shouldFly = false) {
-    const list = getFiltered();
-    if (!list.find((x) => x.id === st.activeId)) st.activeId = list[0]?.id || null;
     renderCarousel(list);
     if (st.map && st.mapReady) {
       renderMarkers(list);
-      const cur = list.find((x) => x.id === st.activeId);
-      if (cur) {
-        if (shouldFly) flyToSpot(cur);
-        drawRouteAndSightline(cur);
-      } else if (st.use3D) {
-        const emptyFC = { type: 'FeatureCollection', features: [] };
-        st.map.getSource('road-route')?.setData(emptyFC);
-        st.map.getSource('sight-line')?.setData(emptyFC);
+      if (st.drawerMode === 'card' && st.activeId) {
+        const cur = list.find((x) => x.id === st.activeId);
+        if (cur) {
+          if (shouldFit) flyToSpot(cur);
+          drawRouteAndSightline(cur);
+          return;
+        }
       }
+      drawRouteAndSightline(null);
+      if (shouldFit && list.length) fitAll();
     }
   }
 
   function onShow() {
     ensureMap();
     const list = getFiltered();
-    if (!list.find((x) => x.id === st.activeId)) st.activeId = list[0]?.id || null;
     renderCarousel(list);
+    setDrawerMode(st.drawerMode);
     setTimeout(() => {
       if (!st.map) return;
       st.use3D ? st.map.resize() : st.map.invalidateSize();
       if (st.mapReady) {
         renderMarkers(list);
-        const cur = list.find((x) => x.id === st.activeId);
-        if (cur) {
-          flyToSpot(cur, !st.initializedView);
-          drawRouteAndSightline(cur);
-          st.initializedView = true;
+        if (st.drawerMode === 'card' && st.activeId) {
+          const cur = list.find((x) => x.id === st.activeId);
+          if (cur) {
+            flyToSpot(cur, !st.initializedView);
+            drawRouteAndSightline(cur);
+          }
+        } else if (!st.initializedView && list.length) {
+          fitAll(true);
         }
+        st.initializedView = true;
       }
     }, 60);
   }
@@ -923,16 +967,25 @@
     grab.addEventListener('pointermove', (e) => {
       if (!active) return;
       dy = e.clientY - sy;
-      if (!st.expanded && dy < 0) dr.style.transform = `translateY(${Math.max(-220, dy)}px)`;
-      else if (st.expanded && dy > 0) dr.style.transform = `translateY(${Math.min(260, dy)}px)`;
+      if (st.drawerMode !== 'expanded' && dy < 0) dr.style.transform = `translateY(${Math.max(-220, dy)}px)`;
+      else if (st.drawerMode !== 'collapsed' && dy > 0) dr.style.transform = `translateY(${Math.min(240, dy)}px)`;
     });
     const end = () => {
       if (!active) return;
       active = false;
       dr.classList.remove('dragging');
       dr.style.transform = '';
-      if (!st.expanded && dy < -48) { setExpanded(true); haptic(6); }
-      else if (st.expanded && dy > 48) { setExpanded(false); haptic(6); }
+      if (dy < -42) {
+        setDrawerMode(st.drawerMode === 'collapsed' && st.activeId ? 'card' : 'expanded');
+        haptic(6);
+      } else if (dy > 42) {
+        if (st.drawerMode === 'expanded') setDrawerMode(st.activeId ? 'card' : 'collapsed');
+        else collapseDrawer();
+        haptic(6);
+      } else if (Math.abs(dy) < 6 && st.drawerMode === 'collapsed') {
+        setDrawerMode('expanded');
+        haptic(5);
+      }
     };
     grab.addEventListener('pointerup', end);
     grab.addEventListener('pointercancel', end);
@@ -943,14 +996,16 @@
       const b = e.target.closest('[data-f]'); if (!b) return;
       st.filter = b.dataset.f;
       $$('#spotFilterRow button').forEach((x) => x.classList.toggle('on', x === b));
+      st.activeId = null;
+      setDrawerMode('collapsed');
       haptic(5);
       if (st.filter === 'fav') {
         const favList = buildFavItems();
-        st.activeId = favList[0]?.id || null;
+        if (!favList.length) setDrawerMode('card');
         render(true);
         if (favList.length) {
           const me = X.Map.getUserLoc();
-          X.UI.island(`已同步 ${favList.length} 处收藏`, `按「${me?.label || '当前位置'}」综合排队与路况自动推荐`);
+          X.UI.island(`已同步 ${favList.length} 处收藏`, `按「${me?.label || '当前位置'}」标注排队，点标点看详情`);
         }
       } else {
         render(true);
@@ -1002,11 +1057,15 @@
     });
 
     $('#btnPassBroadcast').onclick = () => X.UI.openPassBroadcastSheet(() => { render(false); X.Live.renderAll(); }, st.activeId);
-    $('#sgToggleExpand').onclick = () => { setExpanded(!st.expanded); haptic(6); };
+    $('#sgToggleExpand').onclick = () => {
+      setDrawerMode(st.drawerMode === 'expanded' ? (st.activeId ? 'card' : 'collapsed') : 'expanded');
+      haptic(6);
+    };
+    $('#sgCloseCard')?.addEventListener('click', () => collapseDrawer());
 
     let scT;
     $('#sgCarousel').addEventListener('scroll', () => {
-      if (st.suppressScroll) return;
+      if (st.suppressScroll || st.drawerMode !== 'card') return;
       clearTimeout(scT);
       scT = setTimeout(() => {
         const box = $('#sgCarousel');
@@ -1057,28 +1116,27 @@
       if (e.target.closest('[data-spot-detail]')) return;
       const row = e.target.closest('[data-sg-jump]');
       if (!row) return;
-      setExpanded(false);
-      selectSpot(row.dataset.sgJump, { scrollCard: true, fly: true });
+      selectSpot(row.dataset.sgJump, { scrollCard: true, fly: true, openCard: true });
     });
 
     bindDrawerDrag();
+    setDrawerMode('collapsed');
     render(false);
   }
 
   function jumpToSpot(id) {
     st.filter = 'all';
     $$('#spotFilterRow button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'all'));
-    setExpanded(false);
     render(false);
-    selectSpot(id, { scrollCard: true, fly: true });
+    selectSpot(id, { scrollCard: true, fly: true, openCard: true });
   }
 
   function openMyFavs() {
     st.filter = 'fav';
     $$('#spotFilterRow button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'fav'));
-    setExpanded(false);
+    st.activeId = null;
     const favList = buildFavItems();
-    st.activeId = favList[0]?.id || null;
+    setDrawerMode(favList.length ? 'collapsed' : 'card');
     X.goTab('spots');
     render(true);
   }
@@ -1087,7 +1145,8 @@
     syncFavCountBadge();
     if (st.filter === 'fav') {
       const list = buildFavItems();
-      if (!list.find((x) => x.id === st.activeId)) st.activeId = list[0]?.id || null;
+      if (!list.length) setDrawerMode('card');
+      else if (st.activeId && !list.find((x) => x.id === st.activeId)) st.activeId = null;
       render(false);
     } else if ($('#page-spots')?.classList.contains('active')) {
       render(false);
@@ -1098,14 +1157,14 @@
     st.filter = 'supply';
     $$('#spotFilterRow button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'supply'));
     $('#spotFilterRow button[data-f="supply"]')?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    setExpanded(false);
     st.activeId = targetId || null;
+    setDrawerMode(targetId ? 'card' : 'collapsed');
     X.goTab('spots');
     render(!targetId);
     if (targetId) {
-      setTimeout(() => selectSpot(targetId, { scrollCard: true, fly: true }), 180);
+      setTimeout(() => selectSpot(targetId, { scrollCard: true, fly: true, openCard: true }), 180);
     } else {
-      X.UI.island('已标注周边补给设施', '快充 · 加油 · 吸氧 · 洁净洗手间按距离排序');
+      X.UI.island('已标注周边补给设施', '点地图小图标弹出导航与详情');
     }
   }
 

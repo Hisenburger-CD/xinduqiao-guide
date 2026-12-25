@@ -116,13 +116,16 @@
       </button>
     </div>
 
-    <!-- 底部可拖拽暖雪瓷毛玻璃抽屉（横滑卡片联动 3D 镜头，上拉展开全列表） -->
-    <div class="sg-drawer" id="sgDrawer">
+    <!-- 底部可拖拽暖雪瓷毛玻璃抽屉（默认缩起让出整屏地图，点击标点平滑弹出卡片，上拉展开全列表） -->
+    <div class="sg-drawer collapsed" id="sgDrawer">
       <div class="sg-grab-zone" id="sgGrab">
         <span class="sg-grab-bar"></span>
         <div class="sg-grab-meta">
-          <span id="sgDrawerTitle">横滑卡片 · 3D 镜头自动飞往</span>
-          <button class="sg-expand-btn" id="sgToggleExpand">展开全部 ↑</button>
+          <span id="sgDrawerTitle">点地图标点查看详情</span>
+          <div class="sg-grab-acts">
+            <button class="sg-close-btn" id="sgCloseCard" aria-label="收起卡片">收起</button>
+            <button class="sg-expand-btn" id="sgToggleExpand">列表 ↑</button>
+          </div>
         </div>
       </div>
       <div class="sg-carousel" id="sgCarousel"></div>
