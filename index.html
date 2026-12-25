@@ -118,13 +118,17 @@
       </div>
     </div>
 
-    <!-- 共享真 3D WebGL 素雪浮雕 / 高清卫星地图舞台（柔雾渐变融入米白雪纸底色） -->
+    <!-- 共享雪山舞台：实况模式默认展示真实雪山柔雾实景（可一键切真3D）；收藏路线模式直接展示真 3D 素雪浮雕地形 -->
     <div class="alp-stage" id="alpStage">
+      <div class="alp-photo-hero" id="alpPhotoHero">
+        <div class="alp-photo-bg" id="alpPhotoBg"></div>
+        <div class="alp-photo-pins" id="alpPhotoPins"></div>
+      </div>
       <div class="alp-canvas" id="spotsGisCanvas"></div>
       <div class="alp-mist" aria-hidden="true"></div>
       <div class="alp-stage-ctrls" id="sgTools">
         <button class="alp-mini-btn pressable" data-sg="layer" title="切换 素雪浮雕 / 高清卫星">
-          <span id="sgLayerTxt">卫星</span>
+          <span id="sgLayerTxt">3D地图</span>
         </button>
         <button class="alp-mini-btn pressable" data-sg="expand3d" title="全屏 / 收起 3D 雪山地图">
           <span id="sgExpandTxt">全屏</span>
@@ -133,14 +137,14 @@
       </div>
     </div>
 
-    <!-- 模式 A 底部：真实小时日照金山曲线图 + 深森绿门票式 3 秒实况播报条 -->
+    <!-- 模式 A 底部：无框悬浮日照金山小时曲线 + 真缺口深森绿门票条 -->
     <div class="alp-live-foot" id="alpLiveFoot">
       <div class="alp-chart-card">
         <div class="alp-chart-hd">
-          <b>日照金山窗口</b>
+          <b>日照金山</b>
           <div class="alp-legend">
-            <span><i class="solid"></i>今日金山</span>
-            <span><i class="dash"></i>低云遮挡</span>
+            <span><i class="solid"></i>今日</span>
+            <span><i class="dash"></i>低云</span>
           </div>
         </div>
         <div class="alp-chart-box" id="alpChartBox"></div>
@@ -152,27 +156,27 @@
             <span class="alp-tk-star">✦</span>
             <div>
               <b>站长 3 秒实况播报</b>
-              <small id="alpTicketSub">NO. 0836 · 一张图一句话同步全网</small>
+              <small id="alpTicketSub">NO. 0836 · XINDUQIAO LIVE</small>
             </div>
           </div>
-          <div class="alp-tk-notch"></div>
+          <div class="alp-tk-cut" aria-hidden="true"></div>
           <div class="alp-tk-r">
             <b id="alpTicketTime">18:19</b>
-            <small>日落窗口</small>
+            <small>日落金山</small>
           </div>
         </button>
         <button class="alp-ticket-side pressable" id="alpAddSpotBtn" aria-label="上传新机位" title="上传新机位（自动读照片 GPS）">
-          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M9 6v12M14 10.5h3M14 13.5h2"/></svg>
         </button>
       </div>
     </div>
 
-    <!-- 模式 B 底部：三大瑞士极简指标 + 彩色路况交通分段条 + 深森绿「立即导航」卡 -->
+    <!-- 模式 B 底部：三大瑞士极简数字 + 彩色路况交通滑块条 + 深森绿「立即导航」浮卡 -->
     <div class="alp-route-foot" id="alpRouteFoot" style="display:none">
       <div class="alp-kpi-row" id="alpKpiRow">
-        <div class="alp-kpi"><b id="alpKpiDist">-- km</b><span>驾车距离</span></div>
-        <div class="alp-kpi"><b id="alpKpiAlt">-- m</b><span>目的地海拔</span></div>
-        <div class="alp-kpi" id="alpKpiWaitBox"><b id="alpKpiWait">0 min</b><span>预计排队</span></div>
+        <div class="alp-kpi"><b id="alpKpiDist">--<small>km</small></b><span>驾车距离</span></div>
+        <div class="alp-kpi"><b id="alpKpiAlt">--<small>m</small></b><span>目的地海拔</span></div>
+        <div class="alp-kpi" id="alpKpiWaitBox"><b id="alpKpiWait">0<small>min</small></b><span>预计排队</span></div>
       </div>
 
       <div class="alp-seg-card" id="alpSegCard">

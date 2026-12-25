@@ -33,15 +33,16 @@
   const fmtAlt = (n) => Number(n || 3500).toLocaleString();
 
   const st = {
-    mode: 'live',      // 'live' (左图：雪山实况总览) | 'route' (右图：我的收藏 / 景点路线)
-    scope: 'fav',      // route 模式下：'fav' (我的收藏，自动同步吃住逛) | 'all' (全部 7 处雪山景点)
-    tileStyle: 'relief', // 'relief' (瑞士素雪 3D 浮雕，封顶原生 z=13 绝无灰块) | 'sat' (高清卫星雪山)
+    mode: 'live',        // 'live' (左图：雪山实景柔雾总览) | 'route' (右图：素雪 3D 浮雕山体 + 我的收藏路线)
+    scope: 'fav',        // route 模式下：'fav' (我的收藏，自动同步吃住逛) | 'all' (全部雪山景点)
+    liveVisual: 'photo', // live 模式下：'photo' (真实雪山森林柔雾画卷) | 'map' (3D 地形)
+    tileStyle: 'relief', // 'relief' (纯白素雪 3D DEM 山体浮雕着色，绝无杂乱文字) | 'sat' (高清卫星雪山)
     is3D: true,
     showRoute: true,
     showNearby: false,
     fullMap: false,
     activeId: null,
-    chartIdx: 4,       // 默认高亮 18:00 日落金山窗口
+    chartIdx: 4,
     use3D: false,
     map: null,
     mapReady: false,
@@ -232,48 +233,54 @@
     return {
       version: 8,
       sources: {
-        'arcgis-topo': { type: 'raster', tiles: [gisTileUrl('topo')], tileSize: 256, maxzoom: 13 },
         'arcgis-sat': { type: 'raster', tiles: [gisTileUrl('sat')], tileSize: 256, maxzoom: 16 },
         'arcgis-labels': { type: 'raster', tiles: [gisTileUrl('labels')], tileSize: 256, maxzoom: 13 },
         'terrain-dem': { type: 'raster-dem', tiles: [demTileUrl()], encoding: 'terrarium', tileSize: 256, maxzoom: 13 },
+        'hillshade-dem': { type: 'raster-dem', tiles: [demTileUrl()], encoding: 'terrarium', tileSize: 256, maxzoom: 13 },
         'road-route': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
         'sight-line': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }
       },
-      terrain: { source: 'terrain-dem', exaggeration: 1.72 },
+      terrain: { source: 'terrain-dem', exaggeration: 1.85 },
       sky: {
-        'sky-color': '#ECEBE6',
-        'sky-horizon-blend': 0.72,
-        'horizon-color': '#F2F1EC',
-        'horizon-fog-blend': 0.85,
-        'fog-color': '#F2F1EC',
-        'fog-ground-blend': 0.45
+        'sky-color': '#F1F0EC',
+        'sky-horizon-blend': 0.85,
+        'horizon-color': '#F1F0EC',
+        'horizon-fog-blend': 0.9,
+        'fog-color': '#F1F0EC',
+        'fog-ground-blend': 0.55
       },
       layers: [
-        // 瑞士素雪 3D 浮雕底图（原生封顶 z=13 绝无灰块，低饱和雪白山体雕塑质感！）
+        // 1:1 瑞士素白雪山 3D 雕塑浮雕底色 + 实时 DEM 光影山体（无杂乱路名与外文，纯粹雪峰明暗雕塑！）
+        { id: 'lyr-snow-bg', type: 'background', paint: { 'background-color': '#EFEFE9' } },
         {
-          id: 'lyr-topo', type: 'raster', source: 'arcgis-topo',
+          id: 'lyr-relief', type: 'hillshade', source: 'hillshade-dem',
           layout: { visibility: 'visible' },
-          paint: { 'raster-saturation': -0.78, 'raster-contrast': 0.14, 'raster-brightness-min': 0.06, 'raster-brightness-max': 0.98 }
+          paint: {
+            'hillshade-illumination-direction': 315,
+            'hillshade-exaggeration': 0.88,
+            'hillshade-shadow-color': '#88948E',
+            'hillshade-highlight-color': '#FFFFFF',
+            'hillshade-accent-color': '#55645C'
+          }
         },
         { id: 'lyr-sat', type: 'raster', source: 'arcgis-sat', layout: { visibility: 'none' } },
         { id: 'lyr-labels', type: 'raster', source: 'arcgis-labels', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.85 } },
-        // 瑞士赤陶红渐变 3D 驾车公路丝带（1:1 呼应参考图雪山红线！）
+        // 瑞士赤陶红渐变 3D 驾车公路丝带（精准呼应参考图雪山红线！）
         {
           id: 'lyr-road-glow', type: 'line', source: 'road-route',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#F59E0B', 'line-width': 9, 'line-opacity': 0.24, 'line-blur': 4 }
+          paint: { 'line-color': '#F59E0B', 'line-width': 11, 'line-opacity': 0.28, 'line-blur': 5 }
         },
         {
           id: 'lyr-road-casing', type: 'line', source: 'road-route',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#FFFFFF', 'line-width': 5.8, 'line-opacity': 0.92 }
+          paint: { 'line-color': '#FFFFFF', 'line-width': 5.8, 'line-opacity': 0.95 }
         },
         {
           id: 'lyr-road-core', type: 'line', source: 'road-route',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: { 'line-color': '#C84B31', 'line-width': 3.4, 'line-opacity': 1 }
         },
-        // 观景台 → 贡嘎 / 雅拉 金色极细视线虚线
         {
           id: 'lyr-sight-core', type: 'line', source: 'sight-line',
           layout: { 'line-cap': 'round' },
@@ -331,20 +338,24 @@
   }
 
   function applyLayers() {
-    if (!st.map || !st.mapReady) return;
+    const showPhoto = st.mode === 'live' && st.liveVisual === 'photo' && !st.fullMap;
+    $('#alpStage')?.classList.toggle('photo-mode', showPhoto);
+
     const isSat = st.tileStyle === 'sat';
-    if (st.use3D) {
-      st.map.setLayoutProperty('lyr-topo', 'visibility', isSat ? 'none' : 'visible');
-      st.map.setLayoutProperty('lyr-sat', 'visibility', isSat ? 'visible' : 'none');
-      st.map.setLayoutProperty('lyr-labels', 'visibility', isSat ? 'visible' : 'none');
-      st.map.setTerrain(st.is3D ? { source: 'terrain-dem', exaggeration: 1.72 } : null);
-    } else if (typeof L !== 'undefined') {
-      if (st.lfLayers.tile) st.map.removeLayer(st.lfLayers.tile);
-      st.lfLayers.tile = L.tileLayer(gisTileUrl(isSat ? 'sat' : 'topo'), { maxNativeZoom: isSat ? 16 : 13, maxZoom: 17, crossOrigin: true }).addTo(st.map);
+    if (st.map && st.mapReady) {
+      if (st.use3D) {
+        st.map.setLayoutProperty('lyr-relief', 'visibility', isSat ? 'none' : 'visible');
+        st.map.setLayoutProperty('lyr-sat', 'visibility', isSat ? 'visible' : 'none');
+        st.map.setLayoutProperty('lyr-labels', 'visibility', isSat ? 'visible' : 'none');
+        st.map.setTerrain(st.is3D ? { source: 'terrain-dem', exaggeration: 1.85 } : null);
+      } else if (typeof L !== 'undefined') {
+        if (st.lfLayers.tile) st.map.removeLayer(st.lfLayers.tile);
+        st.lfLayers.tile = L.tileLayer(gisTileUrl(isSat ? 'sat' : 'topo'), { maxNativeZoom: isSat ? 16 : 13, maxZoom: 17, crossOrigin: true }).addTo(st.map);
+      }
     }
     const lbl = $('#sgLayerTxt');
-    if (lbl) lbl.textContent = isSat ? '素雪' : '卫星';
-    $('#alpStage')?.classList.toggle('sat-mode', isSat);
+    if (lbl) lbl.textContent = showPhoto ? '3D地图' : (isSat ? '素雪' : '卫星');
+    $('#alpStage')?.classList.toggle('sat-mode', !showPhoto && isSat);
   }
 
   function flyToSpot(s, instant = false) {
@@ -430,7 +441,8 @@
     // 用真实高德/路网里程实时更新「驾车距离」和「预计耗时」
     if (road && st.activeId === s.id) {
       const distEl = $('#alpKpiDist'), estEl = $('#alpDriveEst');
-      if (distEl) distEl.textContent = X.Map.fmtDist(road.distance / 1000);
+      const kmVal = road.distance / 1000;
+      if (distEl) distEl.innerHTML = kmVal < 1 ? `${Math.round(kmVal * 1000)}<small>m</small>` : `${kmVal.toFixed(1)}<small>km</small>`;
       if (estEl) estEl.textContent = `~${Math.max(1, Math.round(road.duration / 60))} min`;
     }
   }
@@ -592,6 +604,38 @@
       </div>`;
   }
 
+  // 渲染左图（实况模式）真实川西雪山松林柔雾画卷 + 悬浮洁白垭口实况气泡（1:1 呼应参考图左屏！）
+  function renderPhotoHero(list, cur) {
+    const bg = $('#alpPhotoBg'), pinsEl = $('#alpPhotoPins');
+    if (!bg || !pinsEl) return;
+    const heroImg = (cur && cur.id !== 'gunong' ? cur.img : 'assets/cover.jpg') || 'assets/cover.jpg';
+    bg.style.backgroundImage = `url('${heroImg}')`;
+
+    // 精选 3 个错落有致的悬浮洁白雪山实况气泡（模仿 Summit Express 2 min / Base Gondola 布局）
+    const featured = list.slice(0, 3);
+    const slots = [
+      { left: '54%', top: '26%' },
+      { left: '16%', top: '54%' },
+      { left: '58%', top: '68%' }
+    ];
+    pinsEl.innerHTML = featured.map((s, i) => {
+      const short = s.name.split(/[·（(]/)[0].trim().slice(0, 5);
+      const val = s.alpenglow ? '日照金山' : (s.wait.waitMin > 0 ? s.wait.badge : `${s.alt}m`);
+      const on = cur && s.id === cur.id;
+      return `<button class="alp-hero-pill ${on ? 'on' : ''} st-${s.wait.code}" data-hero-pick="${s.id}" style="left:${slots[i].left};top:${slots[i].top}">
+        <b>${esc(short)}</b><em>${esc(val)}</em>
+      </button>`;
+    }).join('');
+  }
+
+  function fmtKpiDist(km) {
+    return km < 1 ? `${Math.round(km * 1000)}<small>m</small>` : `${km.toFixed(1)}<small>km</small>`;
+  }
+  function fmtKpiWait(wait) {
+    if (wait.kpi.endsWith(' min')) return `${wait.kpi.replace(' min', '')}<small>min</small>`;
+    return esc(wait.kpi);
+  }
+
   /* ---------- 渲染全页（双态完美对齐参考图） ---------- */
   function renderUI(list) {
     const me = X.Map?.getUserLoc ? X.Map.getUserLoc() : { lat: 30.04671, lng: 101.49180, label: '新都桥镇' };
@@ -607,6 +651,7 @@
 
     const cur = list.find((x) => x.id === st.activeId) || list[0] || null;
     const sunset = X.CLOUD?.weather?.sunset || X.META.sunset || '18:19';
+    applyLayers();
 
     // Mode A：雪山实况总览
     if (st.mode === 'live') {
@@ -618,11 +663,12 @@
       $('#alpTemp').textContent = `${tempVal}°`;
       $('#alpSubMetric').textContent = `海拔 ${fmtAlt(cur?.alt || 3600)} m · 日照金山 ${scoreVal}%`;
       $('#alpRightVal').textContent = sunset;
-      $('#alpRightSub').textContent = verifiedCnt ? `日落 · 站长实测 ${verifiedCnt} 处` : `今日日落 · 晴朗可见`;
+      $('#alpRightSub').textContent = verifiedCnt ? `日落 · 实测 ${verifiedCnt} 处` : `今日日落 · 晴朗`;
       $('#alpTicketTime').textContent = sunset;
       $('#alpTicketSub').textContent = cur?.cloudVerified
-        ? `刚刚更新 · ${cur.name.split(/[·（(]/)[0]}：${cur.text.slice(0, 14)}`
-        : 'NO. 0836 · 一张图一句话同步全网';
+        ? `LIVE · ${cur.name.split(/[·（(]/)[0]}：${cur.text.slice(0, 14)}`
+        : 'NO. 0836 · XINDUQIAO LIVE';
+      renderPhotoHero(list, cur);
       renderChart(cur);
       return;
     }
@@ -640,13 +686,13 @@
       $('#alpStartTag').textContent = `✦ ${me.label}`;
       $('#alpStatusMain').textContent = '暂无收藏点';
       $('#alpStatusSub').textContent = '在「吃住逛」点 ♥ 自动同步';
-      $('#alpKpiDist').textContent = '--';
-      $('#alpKpiAlt').textContent = '--';
-      $('#alpKpiWait').textContent = '--';
+      $('#alpKpiDist').innerHTML = '--';
+      $('#alpKpiAlt').innerHTML = '--';
+      $('#alpKpiWait').innerHTML = '--';
       $('#alpRoadTitle').textContent = '尚未收藏';
       $('#alpRoadMeta').textContent = '收藏后自动按位置算排队与路况';
       $('#alpDriveEst').textContent = '';
-      $('#alpSegBar').innerHTML = '<i class="s-ok"></i>';
+      $('#alpSegBar').innerHTML = '<span class="s-ok"></span>';
       $('#alpSegL').textContent = me.label;
       $('#alpSegMid').textContent = '去挑几家心仪的店';
       $('#alpSegR').textContent = '目的地';
@@ -668,12 +714,12 @@
     statusMain.className = `st-${cur.wait.code}`;
     $('#alpStatusSub').textContent = `${cur.road.short} · ${cur.kind === 'shop' ? (X.TYPE[cur.type] || '好店') : (cur.vehicle || '轿车直达')}`;
 
-    // 三大瑞士极简数字
-    $('#alpKpiDist').textContent = X.Map.fmtDist(cur.km);
-    $('#alpKpiAlt').textContent = `${fmtAlt(cur.alt)} m`;
+    // 三大瑞士极简数字（数字大字 + 单位细小排版，1:1 复刻 4.2 km / 1,440 m / 18°）
+    $('#alpKpiDist').innerHTML = fmtKpiDist(cur.km);
+    $('#alpKpiAlt').innerHTML = `${fmtAlt(cur.alt)}<small>m</small>`;
     const waitBox = $('#alpKpiWaitBox');
     waitBox.className = `alp-kpi st-${cur.wait.code}`;
-    $('#alpKpiWait').textContent = cur.wait.kpi;
+    $('#alpKpiWait').innerHTML = fmtKpiWait(cur.wait);
 
     // 彩色路况交通分段条（1:1 复刻 Pine Pitch 彩色滑块条）
     $('#alpRoadTitle').textContent = cur.road.title;
@@ -809,26 +855,45 @@
       renderChart(list.find((x) => x.id === st.activeId) || list[0]);
     });
 
-    // 3D 舞台微控制钮（卫星/素雪、全屏、更多）
+    // 左图实景柔雾雪山气泡点击切换垭口实况（再点打开实况详情）
+    $('#alpPhotoPins')?.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-hero-pick]'); if (!b) return;
+      const id = b.dataset.heroPick;
+      if (st.activeId === id) {
+        openItemDetail(getActiveList().find((x) => x.id === id));
+      } else {
+        selectItem(id, true);
+      }
+    });
+
+    // 3D 舞台微控制钮（实况下切换 实景/3D地图；地图下切换 素雪浮雕/高清卫星；全屏；更多）
     $('#sgTools').addEventListener('click', (e) => {
       const b = e.target.closest('[data-sg]'); if (!b) return;
       const act = b.dataset.sg;
       if (act === 'layer') {
-        st.tileStyle = st.tileStyle === 'relief' ? 'sat' : 'relief';
-        applyLayers();
+        if (st.mode === 'live' && st.liveVisual === 'photo' && !st.fullMap) {
+          st.liveVisual = 'map';
+          applyLayers();
+          setTimeout(() => st.map && (st.use3D ? st.map.resize() : st.map.invalidateSize()), 40);
+        } else {
+          st.tileStyle = st.tileStyle === 'relief' ? 'sat' : 'relief';
+          applyLayers();
+        }
         haptic(5);
       } else if (act === 'expand3d') {
+        if (st.mode === 'live' && !st.fullMap) st.liveVisual = 'map';
         setFullMap(!st.fullMap);
+        applyLayers();
         haptic(6);
       } else if (act === 'more') {
         const loc = X.Map.getUserLoc();
         haptic(5);
-        X.UI.actionSheet('3D 地图工具', [
-          { text: st.is3D ? '切换 2D 平面俯视' : '开启 3D 立体雪山', fn: () => { st.is3D = !st.is3D; applyLayers(); const cur = getActiveList().find((x) => x.id === st.activeId); if (cur) flyToSpot(cur); } },
+        X.UI.actionSheet('地图与工具', [
+          ...(st.mode === 'live' ? [{ text: st.liveVisual === 'photo' ? '切换 3D 立体雪山地图' : '切回雪山实景画卷', fn: () => { st.liveVisual = st.liveVisual === 'photo' ? 'map' : 'photo'; applyLayers(); } }] : []),
+          { text: st.tileStyle === 'relief' ? '切换高清实景卫星雪山' : '切回瑞士素雪 3D 浮雕', fn: () => { st.liveVisual = 'map'; st.tileStyle = st.tileStyle === 'relief' ? 'sat' : 'relief'; applyLayers(); } },
           { text: '实景指山罗盘（贡嘎 / 雅拉）', fn: () => X.Tools && X.Tools.openCompass() },
           { text: `切换出发定位（当前：${loc?.label || '新都桥镇'}）`, fn: pickLoc },
-          { text: st.showNearby ? '隐藏周边咖啡民宿' : '叠显周边免排队吃住', fn: () => { st.showNearby = !st.showNearby; renderNearbyShops3D(); } },
-          { text: '全览川西群峰', fn: () => fitAll() },
+          { text: '全览川西群峰', fn: () => { st.liveVisual = 'map'; applyLayers(); fitAll(); } },
           { text: '上传新机位（自动读照片 GPS）', fn: () => X.UI.openAddSpotSheet(() => { render(true); X.Live.renderAll(); }) }
         ]);
       }
