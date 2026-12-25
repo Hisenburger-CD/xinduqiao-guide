@@ -589,7 +589,7 @@
       applyTheme(v);
       X.UI.island('主题已切换', v === 'dark' ? '纯黑暗夜模式' : v === 'light' ? '浅色日间模式' : '跟随系统外观');
     });
-    $('#mOpenFav').onclick = () => { X.UI.closeSheet(); X.Places.openFavMap(); };
+    $('#mOpenFav').onclick = () => { X.UI.closeSheet(); X.Spots ? X.Spots.openMyFavs() : X.Places.openFavMap(); };
     $('#mOpenCompass').onclick = () => openCompass();
     $('#mOpenOffline').onclick = () => openSettingsHub();
     $('#mOpenBroadcast').onclick = () => X.UI.openPassBroadcastSheet(() => { X.Spots.render(false); X.Live.renderAll(); });

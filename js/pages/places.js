@@ -36,10 +36,10 @@
     const favBanner = state.cat === 'fav' && favs.length ? `
       <div class="fav-map-cta" id="btnFavToMap">
         <div>
-          <b>把已收藏的 ${favs.length} 个景点与好店生成顺路图</b>
-          <span>实时查看排队人数 · 满座一键换离你最近备选</span>
+          <b>已同步 ${favs.length} 个收藏到「景点 · 我的收藏」</b>
+          <span>按当前位置智能推荐 · 自动算排队时间与路况</span>
         </div>
-        <button class="btn ink sm">打开动线图 →</button>
+        <button class="btn ink sm">3D 周边推荐 →</button>
       </div>` : '';
 
     if (!list.length) {
@@ -75,7 +75,7 @@
     }).join('');
 
     const favToMap = $('#btnFavToMap');
-    if (favToMap) favToMap.onclick = () => openFavMap();
+    if (favToMap) favToMap.onclick = () => (X.Spots?.openMyFavs ? X.Spots.openMyFavs() : openFavMap());
   }
 
   function render(fitMap = false) {

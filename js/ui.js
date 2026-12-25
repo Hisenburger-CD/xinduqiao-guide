@@ -125,9 +125,10 @@
       if (svg) { svg.classList.remove('pop'); void svg.offsetWidth; svg.classList.add('pop'); }
       else if (b.textContent.includes('收藏')) b.textContent = on ? '已收藏进动线' : '收藏进动线';
     });
-    if (on) island('已加入收藏动线', '在「动线图 · 我收藏的」可一键规划顺路路线');
+    if (on) island('已加入我的收藏', '已自动同步至「景点 · 我的收藏」按位置推荐');
     else haptic(6);
     X.Places && X.Places.onFavChanged && X.Places.onFavChanged();
+    X.Spots && X.Spots.onFavChanged && X.Spots.onFavChanged();
     X.Map && X.Map.refreshAll && X.Map.refreshAll(false);
   }
 
