@@ -370,14 +370,15 @@
 .sg-drawer.expanded .sg-carousel { display: none; }
 
 .sg-card {
-  flex: 0 0 86%; scroll-snap-align: center; scroll-snap-stop: always;
+  flex: 0 0 88%; width: 88%; max-width: 88%; min-width: 0; box-sizing: border-box; overflow: hidden;
+  scroll-snap-align: center; scroll-snap-stop: always;
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF9F6 100%);
   border-radius: 20px; padding: 11px;
   box-shadow: 0 6px 20px rgba(24, 34, 28, .07), 0 1px 2px rgba(24, 34, 28, .04), inset 0 1px 1px #FFFFFF;
   transition: transform .3s var(--spring), box-shadow .25s;
 }
 .sg-card.on { box-shadow: 0 10px 26px rgba(24, 34, 28, .12), inset 0 0 0 1.2px rgba(28, 38, 32, .22), inset 0 1px 1px #FFFFFF; }
-.sg-card-top { display: flex; gap: 10px; }
+.sg-card-top { display: flex; gap: 10px; min-width: 0; }
 .sg-card-pic {
   position: relative; width: 74px; height: 76px; border-radius: 14px; flex: none;
   background: #2b3430 center / cover no-repeat; overflow: hidden; cursor: pointer;

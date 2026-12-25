@@ -54,7 +54,7 @@
 
   const st = {
     filter: 'all',     // all | fav | classic | niche | wild
-    tileStyle: 'topo', // topo（全彩清晰 3D 地形公路图，封顶原生 z=13 绝无灰块）| sat（高清卫星雪山）
+    tileStyle: 'sat',  // sat（高清 3D 卫星实景 + 路网地名，16 级超清一眼看懂山谷道路）| topo（彩色地形图）
     is3D: true,
     showRoute: true,
     showNearby: false,
@@ -249,18 +249,20 @@
         'fog-ground-blend': 0.32
       },
       layers: [
-        // 清晰全彩 ArcGIS 地形公路图（含山谷绿意、蓝河、G318/G248 公路线与城镇地形，严格封顶原生 z=13 绝无灰块）
         {
           id: 'lyr-topo', type: 'raster', source: 'arcgis-topo',
-          layout: { visibility: 'visible' },
+          layout: { visibility: 'none' },
           paint: { 'raster-saturation': 0.14, 'raster-contrast': 0.08, 'raster-brightness-min': 0.02 }
         },
-        { id: 'lyr-sat', type: 'raster', source: 'arcgis-sat', layout: { visibility: 'none' } },
-        { id: 'lyr-labels', type: 'raster', source: 'arcgis-labels', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.88 } },
-        // 柔和 3D 山脊阴影叠加，让彩色地形在立体视角下山谷层次更分明、一眼看懂地理方位
+        {
+          id: 'lyr-sat', type: 'raster', source: 'arcgis-sat',
+          layout: { visibility: 'visible' },
+          paint: { 'raster-saturation': 0.12, 'raster-contrast': 0.06, 'raster-brightness-min': 0.03 }
+        },
+        { id: 'lyr-labels', type: 'raster', source: 'arcgis-labels', layout: { visibility: 'visible' }, paint: { 'raster-opacity': 0.92 } },
         {
           id: 'lyr-hillshade', type: 'hillshade', source: 'hillshade-dem',
-          layout: { visibility: 'visible' },
+          layout: { visibility: 'none' },
           paint: {
             'hillshade-illumination-direction': 315,
             'hillshade-exaggeration': 0.34,
@@ -313,6 +315,7 @@
       });
       st.map.on('load', () => {
         st.mapReady = true;
+        $('#spotsGisCanvas')?.classList.toggle('sat-mode', st.tileStyle === 'sat');
         addPeakMarkers3D();
         const list = getFiltered();
         renderMarkers(list);
@@ -635,7 +638,6 @@
                 <div class="sg-card-meta">
                   <span data-sg-dist="${s.id}">${X.Map.fmtDist(s.km)} · 约${s.driveMin}分</span>
                   <span class="sg-road-tag ${s.road.roadLevel}">${esc(s.road.roadTag)}</span>
-                  <span>${esc(typeLabel)}</span>
                 </div>
                 <div class="sg-mini-track">
                   ${s.road.segs.map((c, i) => `<i class="s-${c} ${i === 1 ? 'thumb' : ''}"></i>`).join('')}
@@ -884,8 +886,8 @@
         haptic(5);
         X.UI.actionSheet('地图设置', [
           {
-            text: st.tileStyle === 'topo' ? '切换高清实景卫星图' : '切回全彩立体地形图',
-            fn: () => { st.tileStyle = st.tileStyle === 'topo' ? 'sat' : 'topo'; applyLayers(); }
+            text: st.tileStyle === 'sat' ? '切换等高线地形图' : '切回高清 3D 卫星图',
+            fn: () => { st.tileStyle = st.tileStyle === 'sat' ? 'topo' : 'sat'; applyLayers(); }
           },
           {
             text: st.is3D ? '切换 2D 平面视图' : '恢复 3D 立体视图',
