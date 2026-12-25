@@ -61,169 +61,83 @@
     <div class="ig-feed" id="igFeed"></div>
   </section>
 
-  <!-- ================= TAB 2：景点（雪白极简 Swiss Alpine 高定组件与图标体系） ================= -->
-  <section class="page alp-page" id="page-spots" data-mode="live">
-    <!-- 顶部栏 -->
-    <header class="alp-top">
-      <div class="alp-top-left" id="alpTopLeft">
-        <button class="alp-loc-pill pressable" id="alpLocBtn">
-          <span id="alpLocTxt">姑弄村 · 今日</span>
-          <svg viewBox="0 0 16 16"><path d="M4.5 6.4 8 9.9l3.5-3.5"/></svg>
-        </button>
-      </div>
-      <div class="alp-top-right">
-        <div class="alp-mode-seg" id="alpModeSeg">
-          <button data-mode="live" class="on">实况</button>
-          <button data-mode="route">收藏</button>
+  <!-- ================= TAB 2：景点（原全屏 3D GIS 地图探索 + 我的收藏周边推荐，瑞士雪白陶瓷风格呈现） ================= -->
+  <section class="page spots-gis-page" id="page-spots">
+    <div class="sg-canvas" id="spotsGisCanvas"></div>
+    <div class="sg-top-mist" aria-hidden="true"></div>
+
+    <!-- 顶部悬浮雪白陶瓷追光 HUD -->
+    <div class="sg-hud">
+      <div class="sg-hud-top">
+        <div class="sg-live-pill" id="sgLivePill">
+          <i class="sg-dot"></i>
+          <span>正在同步云端实况与天况…</span>
         </div>
-        <button class="alp-ceramic-orb pressable" id="alpCompassBtn" aria-label="指山罗盘" title="实景指山罗盘">
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.35" fill="none" opacity=".55"/>
-            <path d="M12 6.8 14.1 12 12 11.1 9.9 12z" fill="#C94A38"/>
-            <path d="M12 17.2 9.9 12 12 12.9 14.1 12z" fill="currentColor" opacity=".75"/>
-          </svg>
-        </button>
+        <div class="sg-hud-btns">
+          <button class="sg-broadcast-btn pressable" id="btnPassBroadcast" title="一张图 + 一句话更新垭口日照金山实况">
+            <svg viewBox="0 0 16 16"><path d="M8 2 9.4 6.6 14 8 9.4 9.4 8 14 6.6 9.4 2 8 6.6 6.6z" fill="#E8C58E"/></svg>
+            <span>播报</span>
+          </button>
+        </div>
       </div>
-    </header>
 
-    <!-- 模式 A（实况）：细体大字天气头 -->
-    <div class="alp-live-hero" id="alpLiveHero">
-      <div class="alp-hero-l">
-        <div class="alp-big-temp" id="alpTemp">-6°</div>
-        <div class="alp-hero-sub" id="alpSubMetric">海拔 3,600 m · 日照金山 92%</div>
-      </div>
-      <div class="alp-hero-r">
-        <div class="alp-right-val" id="alpRightVal">18:19</div>
-        <div class="alp-right-sub" id="alpRightSub">今日日落 · 实测</div>
-      </div>
-    </div>
-
-    <!-- 模式 B（收藏 / 路线）：标题 + 凹凸陶瓷选点胶囊 + 实时状态 -->
-    <div class="alp-route-head" id="alpRouteHead" style="display:none">
-      <div class="alp-rtitle-row">
-        <button class="alp-scope-btn" id="alpScopeToggle">
-          <h1 id="alpRouteTitle">我的收藏</h1>
-          <span id="alpOpenRatio">6/6 可去</span>
-          <svg viewBox="0 0 16 16"><path d="M4.5 6.4 8 9.9l3.5-3.5"/></svg>
-        </button>
-        <button class="alp-origin-chip pressable" id="alpOriginBtn">
-          <svg class="alp-ic-sm" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.6" fill="#C94A38"/><circle cx="8" cy="8" r="5.6" fill="none" stroke="#C94A38" stroke-width="1.2" opacity=".38"/></svg>
-          <span id="alpOriginTxt">新都桥镇</span>
-        </button>
-      </div>
-      <div class="alp-pills-track">
-        <div class="alp-pills" id="alpPills"></div>
-      </div>
-      <div class="alp-meta-strip">
-        <span class="alp-end-tag" id="alpStartTag">
-          <svg class="alp-ic-xs" viewBox="0 0 16 16"><path d="M8 2.5 9.3 6.7 13.5 8 9.3 9.3 8 13.5 6.7 9.3 2.5 8 6.7 6.7z" fill="#C94A38"/></svg>
-          <em id="alpStartTxt">新都桥镇 3,460 m</em>
-        </span>
-        <div class="alp-status-r">
-          <b id="alpStatusMain">免排队 · 畅通</b>
-          <small>
-            <svg class="alp-ic-xs" viewBox="0 0 16 16"><path d="M2 6.5h7.5a1.8 1.8 0 1 0-1.5-2.7M2 9.8h10a1.8 1.8 0 1 1-1.5 2.7" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
-            <span id="alpStatusSub">G318 · 轿车直达</span>
-          </small>
+      <div class="sg-filters-track">
+        <div class="sg-filters" id="spotFilterRow">
+          <button data-f="all" class="on">
+            <svg viewBox="0 0 16 16"><path d="M2.2 12.6 6.8 4.2l3 5.2 1.8-2.8 2.2 6z"/></svg><span>全部</span>
+          </button>
+          <button data-f="fav" class="sg-fav-chip">
+            <svg viewBox="0 0 16 16"><path d="M8 2.2 9.4 6.6 13.8 8 9.4 9.4 8 13.8 6.6 9.4 2.2 8 6.6 6.6z" fill="currentColor" stroke="none"/></svg>
+            <span>我的收藏</span><b id="sgFavCnt">0</b>
+          </button>
+          <button data-f="classic">
+            <svg viewBox="0 0 16 16"><path d="M2.5 12.5 8 3.5l5.5 9z"/></svg><span>大众经典</span>
+          </button>
+          <button data-f="niche">
+            <svg viewBox="0 0 16 16"><path d="M8 2.2 4.5 7.4h2.1L3.6 11.6h8.8L9.4 7.4h2.1zM8 11.6v2.2"/></svg><span>小众秘境</span>
+          </button>
+          <button data-f="wild">
+            <svg viewBox="0 0 16 16"><path d="M3 13c1.8-3.8 3.8-4.5 5-4.5s3.2.7 5 4.5M5.5 7.5 8 3.2l2.5 4.3"/></svg><span>野生机位</span>
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- 共享纯净雪山舞台 -->
-    <div class="alp-stage" id="alpStage">
-      <div class="alp-photo-hero" id="alpPhotoHero">
-        <div class="alp-photo-bg" id="alpPhotoBg"></div>
-        <div class="alp-photo-pins" id="alpPhotoPins"></div>
-      </div>
-      <div class="alp-canvas" id="spotsGisCanvas"></div>
-      <div class="alp-mist" aria-hidden="true"></div>
-      <div class="alp-stage-ctrls" id="sgTools">
-        <button class="alp-stage-orb pressable" data-sg="layer" aria-label="切换图层" title="切换 素雪浮雕 / 高清卫星 / 实景">
-          <svg viewBox="0 0 24 24"><path d="M12 4 3.5 8.8 12 13.5l8.5-4.7zM3.5 13.4 12 18l8.5-4.6"/></svg>
-        </button>
-        <button class="alp-stage-orb pressable" data-sg="expand3d" aria-label="全屏查看" title="全屏 / 收起 3D 雪山">
-          <svg id="sgExpandIco" viewBox="0 0 24 24"><path d="M8 4H4v4M20 8V4h-4M4 16v4h4M16 20h4v-4"/></svg>
-        </button>
-        <button class="alp-stage-orb pressable" data-sg="more" aria-label="更多地图工具" title="更多地图工具">
-          <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
-        </button>
-      </div>
+    <!-- 右侧 3 枚雪白陶瓷圆形操控钮（素雪/卫星、3D/2D、更多工具含指山罗盘） -->
+    <div class="sg-tools" id="sgTools">
+      <button class="sg-orb-btn on pressable" data-sg="pitch" title="切换 3D 立体雪山 / 2D 俯视">
+        <svg viewBox="0 0 24 24"><path d="M3.5 17.5 11.5 6l4.6 7.4 2.4-3.4 2 7.5z"/></svg>
+        <span id="sgPitchTxt">3D</span>
+      </button>
+      <button class="sg-orb-btn pressable" data-sg="layer" title="切换 素雪 3D 浮雕 / 高清卫星雪山">
+        <svg viewBox="0 0 24 24"><path d="M12 4 3.5 8.8 12 13.5l8.5-4.7zM3.5 13.4 12 18l8.5-4.6"/></svg>
+        <span id="sgLayerTxt">卫星</span>
+      </button>
+      <button class="sg-orb-btn pressable" data-sg="compass" title="实景指山罗盘（贡嘎 / 雅拉）">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.4" fill="none" opacity=".55"/>
+          <path d="M12 6.8 14 12 12 11.2 10 12z" fill="#C94A38" stroke="none"/>
+          <path d="M12 17.2 10 12 12 12.8 14 12z" fill="currentColor" stroke="none" opacity=".75"/>
+        </svg>
+        <span>指山</span>
+      </button>
+      <button class="sg-orb-btn pressable" data-sg="more" title="定位 · 周边吃住 · 路线 · 全览 · 传机位">
+        <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+        <span>更多</span>
+      </button>
     </div>
 
-    <!-- 模式 A 底部：点阵呼吸曲线 + 真缺口缎面森绿门票条 + 双环圆形票券钮 -->
-    <div class="alp-live-foot" id="alpLiveFoot">
-      <div class="alp-chart-card">
-        <div class="alp-chart-hd">
-          <b>日照金山</b>
-          <div class="alp-legend">
-            <span><i class="solid"></i>今日</span>
-            <span><i class="dash"></i>低云</span>
-          </div>
-        </div>
-        <div class="alp-chart-box" id="alpChartBox"></div>
-      </div>
-
-      <div class="alp-ticket-row">
-        <button class="alp-ticket pressable" id="btnPassBroadcast">
-          <div class="alp-tk-l">
-            <svg class="alp-tk-star" viewBox="0 0 16 16"><path d="M8 2 9.4 6.6 14 8 9.4 9.4 8 14 6.6 9.4 2 8 6.6 6.6z" fill="currentColor"/></svg>
-            <div>
-              <b>站长 3 秒实况播报</b>
-              <small id="alpTicketSub">NO. 0836 · XINDUQIAO LIVE</small>
-            </div>
-          </div>
-          <div class="alp-tk-cut" aria-hidden="true"></div>
-          <div class="alp-tk-r">
-            <b id="alpTicketTime">18:19</b>
-            <small>日落金山</small>
-          </div>
-          <span class="alp-tk-edge" aria-hidden="true"><i></i><i></i><i></i></span>
-        </button>
-        <button class="alp-ticket-circle pressable" id="alpAddSpotBtn" aria-label="上传新机位" title="上传新机位（照片自动读 GPS）">
-          <svg viewBox="0 0 24 24">
-            <path d="M4.5 7.5a1.8 1.8 0 0 1 1.8-1.8h11.4a1.8 1.8 0 0 1 1.8 1.8v2.2a2.3 2.3 0 0 0 0 4.6v2.2a1.8 1.8 0 0 1-1.8 1.8H6.3a1.8 1.8 0 0 1-1.8-1.8v-2.2a2.3 2.3 0 0 0 0-4.6z"/>
-            <path d="M10 6.2v11.6" stroke-dasharray="2 2.4"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- 模式 B 底部：三大瑞士极简数字 + 凹槽3D陶瓷滑块条 + 悬浮雪白操作卡 -->
-    <div class="alp-route-foot" id="alpRouteFoot" style="display:none">
-      <div class="alp-kpi-row" id="alpKpiRow">
-        <div class="alp-kpi"><b id="alpKpiDist">--<small>km</small></b><span>驾车距离</span></div>
-        <div class="alp-kpi"><b id="alpKpiAlt">--<small>m</small></b><span>目的地海拔</span></div>
-        <div class="alp-kpi" id="alpKpiWaitBox"><b id="alpKpiWait">0<small>min</small></b><span>预计排队</span></div>
-      </div>
-
-      <div class="alp-seg-card" id="alpSegCard">
-        <div class="alp-seg-hd">
-          <div><b id="alpRoadTitle">G318 柏油畅通</b> <span id="alpRoadMeta">全程好开 · 轿车直达</span></div>
-          <em id="alpDriveEst">~15 min</em>
-        </div>
-        <div class="alp-seg-track" id="alpSegBar"></div>
-        <div class="alp-seg-labels">
-          <span id="alpSegL">新都桥镇</span>
-          <b id="alpSegMid">周边首推</b>
-          <span id="alpSegR">目的地</span>
+    <!-- 底部可拖拽暖雪瓷毛玻璃抽屉（横滑卡片联动 3D 镜头，上拉展开全列表） -->
+    <div class="sg-drawer" id="sgDrawer">
+      <div class="sg-grab-zone" id="sgGrab">
+        <span class="sg-grab-bar"></span>
+        <div class="sg-grab-meta">
+          <span id="sgDrawerTitle">横滑卡片 · 3D 镜头自动飞往</span>
+          <button class="sg-expand-btn" id="sgToggleExpand">展开全部 ↑</button>
         </div>
       </div>
-
-      <div class="alp-action-card" id="alpActionCard">
-        <div class="alp-act-info" id="alpActInfo">
-          <span class="alp-act-well" id="alpActIco">
-            <svg viewBox="0 0 24 24"><path d="M9 5h6M10 5v2l-2.5 3.5V18a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5v-7.5L14 7V5M10 12h4M12 12v3.5"/></svg>
-          </span>
-          <div class="alp-act-txt">
-            <b id="alpActTitle">周边首推 · 查看实拍与实时房态</b>
-            <small id="alpActSub">轻点查看详情，右侧一键导航</small>
-          </div>
-        </div>
-        <button class="alp-start-btn pressable" id="alpNavBtn">
-          <svg viewBox="0 0 12 12"><path d="M3 2.2 10 6 3 9.8z" fill="currentColor"/></svg>
-          <span>立即导航</span>
-        </button>
-      </div>
+      <div class="sg-carousel" id="sgCarousel"></div>
+      <div class="sg-list-wrap" id="sgListWrap"></div>
     </div>
   </section>
 

@@ -1,5 +1,5 @@
 // 离线缓存：川西无信号区域仍可正常浏览实拍图文、离线收藏与已浏览过的 ArcGIS 地图瓦片
-const CACHE = 'xdq-v28';
+const CACHE = 'xdq-v29';
 const TILE_CACHE = 'xdq-gis-tiles-v2';
 const ASSETS = [
   './',
