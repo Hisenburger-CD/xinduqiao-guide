@@ -32,17 +32,37 @@
   }
   const fmtAlt = (n) => Number(n || 3500).toLocaleString();
 
+  // 定制瑞士极简 1.45px 细线矢量微图标库（彻底告别生硬系统 Emoji）
+  const ALP_SVG = {
+    star: '<svg viewBox="0 0 16 16"><path d="M8 2.2 9.4 6.6 13.8 8 9.4 9.4 8 13.8 6.6 9.4 2.2 8 6.6 6.6z" fill="currentColor" stroke="none"/></svg>',
+    peak: '<svg viewBox="0 0 16 16"><path d="M2.2 12.6 6.8 4.2l3 5.2 1.8-2.8 2.2 6z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>',
+    pine: '<svg viewBox="0 0 16 16"><path d="M8 2.2 4.5 7.4h2.1L3.6 11.6h8.8L9.4 7.4h2.1zM8 11.6v2.2" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+    cup:  '<svg viewBox="0 0 16 16"><path d="M3.2 5.5h7.4v4.1a3.2 3.2 0 0 1-3.2 3.2h-1a3.2 3.2 0 0 1-3.2-3.2zM10.6 6.6h1.3a1.6 1.6 0 0 1 0 3.2h-1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    home: '<svg viewBox="0 0 16 16"><path d="M2.5 7.8 8 3.2l5.5 4.6v5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1zM6.5 13.8V9.6h3v4.2" fill="none" stroke="currentColor" stroke-width="1.38" stroke-linejoin="round"/></svg>',
+    lantern: '<svg viewBox="0 0 24 24"><path d="M9 5h6M10 5v2l-2.5 3.5V18a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5v-7.5L14 7V5M10 12h4M12 12v3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    swap: '<svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  function getPillIcon(it) {
+    if (it.rank === 1 && st.scope === 'fav') return ALP_SVG.star;
+    if (it.kind === 'spot') return it.tier === 'wild' ? ALP_SVG.pine : ALP_SVG.peak;
+    if (it.type === 'cafe') return ALP_SVG.cup;
+    if (it.type === 'stay') return ALP_SVG.home;
+    return ALP_SVG.pine;
+  }
+
   const st = {
-    mode: 'live',        // 'live' (左图：雪山实景柔雾总览) | 'route' (右图：素雪 3D 浮雕山体 + 我的收藏路线)
-    scope: 'fav',        // route 模式下：'fav' (我的收藏，自动同步吃住逛) | 'all' (全部雪山景点)
-    liveVisual: 'photo', // live 模式下：'photo' (真实雪山森林柔雾画卷) | 'map' (3D 地形)
-    tileStyle: 'relief', // 'relief' (纯白素雪 3D DEM 山体浮雕着色，绝无杂乱文字) | 'sat' (高清卫星雪山)
+    mode: 'live',
+    scope: 'fav',
+    liveVisual: 'photo',
+    tileStyle: 'relief',
     is3D: true,
     showRoute: true,
     showNearby: false,
     fullMap: false,
     activeId: null,
     chartIdx: 4,
+    segIdx: 1,
     use3D: false,
     map: null,
     mapReady: false,
@@ -353,8 +373,6 @@
         st.lfLayers.tile = L.tileLayer(gisTileUrl(isSat ? 'sat' : 'topo'), { maxNativeZoom: isSat ? 16 : 13, maxZoom: 17, crossOrigin: true }).addTo(st.map);
       }
     }
-    const lbl = $('#sgLayerTxt');
-    if (lbl) lbl.textContent = showPhoto ? '3D地图' : (isSat ? '素雪' : '卫星');
     $('#alpStage')?.classList.toggle('sat-mode', !showPhoto && isSat);
   }
 
@@ -579,37 +597,45 @@
     const ptsMain = data.map((d, i) => [xOf(i), yOf(d.score)]);
     const ptsCloud = data.map((d, i) => [xOf(i), yOf(d.cloud)]);
     const sel = data[idx], sx = ptsMain[idx][0], sy = ptsMain[idx][1];
-    const tipLeft = Math.min(44, Math.max(4, (sx / W) * 100 - 22));
+    // 找出最低云量/波谷点，标上瑞士四芒小红星（1:1 复刻参考图 Snowfall 波谷红星与波峰空心圆环！）
+    let minI = 0;
+    data.forEach((d, i) => { if (d.cloud < data[minI].cloud) minI = i; });
+    const tipLeft = Math.min(42, Math.max(4, (sx / W) * 100 - 20));
 
     box.innerHTML = `
       <svg class="alp-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
         <defs>
-          <linearGradient id="alpAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="currentColor" stop-opacity=".14"/>
+          <pattern id="alpDotGrid" width="5.5" height="5.5" patternUnits="userSpaceOnUse">
+            <circle cx="1.6" cy="1.6" r="0.7" fill="currentColor" opacity=".16"/>
+          </pattern>
+          <linearGradient id="alpAreaFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity=".1"/>
             <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
           </linearGradient>
         </defs>
-        <line x1="${padL}" y1="${yOf(100)}" x2="${W - padR}" y2="${yOf(100)}" stroke="var(--alp-hair)" stroke-dasharray="2 3"/>
-        <line x1="${padL}" y1="${yOf(50)}" x2="${W - padR}" y2="${yOf(50)}" stroke="var(--alp-hair)" stroke-dasharray="2 3"/>
+        <line x1="${padL}" y1="${yOf(100)}" x2="${W - padR}" y2="${yOf(100)}" stroke="var(--alp-hair)" stroke-dasharray="1.5 3.5"/>
+        <line x1="${padL}" y1="${yOf(50)}" x2="${W - padR}" y2="${yOf(50)}" stroke="var(--alp-hair)" stroke-dasharray="1.5 3.5"/>
         <line x1="${padL}" y1="${yOf(0)}" x2="${W - padR}" y2="${yOf(0)}" stroke="var(--alp-hair)"/>
-        <text x="${W - 4}" y="${yOf(100) + 3}" text-anchor="end" class="alp-axis-y">100%</text>
-        <text x="${W - 4}" y="${yOf(50) + 3}" text-anchor="end" class="alp-axis-y">50%</text>
-        <text x="${W - 4}" y="${yOf(0) + 3}" text-anchor="end" class="alp-axis-y">0%</text>
+        <text x="${W - 3}" y="${yOf(100) + 3}" text-anchor="end" class="alp-axis-y">100%</text>
+        <text x="${W - 3}" y="${yOf(50) + 3}" text-anchor="end" class="alp-axis-y">50%</text>
+        <text x="${W - 3}" y="${yOf(0) + 3}" text-anchor="end" class="alp-axis-y">0%</text>
 
-        <path d="${catmullPath(ptsCloud)}" fill="none" stroke="var(--alp-muted)" stroke-opacity=".48" stroke-width="1.3" stroke-dasharray="3 3"/>
-        <path d="${catmullPath(ptsMain)} L ${ptsMain[ptsMain.length - 1][0]} ${yOf(0)} L ${ptsMain[0][0]} ${yOf(0)} Z" fill="url(#alpAreaGrad)"/>
-        <path d="${catmullPath(ptsMain)}" fill="none" stroke="var(--alp-ink)" stroke-width="2" stroke-linecap="round"/>
+        <path d="${catmullPath(ptsMain)} L ${ptsMain[ptsMain.length - 1][0]} ${yOf(0)} L ${ptsMain[0][0]} ${yOf(0)} Z" fill="url(#alpDotGrid)"/>
+        <path d="${catmullPath(ptsMain)} L ${ptsMain[ptsMain.length - 1][0]} ${yOf(0)} L ${ptsMain[0][0]} ${yOf(0)} Z" fill="url(#alpAreaFade)"/>
+        <path d="${catmullPath(ptsCloud)}" fill="none" stroke="var(--alp-muted)" stroke-opacity=".46" stroke-width="1.25"/>
+        <path d="${catmullPath(ptsMain)}" fill="none" stroke="var(--alp-ink)" stroke-width="1.95" stroke-linecap="round"/>
 
         <line x1="${sx}" y1="${sy}" x2="${sx}" y2="${yOf(0)}" stroke="var(--alp-muted)" stroke-opacity=".35" stroke-dasharray="2 2"/>
-        <circle cx="${sx}" cy="${sy}" r="4.5" fill="var(--alp-ink)" stroke="var(--alp-bg)" stroke-width="2"/>
-        <circle cx="${ptsCloud[idx][0]}" cy="${ptsCloud[idx][1]}" r="3" fill="var(--alp-coral)" stroke="var(--alp-bg)" stroke-width="1.5"/>
+        <circle cx="${sx}" cy="${sy}" r="4.3" fill="var(--alp-card)" stroke="var(--alp-ink)" stroke-width="2.1"/>
+        <circle cx="${ptsCloud[idx][0]}" cy="${ptsCloud[idx][1]}" r="3" fill="var(--alp-card)" stroke="var(--alp-muted)" stroke-width="1.4"/>
+        <path d="M ${ptsCloud[minI][0]} ${ptsCloud[minI][1] - 4.5} l 1.2 3.3 3.3 1.2 -3.3 1.2 -1.2 3.3 -1.2 -3.3 -3.3 -1.2 3.3 -1.2 z" fill="var(--alp-coral)"/>
 
         ${data.map((d, i) => `
-          <text x="${xOf(i)}" y="${H - 4}" text-anchor="middle" class="alp-axis-x ${i === idx ? 'on' : ''}">${esc(d.h)}</text>
+          <text x="${xOf(i)}" y="${H - 4}" text-anchor="middle" class="alp-axis-x ${i === idx ? 'on' : i === minI ? 'star' : ''}">${esc(d.h)}</text>
           <rect x="${xOf(i) - 22}" y="0" width="44" height="${H}" fill="transparent" data-ci="${i}" style="cursor:pointer"/>`).join('')}
       </svg>
       <div class="alp-chart-tip" style="left:${tipLeft}%">
-        <div><b>${sel.score}% 金山</b><span>${sel.temp}°</span></div>
+        <div><b>+${sel.score}% 金山</b><span>${sel.temp}°</span></div>
         <small>${esc(sel.h)} · ${sel.score >= 80 ? '最佳日照金山窗口' : sel.score >= 55 ? '云散偶露雪峰' : '低云偏厚'}</small>
       </div>`;
   }
@@ -692,8 +718,8 @@
 
     const pills = $('#alpPills');
     if (!list.length) {
-      pills.innerHTML = `<button class="alp-pill on" data-go-places>去「吃住逛」收藏好店 →</button>`;
-      $('#alpStartTag').textContent = `✦ ${me.label}`;
+      pills.innerHTML = `<button class="alp-pill on" data-go-places><i>${ALP_SVG.star}</i>去「吃住逛」收藏好店</button>`;
+      $('#alpStartTxt').textContent = `${me.label} 3,460 m`;
       $('#alpStatusMain').textContent = '暂无收藏点';
       $('#alpStatusSub').textContent = '在「吃住逛」点 ♥ 自动同步';
       $('#alpKpiDist').innerHTML = '--';
@@ -702,7 +728,7 @@
       $('#alpRoadTitle').textContent = '尚未收藏';
       $('#alpRoadMeta').textContent = '收藏后自动按位置算排队与路况';
       $('#alpDriveEst').textContent = '';
-      $('#alpSegBar').innerHTML = '<span class="s-ok"></span>';
+      $('#alpSegBar').innerHTML = '<span class="s-frost"></span>';
       $('#alpSegL').textContent = me.label;
       $('#alpSegMid').textContent = '去挑几家心仪的店';
       $('#alpSegR').textContent = '目的地';
@@ -713,46 +739,56 @@
 
     pills.innerHTML = list.map((it) => {
       const short = cleanShort(it.name, 7);
-      const sym = it.rank === 1 && st.scope === 'fav' ? '✦' : it.kind === 'spot' ? '△' : it.type === 'cafe' ? '☕' : it.type === 'stay' ? '⌂' : '◇';
-      return `<button class="alp-pill ${it.id === cur.id ? 'on' : ''}" data-pick="${it.id}"><i>${sym}</i>${esc(short)}</button>`;
+      return `<button class="alp-pill ${it.id === cur.id ? 'on' : ''}" data-pick="${it.id}"><i>${getPillIcon(it)}</i><span>${esc(short)}</span></button>`;
     }).join('');
 
     if (!cur) return;
-    $('#alpStartTag').textContent = `✦ ${cur.area} · ${fmtAlt(cur.alt)} m`;
+    $('#alpStartTxt').textContent = `${cur.area} ${fmtAlt(cur.alt)} m`;
     const statusMain = $('#alpStatusMain');
     statusMain.textContent = cur.wait.label;
     statusMain.className = `st-${cur.wait.code}`;
     $('#alpStatusSub').textContent = `${cur.road.short} · ${cur.kind === 'shop' ? (X.TYPE[cur.type] || '好店') : (cur.vehicle || '轿车直达')}`;
 
-    // 三大瑞士极简数字（数字大字 + 单位细小排版，1:1 复刻 4.2 km / 1,440 m / 18°）
+    // 三大瑞士极简数字（数字大字 + 单位细小排版）
     $('#alpKpiDist').innerHTML = fmtKpiDist(cur.km);
     $('#alpKpiAlt').innerHTML = `${fmtAlt(cur.alt)}<small>m</small>`;
     const waitBox = $('#alpKpiWaitBox');
     waitBox.className = `alp-kpi st-${cur.wait.code}`;
     $('#alpKpiWait').innerHTML = fmtKpiWait(cur.wait);
 
-    // 彩色路况交通分段条（1:1 复刻 Pine Pitch 彩色滑块条）
-    $('#alpRoadTitle').textContent = cur.road.title;
-    $('#alpRoadMeta').textContent = cur.road.meta;
+    // 凹槽 3D 陶瓷分段滑块条（支持点击各段查看出发段/主干线/进村段/排队情况！）
+    const segTitles = [
+      { t: '出发驶出段', m: `从 ${me.label} 出发 · 畅通` },
+      { t: cur.road.title, m: cur.road.meta },
+      { t: '沿线观景/支线', m: `${cur.area} 沿线 · ${cur.road.short}` },
+      { t: '抵达与排队', m: cur.wait.label }
+    ];
+    const si = Math.max(0, Math.min(3, st.segIdx));
+    $('#alpRoadTitle').textContent = segTitles[si].t;
+    $('#alpRoadMeta').textContent = segTitles[si].m;
     $('#alpDriveEst').textContent = `~${cur.driveMin} min`;
-    const segBar = $('#alpSegBar');
-    segBar.innerHTML = cur.road.segs.map((c, i) => `<span class="s-${c} ${i === 1 ? 'thumb' : ''}"></span>`).join('');
+    const segColors = ['frost', cur.road.segs[1] === 'ok' ? 'ok' : cur.road.segs[1], cur.road.segs[2], cur.wait.code === 'full' ? 'full' : 'stone'];
+    $('#alpSegBar').innerHTML = segColors.map((c, i) => `
+      <button class="alp-seg-chunk s-${c} ${i === si ? 'active' : ''}" data-seg-i="${i}" aria-label="${esc(segTitles[i].t)}">
+        ${i === 2 ? '<i class="pip"></i><i class="pip"></i>' : ''}
+        ${i === si ? '<span class="alp-ceramic-thumb"><i></i></span>' : ''}
+      </button>`).join('');
     $('#alpSegL').textContent = me.label;
     const mid = $('#alpSegMid');
-    mid.textContent = cur.wait.code === 'full' ? `${cur.wait.label} · 建议换店` : cur.recBadge;
+    mid.textContent = cur.wait.code === 'full' ? `${cur.wait.label}` : cur.recBadge;
     mid.className = `st-${cur.wait.code}`;
     $('#alpSegR').textContent = cleanShort(cur.name, 7);
 
-    // 底部深森绿操作卡（若当前排队多，自动给出一键换最近免排队收藏！）
+    // 底部操作卡（定制 SVG 灯笼/切换图标，无生硬 Emoji）
     const bestAlt = list.find((x) => x.id !== cur.id && x.wait.code === 'ok' && x.wait.waitMin === 0);
     const showAlt = (cur.wait.code === 'full' || cur.wait.code === 'warn') && bestAlt;
-    $('#alpActIco').textContent = showAlt ? '⇄' : (cur.rank === 1 && st.scope === 'fav' ? '✦' : '◉');
+    $('#alpActIco').innerHTML = showAlt ? ALP_SVG.swap : ALP_SVG.lantern;
     $('#alpActTitle').textContent = showAlt
-      ? `排队久？换「${bestAlt.name.split(/[·（(]/)[0]}」免排 →`
-      : `#${cur.rank} ${cur.recBadge} · ${cur.name.split(/[·（(]/)[0]}`;
+      ? `排队久？换「${cleanShort(bestAlt.name, 7)}」免排`
+      : `#${cur.rank} ${cur.recBadge} · ${cleanShort(cur.name, 8)}`;
     $('#alpActSub').textContent = showAlt
       ? `距你 ${X.Map.fmtDist(bestAlt.km)} · ${bestAlt.wait.label}`
-      : `${cur.recReason}（轻点看详情）`;
+      : `${cur.recReason}`;
     $('#alpActInfo').dataset.altId = showAlt ? bestAlt.id : '';
   }
 
@@ -773,8 +809,12 @@
     st.fullMap = !!on;
     $('#alpStage')?.classList.toggle('is-full', st.fullMap);
     document.body.classList.toggle('sg-expanded', st.fullMap);
-    const txt = $('#sgExpandTxt');
-    if (txt) txt.textContent = st.fullMap ? '收起' : '全屏';
+    const ico = $('#sgExpandIco');
+    if (ico) {
+      ico.innerHTML = st.fullMap
+        ? '<path d="M9 4v4H5M15 4v4h4M5 16h4v4M19 16h-4v4"/>'
+        : '<path d="M8 4H4v4M20 8V4h-4M4 16v4h4M16 20h4v-4"/>';
+    }
     setTimeout(() => { st.map && (st.use3D ? st.map.resize() : st.map.invalidateSize()); }, 280);
   }
 
@@ -863,6 +903,14 @@
       haptic(4);
       const list = getActiveList();
       renderChart(list.find((x) => x.id === st.activeId) || list[0]);
+    });
+
+    // 交互式 3D 陶瓷路况滑块：轻点任意分段即刻滑动陶瓷游标查看该路段详情
+    $('#alpSegBar').addEventListener('click', (e) => {
+      const c = e.target.closest('[data-seg-i]'); if (!c) return;
+      st.segIdx = +c.dataset.segI;
+      haptic(5);
+      renderUI(getActiveList());
     });
 
     // 左图实景柔雾雪山气泡点击切换垭口实况（再点打开实况详情）
