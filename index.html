@@ -61,59 +61,143 @@
     <div class="ig-feed" id="igFeed"></div>
   </section>
 
-  <!-- ================= TAB 2：景点（全屏 3D ArcGIS 雪山地图探索 + 可拖拽毛玻璃抽屉） ================= -->
-  <section class="page spots-gis-page" id="page-spots">
-    <div class="sg-canvas" id="spotsGisCanvas"></div>
-
-    <!-- 顶部悬浮毛玻璃追光 HUD -->
-    <div class="sg-hud">
-      <div class="sg-hud-top">
-        <div class="sg-live-pill" id="sgLivePill">
-          <i class="sg-dot"></i>
-          <span>正在同步云端实况与实时天况…</span>
+  <!-- ================= TAB 2：景点（雪白极简 Alpine 3D 山况总览 & 我的收藏周边智能路线） ================= -->
+  <section class="page alp-page" id="page-spots" data-mode="live">
+    <!-- 顶部栏：左侧位置/标题，右侧「实况 | 收藏路线」瑞士双态切换 -->
+    <header class="alp-top">
+      <div class="alp-top-left" id="alpTopLeft">
+        <button class="alp-loc-pill pressable" id="alpLocBtn">
+          <span id="alpLocTxt">新都桥镇 · 今日</span>
+          <svg viewBox="0 0 16 16"><path d="M4.2 6.2 8 10l3.8-3.8"/></svg>
+        </button>
+      </div>
+      <div class="alp-top-right">
+        <div class="alp-mode-seg" id="alpModeSeg">
+          <button data-mode="live" class="on">实况</button>
+          <button data-mode="route">收藏</button>
         </div>
-        <div class="sg-hud-btns">
-          <button class="sg-broadcast-btn pressable" id="btnPassBroadcast" title="一张图 + 一句话更新垭口日照金山实况">
-            <svg viewBox="0 0 24 24"><path d="M5 12.5a7 7 0 0 1 14 0"/><path d="M8.5 12.5a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="14" r="1.5" fill="currentColor"/><path d="M12 15.5V20"/></svg>播报
+        <button class="alp-round-btn pressable" id="alpCompassBtn" aria-label="指山罗盘" title="实景指山罗盘">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.2 8.8-2.2 5.2-5.2 2.2 2.2-5.2z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 模式 A（实况）：雪山大数字天气头 -->
+    <div class="alp-live-hero" id="alpLiveHero">
+      <div class="alp-hero-l">
+        <div class="alp-big-temp" id="alpTemp">-6°</div>
+        <div class="alp-hero-sub" id="alpSubMetric">海拔 3,600 m · 日照金山 92%</div>
+      </div>
+      <div class="alp-hero-r">
+        <div class="alp-right-val" id="alpRightVal">18:19</div>
+        <div class="alp-right-sub" id="alpRightSub">今日日落 · 实测</div>
+      </div>
+    </div>
+
+    <!-- 模式 B（收藏 / 路线）：标题计数 + 横滑洁白选点胶囊 + 实时路况状态 -->
+    <div class="alp-route-head" id="alpRouteHead" style="display:none">
+      <div class="alp-rtitle-row">
+        <div class="alp-rtitle-l">
+          <button class="alp-scope-btn" id="alpScopeToggle">
+            <h1 id="alpRouteTitle">我的收藏</h1>
+            <span id="alpOpenRatio">6/6 可去</span>
+            <svg viewBox="0 0 16 16"><path d="M4.2 6.2 8 10l3.8-3.8"/></svg>
           </button>
         </div>
+        <button class="alp-origin-chip pressable" id="alpOriginBtn">
+          <i class="alp-dot-blue"></i><span id="alpOriginTxt">新都桥镇</span>
+        </button>
       </div>
-      <div class="sg-filters" id="spotFilterRow">
-        <button data-f="all" class="on">全部</button>
-        <button data-f="fav" class="sg-fav-chip">♥ 我的收藏 <b id="sgFavCnt">0</b></button>
-        <button data-f="classic">大众经典</button>
-        <button data-f="niche">小众秘境</button>
-        <button data-f="wild">野生机位</button>
-      </div>
-    </div>
-
-    <!-- 右侧悬浮精简 3 钮 3D GIS 操控台 -->
-    <div class="sg-tools" id="sgTools">
-      <button class="sg-tbtn on" data-sg="pitch" title="切换 3D 立体山脉 / 2D 俯视">
-        <svg viewBox="0 0 24 24"><path d="M3 17 12 6l9 11z"/><path d="M8.5 11.5 12 14l3.5-2.5"/></svg>
-        <span id="sgPitchTxt">3D</span>
-      </button>
-      <button class="sg-tbtn" data-sg="layer" title="切换 ArcGIS 卫星 / 地形">
-        <svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 18l9 5 9-5"/></svg>
-        <span id="sgLayerTxt">地形</span>
-      </button>
-      <button class="sg-tbtn" data-sg="more" title="指山罗盘 · 周边吃住 · 定位 · 全览 · 传机位">
-        <svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
-        <span>更多</span>
-      </button>
-    </div>
-
-    <!-- 底部可拖拽毛玻璃雪山探索抽屉（默认横滑联动卡片，上拉展开全列表） -->
-    <div class="sg-drawer" id="sgDrawer">
-      <div class="sg-grab-zone" id="sgGrab">
-        <span class="sg-grab-bar"></span>
-        <div class="sg-grab-meta">
-          <span id="sgDrawerTitle">横滑卡片 · 地图自动飞往对应山头</span>
-          <button class="sg-expand-btn" id="sgToggleExpand">展开全部 ↑</button>
+      <div class="alp-pills" id="alpPills"></div>
+      <div class="alp-meta-strip">
+        <span class="alp-end-tag" id="alpStartTag">✦ 新都桥镇 3,460 m</span>
+        <div class="alp-status-r">
+          <b id="alpStatusMain">免排队 · 畅通</b>
+          <small id="alpStatusSub">G318 · 轿车直达</small>
         </div>
       </div>
-      <div class="sg-carousel" id="sgCarousel"></div>
-      <div class="sg-list-wrap" id="sgListWrap"></div>
+    </div>
+
+    <!-- 共享真 3D WebGL 素雪浮雕 / 高清卫星地图舞台（柔雾渐变融入米白雪纸底色） -->
+    <div class="alp-stage" id="alpStage">
+      <div class="alp-canvas" id="spotsGisCanvas"></div>
+      <div class="alp-mist" aria-hidden="true"></div>
+      <div class="alp-stage-ctrls" id="sgTools">
+        <button class="alp-mini-btn pressable" data-sg="layer" title="切换 素雪浮雕 / 高清卫星">
+          <span id="sgLayerTxt">卫星</span>
+        </button>
+        <button class="alp-mini-btn pressable" data-sg="expand3d" title="全屏 / 收起 3D 雪山地图">
+          <span id="sgExpandTxt">全屏</span>
+        </button>
+        <button class="alp-mini-btn pressable" data-sg="more" aria-label="更多地图工具" title="更多工具">···</button>
+      </div>
+    </div>
+
+    <!-- 模式 A 底部：真实小时日照金山曲线图 + 深森绿门票式 3 秒实况播报条 -->
+    <div class="alp-live-foot" id="alpLiveFoot">
+      <div class="alp-chart-card">
+        <div class="alp-chart-hd">
+          <b>日照金山窗口</b>
+          <div class="alp-legend">
+            <span><i class="solid"></i>今日金山</span>
+            <span><i class="dash"></i>低云遮挡</span>
+          </div>
+        </div>
+        <div class="alp-chart-box" id="alpChartBox"></div>
+      </div>
+
+      <div class="alp-ticket-row">
+        <button class="alp-ticket pressable" id="btnPassBroadcast">
+          <div class="alp-tk-l">
+            <span class="alp-tk-star">✦</span>
+            <div>
+              <b>站长 3 秒实况播报</b>
+              <small id="alpTicketSub">NO. 0836 · 一张图一句话同步全网</small>
+            </div>
+          </div>
+          <div class="alp-tk-notch"></div>
+          <div class="alp-tk-r">
+            <b id="alpTicketTime">18:19</b>
+            <small>日落窗口</small>
+          </div>
+        </button>
+        <button class="alp-ticket-side pressable" id="alpAddSpotBtn" aria-label="上传新机位" title="上传新机位（自动读照片 GPS）">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 模式 B 底部：三大瑞士极简指标 + 彩色路况交通分段条 + 深森绿「立即导航」卡 -->
+    <div class="alp-route-foot" id="alpRouteFoot" style="display:none">
+      <div class="alp-kpi-row" id="alpKpiRow">
+        <div class="alp-kpi"><b id="alpKpiDist">-- km</b><span>驾车距离</span></div>
+        <div class="alp-kpi"><b id="alpKpiAlt">-- m</b><span>目的地海拔</span></div>
+        <div class="alp-kpi" id="alpKpiWaitBox"><b id="alpKpiWait">0 min</b><span>预计排队</span></div>
+      </div>
+
+      <div class="alp-seg-card" id="alpSegCard">
+        <div class="alp-seg-hd">
+          <div><b id="alpRoadTitle">路况畅通</b> <span id="alpRoadMeta">G318 柏油 · 轿车直达</span></div>
+          <em id="alpDriveEst">~15 min</em>
+        </div>
+        <div class="alp-seg-bar" id="alpSegBar"></div>
+        <div class="alp-seg-labels">
+          <span id="alpSegL">新都桥镇</span>
+          <b id="alpSegMid">免排队 · 推荐前往</b>
+          <span id="alpSegR">目的地</span>
+        </div>
+      </div>
+
+      <div class="alp-action-card" id="alpActionCard">
+        <div class="alp-act-info" id="alpActInfo">
+          <span class="alp-act-ico" id="alpActIco">✦</span>
+          <div class="alp-act-txt">
+            <b id="alpActTitle">周边首推 · 查看实拍与实时房态</b>
+            <small id="alpActSub">轻点查看详情，右侧一键导航</small>
+          </div>
+        </div>
+        <button class="alp-start-btn pressable" id="alpNavBtn">▸ 立即导航</button>
+      </div>
     </div>
   </section>
 

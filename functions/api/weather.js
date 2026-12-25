@@ -41,7 +41,7 @@ export async function onRequestGet() {
   try {
     const lats = POINTS.map((p) => p.lat).join(',');
     const lngs = POINTS.map((p) => p.lng).join(',');
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&current=temperature_2m,relative_humidity_2m,precipitation,snowfall,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m&daily=sunrise,sunset&timezone=Asia%2FShanghai&forecast_days=1`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&current=temperature_2m,relative_humidity_2m,precipitation,snowfall,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m&hourly=temperature_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation&daily=sunrise,sunset&timezone=Asia%2FShanghai&forecast_days=1`;
     const r = await fetch(url, { headers: { 'User-Agent': 'XinduqiaoGuide/1.0' } });
     if (!r.ok) throw new Error(`Open-Meteo HTTP ${r.status}`);
     const raw = await r.json();
@@ -57,6 +57,25 @@ export async function onRequestGet() {
       const sr = (item.daily?.sunrise?.[0] || '').slice(11, 16) || sunrise;
       const ss = (item.daily?.sunset?.[0] || '').slice(11, 16) || sunset;
       if (idx === 0) { sunrise = sr; sunset = ss; }
+
+      // 提取当日 09:00 / 12:00 / 15:00 / 17:00 / 18:00 / 20:00 六个时段的真实日照金山概率与气温曲线
+      const hSlots = [9, 12, 15, 17, 18, 20];
+      const hObj = item.hourly || {};
+      const hourlyCurve = hSlots.map((hr) => {
+        const sc = scoreAlpenglow({
+          cloud_cover_low: hObj.cloud_cover_low?.[hr] ?? cur.cloud_cover_low,
+          cloud_cover_mid: hObj.cloud_cover_mid?.[hr] ?? cur.cloud_cover_mid,
+          cloud_cover_high: hObj.cloud_cover_high?.[hr] ?? cur.cloud_cover_high,
+          precipitation: hObj.precipitation?.[hr] ?? 0
+        });
+        return {
+          h: `${String(hr).padStart(2, '0')}:00`,
+          score: sc.score,
+          temp: Math.round(hObj.temperature_2m?.[hr] ?? cur.temperature_2m),
+          cloud: Math.round(hObj.cloud_cover_low?.[hr] ?? cur.cloud_cover_low ?? 20)
+        };
+      });
+
       bySpot[id] = {
         temp: Math.round(cur.temperature_2m),
         wind: Math.round(cur.wind_speed_10m),
@@ -67,7 +86,8 @@ export async function onRequestGet() {
         snow: +(cur.snowfall || 0).toFixed(1),
         weather: WMO_TEXT[cur.weather_code] || '高原晴云',
         score, level, verdict,
-        sunrise: sr, sunset: ss
+        sunrise: sr, sunset: ss,
+        hourly: hourlyCurve
       };
     });
 

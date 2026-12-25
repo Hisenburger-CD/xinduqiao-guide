@@ -182,224 +182,293 @@
 .ig-end-note b { display: block; font-size: 14.5px; color: var(--label); font-weight: 600; }
 .ig-end-note p { font-size: 12px; margin-top: 4px; }
 
-/* ================== 2. 全屏 3D 雪山地图探索页（Tab 2 景点专属形态） ================== */
-.spots-gis-page {
-  padding-bottom: 0 !important;
-  overflow: hidden !important;
-  background: #DCE4DE !important;
+/* ================== 2. 雪白极简 Swiss Alpine 3D 景点与收藏路线页（Tab 2） ================== */
+.alp-page {
+  --alp-bg: #F2F1EC;
+  --alp-card: rgba(255, 255, 255, .92);
+  --alp-ink: #19201C;
+  --alp-muted: #737A75;
+  --alp-pine: #1E2B22;
+  --alp-coral: #C84B31;
+  --alp-green: #246342;
+  --alp-amber: #B45309;
+  --alp-hair: rgba(25, 32, 28, .08);
+  background: radial-gradient(circle at 50% 0%, #FAF9F5 0%, var(--alp-bg) 52%) !important;
+  color: var(--alp-ink);
+  padding: calc(env(safe-area-inset-top) + 8px) 16px calc(76px + env(safe-area-inset-bottom)) !important;
   isolation: isolate;
   z-index: 1;
 }
-.sg-canvas {
-  position: absolute; inset: 0; bottom: calc(52px + env(safe-area-inset-bottom)); z-index: 1;
-}
-.sg-canvas .leaflet-tile-pane { filter: saturate(1.12) contrast(1.02); }
-.sg-canvas.sat-mode .leaflet-tile-pane { filter: saturate(1.14) brightness(.98); }
-
-/* 贡嘎 / 雅拉雪峰方向地标 */
-.sg-peak-pin {
-  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
-  background: rgba(15, 23, 42, .62); color: #fff; font-size: 10px; font-weight: 600; white-space: nowrap;
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .24), inset 0 0 0 .5px rgba(255, 255, 255, .28);
-}
-.sg-peak-pin svg { width: 12px; height: 12px; fill: #93C5FD; flex: none; }
-
-/* 顶部悬浮毛玻璃追光 HUD */
-.sg-hud {
-  position: absolute; left: 0; right: 0; top: 0; z-index: 420;
-  padding: calc(env(safe-area-inset-top) + 10px) 12px 0;
-  pointer-events: none;
-}
-.sg-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: auto; }
-.sg-live-pill {
-  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border-radius: 999px;
-  background: rgba(255, 255, 255, .86); color: #111827; font-size: 12.5px; font-weight: 600;
-  -webkit-backdrop-filter: blur(22px) saturate(190%); backdrop-filter: blur(22px) saturate(190%);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .12), inset 0 .5px 0 rgba(255, 255, 255, .9);
-}
-.sg-live-pill.tappable { cursor: pointer; transition: transform .22s var(--bounce); }
-.sg-live-pill.tappable:active { transform: scale(.95); }
-.sg-dot { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; box-shadow: 0 0 0 3px rgba(22, 163, 74, .22); animation: pulseDot 1.8s infinite; flex: none; }
-.sg-dot.blue { background: #007AFF; box-shadow: 0 0 0 3px rgba(0, 122, 255, .24); }
-.sg-hud-btns { display: flex; align-items: center; gap: 6px; flex: none; }
-.sg-broadcast-btn {
-  display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 11px; border-radius: 999px;
-  background: linear-gradient(135deg, #D97706, #F59E0B); color: #fff; font-size: 12px; font-weight: 600;
-  box-shadow: 0 6px 18px rgba(217, 119, 6, .36);
-}
-.sg-broadcast-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; }
-.sg-add-btn {
-  display: inline-flex; align-items: center; gap: 3px; height: 36px; padding: 0 11px; border-radius: 999px;
-  background: rgba(0, 122, 255, .92); color: #fff; font-size: 12px; font-weight: 600;
-  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-  box-shadow: 0 6px 18px rgba(0, 122, 255, .32);
-}
-.sg-add-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-
-.sg-filters {
-  display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 4px; scrollbar-width: none; pointer-events: auto;
-}
-.sg-filters::-webkit-scrollbar { display: none; }
-.sg-filters button {
-  flex: none; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-  background: rgba(255, 255, 255, .86); color: #1F2937;
-  -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .1), inset 0 .5px 0 rgba(255, 255, 255, .9);
-  transition: background .2s, color .2s, transform .25s var(--bounce);
-}
-.sg-filters button:active { transform: scale(.93); }
-.sg-filters button.on { background: #111827; color: #fff; box-shadow: 0 6px 14px rgba(0, 0, 0, .24); }
-.sg-fav-chip { display: inline-flex; align-items: center; gap: 4px; color: #BE123C !important; }
-.sg-fav-chip b {
-  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; font-size: 10px; font-weight: 700;
-  background: rgba(225, 29, 72, .14); color: #BE123C; display: inline-grid; place-items: center;
-}
-.sg-fav-chip.on { background: #E11D48 !important; color: #fff !important; }
-.sg-fav-chip.on b { background: rgba(255, 255, 255, .24); color: #fff; }
-
-/* 右侧悬浮 GIS 操控台 */
-.sg-tools {
-  position: absolute; right: 12px; top: calc(env(safe-area-inset-top) + 100px); z-index: 420;
-  display: flex; flex-direction: column; gap: 7px;
-}
-.sg-tbtn {
-  width: 42px; padding: 6px 0; border-radius: 13px;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  background: rgba(255, 255, 255, .88); color: #1C1C1E;
-  -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .14), inset 0 .5px 0 rgba(255, 255, 255, .85);
-  font-size: 9.5px; font-weight: 600; transition: transform .25s var(--bounce), background .2s, color .2s;
-}
-.sg-tbtn:active { transform: scale(.92); }
-.sg-tbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.sg-tbtn.on { background: #007AFF; color: #fff; }
-
-/* 底部可拖拽毛玻璃雪山探索抽屉 */
-.sg-drawer {
-  position: absolute; left: 0; right: 0; bottom: calc(52px + env(safe-area-inset-bottom)); z-index: 430;
-  border-radius: 24px 24px 0 0;
-  background: rgba(248, 249, 251, .84);
-  -webkit-backdrop-filter: blur(28px) saturate(200%); backdrop-filter: blur(28px) saturate(200%);
-  box-shadow: 0 -10px 34px rgba(0, 0, 0, .16), inset 0 .5px 0 rgba(255, 255, 255, .92);
-  max-height: 224px; display: flex; flex-direction: column;
-  transition: max-height .45s var(--ios-sheet), transform .35s var(--ios-sheet);
-}
-.sg-drawer.dragging { transition: none; }
-.sg-drawer.expanded { max-height: 74%; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .sg-live-pill,
-  :root:not([data-theme="light"]) .sg-filters button,
-  :root:not([data-theme="light"]) .sg-tbtn { background: rgba(28, 28, 30, .86); color: #F4F5F7; box-shadow: 0 6px 18px rgba(0, 0, 0, .38); }
-  :root:not([data-theme="light"]) .sg-filters button.on { background: #0A84FF; color: #fff; }
-  :root:not([data-theme="light"]) .sg-fav-chip:not(.on) { color: #FB7185 !important; }
-  :root:not([data-theme="light"]) .sg-fav-chip:not(.on) b { background: rgba(251, 113, 133, .2); color: #FDA4AF; }
-  :root:not([data-theme="light"]) .sg-drawer { background: rgba(24, 24, 27, .86); box-shadow: 0 -10px 34px rgba(0, 0, 0, .55), inset 0 .5px 0 rgba(255, 255, 255, .14); }
+  :root:not([data-theme="light"]) .alp-page {
+    --alp-bg: #0F1211; --alp-card: rgba(28, 33, 30, .92); --alp-ink: #F2F3F0;
+    --alp-muted: #8E9791; --alp-pine: #E8EAE6; --alp-hair: rgba(255, 255, 255, .09);
+    background: radial-gradient(circle at 50% 0%, #171D1A 0%, #0F1211 55%) !important;
+  }
 }
-:root[data-theme="dark"] .sg-live-pill,
-:root[data-theme="dark"] .sg-filters button,
-:root[data-theme="dark"] .sg-tbtn { background: rgba(28, 28, 30, .86); color: #F4F5F7; box-shadow: 0 6px 18px rgba(0, 0, 0, .38); }
-:root[data-theme="dark"] .sg-filters button.on { background: #0A84FF; color: #fff; }
-:root[data-theme="dark"] .sg-fav-chip:not(.on) { color: #FB7185 !important; }
-:root[data-theme="dark"] .sg-fav-chip:not(.on) b { background: rgba(251, 113, 133, .2); color: #FDA4AF; }
-:root[data-theme="dark"] .sg-drawer { background: rgba(24, 24, 27, .86); box-shadow: 0 -10px 34px rgba(0, 0, 0, .55), inset 0 .5px 0 rgba(255, 255, 255, .14); }
+:root[data-theme="dark"] .alp-page {
+  --alp-bg: #0F1211; --alp-card: rgba(28, 33, 30, .92); --alp-ink: #F2F3F0;
+  --alp-muted: #8E9791; --alp-pine: #E8EAE6; --alp-hair: rgba(255, 255, 255, .09);
+  background: radial-gradient(circle at 50% 0%, #171D1A 0%, #0F1211 55%) !important;
+}
 
-.sg-grab-zone {
-  flex: none; padding: 8px 16px 6px; cursor: grab; touch-action: none;
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
+.alp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; margin-bottom: 10px; }
+.alp-loc-pill {
+  display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 13px; border-radius: 999px;
+  background: var(--alp-card); color: var(--alp-ink); font-size: 13px; font-weight: 600;
+  box-shadow: 0 2px 10px rgba(24, 34, 28, .05), inset 0 0 0 .5px var(--alp-hair);
 }
-.sg-grab-bar { width: 38px; height: 4px; border-radius: 2px; background: var(--tertiary); }
-.sg-grab-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--secondary); font-weight: 500; }
-.sg-expand-btn { font-size: 12px; font-weight: 600; color: var(--blue); }
+.alp-loc-pill svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; opacity: .6; }
+.alp-top-right { display: flex; align-items: center; gap: 7px; margin-left: auto; }
+.alp-mode-seg {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  background: rgba(25, 32, 28, .06); box-shadow: inset 0 0 0 .5px var(--alp-hair);
+}
+.alp-mode-seg button {
+  height: 28px; padding: 0 13px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+  color: var(--alp-muted); transition: .22s var(--spring);
+}
+.alp-mode-seg button.on {
+  background: var(--alp-card); color: var(--alp-ink); font-weight: 600;
+  box-shadow: 0 2px 8px rgba(24, 34, 28, .09);
+}
+.alp-round-btn {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--alp-card); color: var(--alp-ink);
+  box-shadow: 0 2px 10px rgba(24, 34, 28, .05), inset 0 0 0 .5px var(--alp-hair);
+}
+.alp-round-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.75; }
 
-/* 横滑毛玻璃联动大卡 */
-.sg-carousel {
-  display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
-  padding: 2px 14px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-}
-.sg-carousel::-webkit-scrollbar { display: none; }
-.sg-drawer.expanded .sg-carousel { display: none; }
+/* Mode A：大字天气头 */
+.alp-live-hero { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 4px; }
+.alp-big-temp { font-size: 46px; font-weight: 300; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.alp-hero-sub { font-size: 12px; color: var(--alp-muted); margin-top: 5px; font-weight: 500; }
+.alp-hero-r { text-align: right; padding-bottom: 2px; }
+.alp-right-val { font-size: 20px; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.alp-right-sub { font-size: 11.5px; color: var(--alp-muted); margin-top: 2px; }
 
-.sg-card {
-  flex: 0 0 84%; scroll-snap-align: center; scroll-snap-stop: always;
-  background: var(--surface); border-radius: 18px; padding: 11px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .09), inset 0 0 0 .5px var(--sep);
-  transition: transform .3s var(--spring), box-shadow .25s;
+/* Mode B：收藏路线顶栏 + 极简选点胶囊 */
+.alp-route-head { margin-bottom: 4px; }
+.alp-rtitle-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.alp-scope-btn { display: inline-flex; align-items: baseline; gap: 7px; color: var(--alp-ink); }
+.alp-scope-btn h1 { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+.alp-scope-btn span { font-size: 13px; color: var(--alp-muted); font-weight: 500; }
+.alp-scope-btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; opacity: .5; align-self: center; }
+.alp-origin-chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px;
+  background: var(--alp-card); font-size: 12px; font-weight: 600; color: var(--alp-ink);
+  box-shadow: 0 2px 8px rgba(24, 34, 28, .05), inset 0 0 0 .5px var(--alp-hair);
 }
-.sg-card.on { box-shadow: 0 10px 26px rgba(0, 122, 255, .18), inset 0 0 0 1.5px rgba(0, 122, 255, .55); }
-.sg-card-top { display: flex; gap: 10px; }
-.sg-card-pic {
-  position: relative; width: 78px; height: 84px; border-radius: 12px; flex: none;
-  background: #1e293b center / cover no-repeat; overflow: hidden; cursor: pointer;
-}
-.sg-card-pic .tier-badge { position: absolute; left: 4px; top: 4px; font-size: 9px; padding: 2px 6px; }
-.sg-rec-badge {
-  position: absolute; left: 4px; top: 4px; font-size: 9px; font-weight: 700; padding: 2.5px 6px;
-  border-radius: 999px; color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-}
-.sg-rec-badge.best { background: linear-gradient(135deg, #16A34A, #059669); }
-.sg-rec-badge.near { background: rgba(0, 122, 255, .9); }
-.sg-rec-badge.ok { background: rgba(17, 24, 39, .78); }
-.sg-rec-badge.warn { background: rgba(217, 119, 6, .9); }
-.sg-rec-badge.avoid { background: rgba(225, 29, 72, .9); }
-.sg-road-tag.ok { background: rgba(22, 163, 74, .12) !important; color: var(--green) !important; }
-.sg-road-tag.warn { background: rgba(217, 119, 6, .14) !important; color: var(--orange) !important; }
-.sg-road-tag.full { background: rgba(225, 29, 72, .13) !important; color: var(--red) !important; }
-.sg-rank-dot {
-  position: absolute; right: -5px; top: -5px; width: 17px; height: 17px; border-radius: 50%;
-  background: #007AFF; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center;
-  border: 1.5px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .28);
-}
-.sg-rank-dot.best { background: #16A34A; }
-.sg-rank-dot.avoid { background: #E11D48; }
-.sg-rank-dot.warn { background: #D97706; }
-.sgl-pic { position: relative; }
-.sg-rank-mini {
-  position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%;
-  background: #007AFF; color: #fff; font-size: 9.5px; font-weight: 700; display: grid; place-items: center;
-}
-.sg-rank-mini.best { background: #16A34A; }
-.sg-rank-mini.avoid { background: #E11D48; }
-.sg-rank-mini.warn { background: #D97706; }
-.sg-card-info { flex: 1; min-width: 0; }
-.sg-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.sg-card-head b { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.sg-card-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.sg-card-meta span { font-size: 10.5px; font-weight: 500; padding: 2px 6px; border-radius: 6px; background: var(--fill); color: var(--label); }
-.sg-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; padding-top: 8px; border-top: .5px solid var(--sep); }
-.sg-card-foot p { flex: 1; min-width: 0; font-size: 11.5px; color: var(--secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sg-card-acts { display: flex; gap: 6px; flex: none; }
-.sg-empty { width: 100%; text-align: center; padding: 26px 16px; font-size: 13px; color: var(--secondary); }
+.alp-dot-blue { width: 6px; height: 6px; border-radius: 50%; background: #007AFF; box-shadow: 0 0 0 3px rgba(0, 122, 255, .18); }
 
-/* 展开抽屉后的全部海拔列表 */
-.sg-list-wrap { display: none; flex: 1; overflow-y: auto; padding: 2px 14px 16px; scrollbar-width: none; }
-.sg-list-wrap::-webkit-scrollbar { display: none; }
-.sg-drawer.expanded .sg-list-wrap { display: block; }
-.sg-list-inner { display: flex; flex-direction: column; gap: 8px; }
-.sg-list-row {
-  display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 15px;
-  background: var(--surface); cursor: pointer; transition: background .15s;
+.alp-pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+.alp-pills::-webkit-scrollbar { display: none; }
+.alp-pill {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 13px; border-radius: 999px;
+  background: rgba(25, 32, 28, .05); color: var(--alp-muted); font-size: 12.5px; font-weight: 500;
+  transition: .2s;
 }
-.sg-list-row.on { box-shadow: inset 0 0 0 1.5px var(--blue); }
-.sgl-pic { width: 52px; height: 52px; border-radius: 10px; flex: none; background: #1e293b center / cover no-repeat; }
-.sgl-body { flex: 1; min-width: 0; }
-.sgl-r1 { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-.sgl-r1 b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sgl-alt { font-size: 11.5px; font-weight: 600; color: var(--blue); flex: none; }
+.alp-pill i { font-style: normal; font-size: 11px; opacity: .75; }
+.alp-pill.on {
+  background: var(--alp-card); color: var(--alp-ink); font-weight: 600;
+  box-shadow: 0 4px 14px rgba(24, 34, 28, .08), inset 0 0 0 .5px var(--alp-hair);
+}
+.alp-pill.on i { color: var(--alp-coral); opacity: 1; }
 
-/* 在「景点」全屏雪山地图页，将 AI 悬浮球优雅上移至毛玻璃抽屉上方；抽屉拉起时自动轻隐 */
+.alp-meta-strip { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.alp-end-tag {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px;
+  background: var(--alp-card); font-size: 11px; font-weight: 600; color: var(--alp-ink);
+  box-shadow: 0 2px 8px rgba(24, 34, 28, .05), inset 0 0 0 .5px var(--alp-hair);
+}
+.alp-status-r { text-align: right; line-height: 1.3; }
+.alp-status-r b { display: block; font-size: 12px; font-weight: 600; color: var(--alp-green); }
+.alp-status-r b.st-warn { color: var(--alp-amber); }
+.alp-status-r b.st-full { color: var(--alp-coral); }
+.alp-status-r small { display: block; font-size: 11px; color: var(--alp-muted); }
+
+/* 3D 素雪浮雕舞台 + 柔雾融边（核心灵魂！） */
+.alp-stage {
+  position: relative; height: clamp(236px, 34vh, 306px); margin: 6px -16px 10px; overflow: hidden;
+  background: var(--alp-bg);
+}
+.alp-stage.is-full {
+  position: fixed; inset: 0; height: auto; margin: 0; z-index: 60;
+}
+@media (min-width: 520px) {
+  .alp-stage.is-full {
+    top: 50%; left: 50%; right: auto; bottom: auto;
+    width: 412px; height: min(92vh, 856px); transform: translate(-50%, -50%); border-radius: 42px;
+  }
+}
+.alp-canvas { position: absolute; inset: 0; z-index: 1; }
+.alp-mist {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--alp-bg) 0%, transparent 18%, transparent 80%, var(--alp-bg) 100%),
+    linear-gradient(to right, var(--alp-bg) 0%, transparent 9%, transparent 91%, var(--alp-bg) 100%);
+  transition: opacity .25s;
+}
+.alp-stage.is-full .alp-mist { opacity: 0; }
+.alp-stage-ctrls {
+  position: absolute; right: 14px; bottom: 14px; z-index: 16; display: flex; gap: 6px;
+}
+.alp-stage.is-full .alp-stage-ctrls { bottom: calc(26px + env(safe-area-inset-bottom)); }
+.alp-mini-btn {
+  height: 28px; padding: 0 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .86); color: #19201C; font-size: 11.5px; font-weight: 600;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .1), inset 0 0 0 .5px rgba(25, 32, 28, .08);
+}
+
+/* 瑞士洁白极简地图气泡标点 */
+.alp-pin { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.alp-pin-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, .93); color: #19201C; font-size: 11px; white-space: nowrap;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgba(15, 23, 20, .14), inset 0 0 0 .5px rgba(25, 32, 28, .08);
+  transition: transform .25s var(--bounce), background .2s;
+}
+.alp-pin.on .alp-pin-pill {
+  background: #1E2B22; color: #fff; padding: 4px 10px 4px 5px;
+  box-shadow: 0 6px 18px rgba(15, 23, 20, .26); transform: scale(1.06);
+}
+.alp-pin-av { width: 18px; height: 18px; border-radius: 50%; background: #334155 center / cover no-repeat; flex: none; }
+.alp-pin-dot { width: 6px; height: 6px; border-radius: 50%; background: #246342; flex: none; }
+.alp-pin.st-warn .alp-pin-dot { background: #D97706; }
+.alp-pin.st-full .alp-pin-dot { background: #C84B31; }
+.alp-pin-pill b { font-weight: 600; }
+.alp-pin-pill em { font-style: normal; font-size: 10px; opacity: .72; font-weight: 500; }
+.alp-pin.st-full:not(.on) .alp-pin-pill em { color: #C84B31; opacity: 1; font-weight: 600; }
+.alp-pin-stem { width: 1.5px; height: 7px; background: rgba(25, 32, 28, .35); }
+.alp-pin.on .alp-pin-stem { height: 9px; background: #C84B31; }
+.alp-pin.mini .alp-pin-pill { padding: 3px 7px; font-size: 10px; opacity: .88; }
+.alp-peak-tag {
+  padding: 2px 7px; border-radius: 999px; background: rgba(25, 32, 28, .55); color: #fff;
+  font-size: 9.5px; font-weight: 600; white-space: nowrap; pointer-events: none;
+}
+.alp-me-pin { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+.alp-me-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, .94); color: #19201C; font-size: 10.5px; font-weight: 600;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .14);
+}
+.alp-me-pill i { width: 6px; height: 6px; border-radius: 50%; background: #007AFF; }
+.alp-me-dot { width: 10px; height: 10px; border-radius: 50%; background: #007AFF; border: 2px solid #fff; box-shadow: 0 0 0 4px rgba(0, 122, 255, .24); }
+
+/* Mode A 底部：小时曲线卡 + 深森绿门票条 */
+.alp-chart-card {
+  padding: 12px 14px 10px; border-radius: 20px; background: var(--alp-card);
+  box-shadow: 0 4px 18px rgba(24, 34, 28, .04), inset 0 0 0 .5px var(--alp-hair);
+  margin-bottom: 12px;
+}
+.alp-chart-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.alp-chart-hd b { font-size: 14px; font-weight: 600; }
+.alp-legend { display: flex; gap: 10px; font-size: 11px; color: var(--alp-muted); }
+.alp-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.alp-legend i { display: inline-block; width: 12px; height: 1.5px; }
+.alp-legend i.solid { background: var(--alp-ink); }
+.alp-legend i.dash { border-top: 1.5px dashed var(--alp-muted); }
+.alp-chart-box { position: relative; height: 104px; }
+.alp-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.alp-axis-y { font-size: 9px; fill: var(--alp-muted); }
+.alp-axis-x { font-size: 10px; fill: var(--alp-muted); }
+.alp-axis-x.on { fill: var(--alp-ink); font-weight: 700; }
+.alp-chart-tip {
+  position: absolute; top: 6px; padding: 6px 10px; border-radius: 11px; pointer-events: none;
+  background: var(--alp-card); box-shadow: 0 6px 18px rgba(24, 34, 28, .12), inset 0 0 0 .5px var(--alp-hair);
+  transition: left .24s var(--spring);
+}
+.alp-chart-tip div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.alp-chart-tip b { font-size: 12px; font-weight: 700; color: var(--alp-ink); }
+.alp-chart-tip span { font-size: 11px; color: var(--alp-muted); }
+.alp-chart-tip small { display: block; font-size: 10px; color: var(--alp-muted); margin-top: 1px; white-space: nowrap; }
+
+.alp-ticket-row { display: flex; align-items: stretch; gap: 10px; }
+.alp-ticket {
+  flex: 1; display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 14px; border-radius: 16px; background: #1E2B22; color: #F7F7F4; text-align: left;
+  box-shadow: 0 10px 24px rgba(24, 38, 29, .22);
+}
+.alp-tk-l { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.alp-tk-star { font-size: 12px; color: #E8C58E; flex: none; }
+.alp-tk-l b { display: block; font-size: 13px; font-weight: 600; }
+.alp-tk-l small { display: block; font-size: 10px; color: rgba(247, 247, 244, .62); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alp-tk-notch { width: 1px; height: 28px; border-left: 1px dashed rgba(255, 255, 255, .24); margin: 0 10px; flex: none; }
+.alp-tk-r { text-align: right; flex: none; }
+.alp-tk-r b { display: block; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.alp-tk-r small { display: block; font-size: 9.5px; color: rgba(247, 247, 244, .58); }
+.alp-ticket-side {
+  width: 50px; border-radius: 16px; background: var(--alp-card); color: var(--alp-ink);
+  display: grid; place-items: center; flex: none;
+  box-shadow: 0 4px 14px rgba(24, 34, 28, .05), inset 0 0 0 .5px var(--alp-hair);
+}
+.alp-ticket-side svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+
+/* Mode B 底部：三大指标 + 彩色路况分段条 + 深森绿立即导航卡 */
+.alp-kpi-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  padding: 2px 2px 12px; border-bottom: .5px solid var(--alp-hair); margin-bottom: 12px;
+}
+.alp-kpi b { display: block; font-size: 22px; font-weight: 500; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.alp-kpi span { display: block; font-size: 11px; color: var(--alp-muted); margin-top: 2px; }
+.alp-kpi.st-ok b { color: var(--alp-green); }
+.alp-kpi.st-warn b { color: var(--alp-amber); }
+.alp-kpi.st-full b { color: var(--alp-coral); }
+
+.alp-seg-card { margin-bottom: 12px; }
+.alp-seg-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.alp-seg-hd b { font-size: 13px; font-weight: 600; }
+.alp-seg-hd span { font-size: 11.5px; color: var(--alp-muted); }
+.alp-seg-hd em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--alp-muted); font-variant-numeric: tabular-nums; flex: none; }
+.alp-seg-bar {
+  display: grid; grid-template-columns: 1fr 1.2fr 1fr 1fr; gap: 3px; height: 10px;
+  padding: 2px; border-radius: 999px; background: rgba(25, 32, 28, .06);
+}
+.alp-seg-bar span { border-radius: 999px; position: relative; }
+.alp-seg-bar .s-ok { background: #264A35; }
+.alp-seg-bar .s-warn { background: #D97706; }
+.alp-seg-bar .s-full { background: #C84B31; }
+.alp-seg-bar .thumb::after {
+  content: ""; position: absolute; right: 2px; top: -3px; width: 4px; height: 12px; border-radius: 2px;
+  background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+}
+.alp-seg-labels { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 10.5px; color: var(--alp-muted); }
+.alp-seg-labels b { font-weight: 600; color: var(--alp-green); }
+.alp-seg-labels b.st-warn { color: var(--alp-amber); }
+.alp-seg-labels b.st-full { color: var(--alp-coral); }
+
+.alp-action-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 10px 10px 12px; border-radius: 18px; background: var(--alp-card);
+  box-shadow: 0 6px 20px rgba(24, 34, 28, .06), inset 0 0 0 .5px var(--alp-hair);
+}
+.alp-act-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
+.alp-act-ico {
+  width: 34px; height: 34px; border-radius: 11px; flex: none; display: grid; place-items: center;
+  background: rgba(25, 32, 28, .05); color: var(--alp-ink); font-size: 14px;
+}
+.alp-act-txt { flex: 1; min-width: 0; }
+.alp-act-txt b { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alp-act-txt small { display: block; font-size: 10.5px; color: var(--alp-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alp-start-btn {
+  flex: none; height: 36px; padding: 0 14px; border-radius: 12px;
+  background: #1E2B22; color: #F7F7F4; font-size: 12.5px; font-weight: 600;
+  box-shadow: 0 4px 12px rgba(24, 38, 29, .2);
+}
+
+/* 景点页避让底部导航与操作卡，AI 球轻盈停靠在舞台上方右侧；全屏时轻隐 */
 body[data-tab="spots"] .ai-orb:not(.dragging) {
-  bottom: calc(286px + env(safe-area-inset-bottom));
+  bottom: calc(146px + env(safe-area-inset-bottom));
 }
 body.sg-expanded .ai-orb { opacity: 0; pointer-events: none; transform: scale(.7); }
 
-/* 日照金山高亮状态、视线标签、顺路免排按钮、实况播报面板 */
+/* 日照金山高亮状态、实况播报面板 */
 .k-qpill.gold { color: #92400E; background: linear-gradient(135deg, #FEF3C7, #FDE68A); border-color: #F59E0B; }
 .k-qpill.gold i { background: #D97706; animation: pulseDot 1.4s infinite; }
 .k-prev-status.gold { color: #B45309; }
 .k-prev-status.gold i { background: #F59E0B; }
-.sight-tag { background: rgba(245, 158, 11, .14) !important; color: #B45309 !important; }
-.sg-near-link { font-size: 11.5px; font-weight: 600; color: var(--green); text-align: left; }
 .wx-strip {
   display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
 }
@@ -432,7 +501,6 @@ body.sg-expanded .ai-orb { opacity: 0; pointer-events: none; transform: scale(.7
 .bc-auto-tag span.ok.good { background: rgba(22, 163, 74, .14); color: var(--green); }
 .bc-auto-tag span.ok.ok { background: rgba(217, 119, 6, .14); color: var(--orange); }
 .bc-auto-tag span.ok.bad { background: rgba(225, 29, 72, .14); color: var(--red); }
-.sg-shop-mini { opacity: .94; }
 .maplibregl-ctrl-attrib, .maplibregl-ctrl-logo { display: none !important; }
 
 /* ================== #3 实景指山罗盘（原生 iOS 暗黑罗盘） ================== */
