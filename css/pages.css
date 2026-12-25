@@ -526,7 +526,7 @@ body[data-tab="spots"] .tabbar button.on svg { fill: none; stroke-width: 2; tran
 :root[data-theme="dark"] body[data-tab="spots"] .tabbar button.on { color: #F2F3F0; }
 
 body[data-tab="spots"] .ai-orb:not(.dragging) {
-  width: 44px; height: 44px; right: 14px; bottom: calc(146px + env(safe-area-inset-bottom));
+  width: 40px; height: 40px; top: calc(env(safe-area-inset-top) + 188px); right: 14px; bottom: auto;
 }
 body[data-tab="spots"] .ai-orb .orb-halo { opacity: .18; }
 body[data-tab="spots"] .ai-orb .orb-glass {

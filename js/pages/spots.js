@@ -447,9 +447,19 @@
     }
   }
 
+  function cleanShort(name, maxLen = 7) {
+    const base = String(name || '').split(/[·（(]/)[0].trim()
+      .replace(/观景台|藏式设计民宿|野奢观景居|全景咖啡酒廊|高原牦牛肉汤锅|隐世酒店/g, (m) => ({
+        '观景台': '', '藏式设计民宿': '民宿', '野奢观景居': '观景居', '全景咖啡酒廊': '全景咖', '高原牦牛肉汤锅': '牦牛汤锅', '隐世酒店': '隐世'
+      }[m] ?? m))
+      .replace(/\s*咖啡$/, '')
+      .trim();
+    return base.length > maxLen ? base.slice(0, maxLen) : base;
+  }
+
   // 瑞士极简洁白地图语音气泡标点（1:1 复刻 Summit Express 2 min / + Gate B 2,860 m 质感）
   function makeAlpinePin(s, active) {
-    const short = s.name.split(/[·（(]/)[0].trim().slice(0, 6);
+    const short = cleanShort(s.name, 7);
     const inFav = st.mode === 'route' && st.scope === 'fav';
     const meta = inFav
       ? s.wait.badge
@@ -569,7 +579,7 @@
     const ptsMain = data.map((d, i) => [xOf(i), yOf(d.score)]);
     const ptsCloud = data.map((d, i) => [xOf(i), yOf(d.cloud)]);
     const sel = data[idx], sx = ptsMain[idx][0], sy = ptsMain[idx][1];
-    const tipLeft = Math.min(62, Math.max(8, (sx / W) * 100 - 16));
+    const tipLeft = Math.min(44, Math.max(4, (sx / W) * 100 - 22));
 
     box.innerHTML = `
       <svg class="alp-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
@@ -611,15 +621,15 @@
     const heroImg = (cur && cur.id !== 'gunong' ? cur.img : 'assets/cover.jpg') || 'assets/cover.jpg';
     bg.style.backgroundImage = `url('${heroImg}')`;
 
-    // 精选 3 个错落有致的悬浮洁白雪山实况气泡（模仿 Summit Express 2 min / Base Gondola 布局）
+    // 精选 3 个错落有致的悬浮洁白雪山实况气泡（留足左右呼吸边距）
     const featured = list.slice(0, 3);
     const slots = [
-      { left: '54%', top: '26%' },
-      { left: '16%', top: '54%' },
-      { left: '58%', top: '68%' }
+      { left: '62%', top: '26%' },
+      { left: '31%', top: '52%' },
+      { left: '62%', top: '70%' }
     ];
     pinsEl.innerHTML = featured.map((s, i) => {
-      const short = s.name.split(/[·（(]/)[0].trim().slice(0, 5);
+      const short = cleanShort(s.name, 7);
       const val = s.alpenglow ? '日照金山' : (s.wait.waitMin > 0 ? s.wait.badge : `${s.alt}m`);
       const on = cur && s.id === cur.id;
       return `<button class="alp-hero-pill ${on ? 'on' : ''} st-${s.wait.code}" data-hero-pick="${s.id}" style="left:${slots[i].left};top:${slots[i].top}">
@@ -702,7 +712,7 @@
     }
 
     pills.innerHTML = list.map((it) => {
-      const short = it.name.split(/[·（(]/)[0].trim().slice(0, 6);
+      const short = cleanShort(it.name, 7);
       const sym = it.rank === 1 && st.scope === 'fav' ? '✦' : it.kind === 'spot' ? '△' : it.type === 'cafe' ? '☕' : it.type === 'stay' ? '⌂' : '◇';
       return `<button class="alp-pill ${it.id === cur.id ? 'on' : ''}" data-pick="${it.id}"><i>${sym}</i>${esc(short)}</button>`;
     }).join('');
@@ -731,7 +741,7 @@
     const mid = $('#alpSegMid');
     mid.textContent = cur.wait.code === 'full' ? `${cur.wait.label} · 建议换店` : cur.recBadge;
     mid.className = `st-${cur.wait.code}`;
-    $('#alpSegR').textContent = cur.name.split(/[·（(]/)[0].slice(0, 6);
+    $('#alpSegR').textContent = cleanShort(cur.name, 7);
 
     // 底部深森绿操作卡（若当前排队多，自动给出一键换最近免排队收藏！）
     const bestAlt = list.find((x) => x.id !== cur.id && x.wait.code === 'ok' && x.wait.waitMin === 0);
