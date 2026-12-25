@@ -360,6 +360,7 @@
           }
         }
         fitAll(true);
+        setTimeout(() => declutterPins3D(), 160);
       });
       st.map.on('click', (e) => {
         if (e.originalEvent?.target?.closest?.('.alp-pin, .alp-me-pin')) return;
@@ -369,6 +370,7 @@
       });
       st.map.on('moveend', () => declutterPins3D());
       st.map.on('zoomend', () => declutterPins3D());
+      st.map.on('idle', () => declutterPins3D());
     } else if (typeof L !== 'undefined') {
       st.map = L.map('spotsGisCanvas', { center: [30.18, 101.52], zoom: 10.5, zoomControl: false, attributionControl: false });
       st.lfLayers.tile = L.tileLayer(gisTileUrl('topo'), { maxNativeZoom: 13, maxZoom: 17, crossOrigin: true }).addTo(st.map);
@@ -402,46 +404,72 @@
   }
 
   function declutterPins3D() {
-    if (!st.use3D || !st.map || !st.mapReady) return;
+    if (!st.use3D || !st.map || !st.mapReady || !st.mlPinMeta.length) return;
     const cvs = $('#spotsGisCanvas');
-    const W = cvs?.clientWidth || 390, H = cvs?.clientHeight || 844;
+    if (!cvs) return;
+    const cr = cvs.getBoundingClientRect();
+    if (!cr.width || !cr.height) return;
+    const W = cr.width, H = cr.height;
     const padTop = 104, padBot = st.drawerMode === 'collapsed' ? 128 : 254;
     const placed = [];
-    const hit = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+    const overlapArea = (a, b) => {
+      const ox = Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1));
+      const oy = Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1));
+      return ox * oy;
+    };
     const candidates = [
-      [0, 0], [0, -34], [52, -8], [-52, -8], [0, 32],
-      [62, -34], [-62, -34], [62, 22], [-62, 22], [0, -68], [0, 64]
+      [0, 0], [0, -34], [52, -10], [-52, -10], [0, 32],
+      [62, -36], [-62, -36], [62, 24], [-62, 24],
+      [0, -68], [86, -12], [-86, -12], [86, -44], [-86, -44], [0, 66]
     ];
 
-    const sorted = [...st.mlPinMeta].sort((a, b) => (b.active ? 1 : 0) - (a.active ? 1 : 0) || a.lat - b.lat);
+    // 先归位读取 MapLibre 真实 3D 地形抬升后的像素坐标
+    st.mlPinMeta.forEach((p) => { p.body.style.transform = ''; });
+    const measured = st.mlPinMeta.map((p) => {
+      const r = p.el.getBoundingClientRect();
+      const br = p.body.getBoundingClientRect();
+      return {
+        ...p,
+        cx: (r.left - cr.left) + r.width / 2,
+        by: (r.bottom - cr.top),
+        bw: Math.max(66, br.width || 72) + 8,
+        bh: Math.max(28, br.height || 30) + 6
+      };
+    });
+
+    const sorted = measured.sort((a, b) => (b.active ? 1 : 0) - (a.active ? 1 : 0) || a.by - b.by);
     sorted.forEach((p) => {
-      const pt = st.map.project([p.lng, p.lat]);
-      const bw = Math.max(66, p.body.offsetWidth || 72) + 6;
-      const bh = Math.max(28, p.body.offsetHeight || 30) + 5;
-      let chosen = [0, 0];
+      // 视野外的点不做避让计算
+      if (p.cx < -40 || p.cx > W + 40 || p.by < 20 || p.by > H + 40) return;
+      let best = [0, 0], bestScore = Infinity, bestBox = null;
       for (const [dx, dy] of candidates) {
-        const cx = pt.x + dx;
-        const by = pt.y + dy;
-        const box = { x1: cx - bw / 2, x2: cx + bw / 2, y1: by - bh, y2: by };
-        if (box.x1 < 6 || box.x2 > W - 6 || box.y1 < padTop || box.y2 > H - padBot) continue;
-        if (!placed.some((o) => hit(box, o))) {
-          chosen = [dx, dy];
-          placed.push(box);
-          break;
+        const cx = p.cx + dx;
+        const by = p.by + dy;
+        const box = { x1: cx - p.bw / 2, x2: cx + p.bw / 2, y1: by - p.bh, y2: by };
+        const outPen =
+          (box.x1 < 6 ? (6 - box.x1) * 40 : 0) +
+          (box.x2 > W - 6 ? (box.x2 - (W - 6)) * 40 : 0) +
+          (box.y1 < padTop ? (padTop - box.y1) * 40 : 0) +
+          (box.y2 > H - padBot ? (box.y2 - (H - padBot)) * 40 : 0);
+        const ov = placed.reduce((sum, o) => sum + overlapArea(box, o), 0);
+        const distPen = (Math.abs(dx) + Math.abs(dy)) * 0.25;
+        const score = ov * 10 + outPen + distPen;
+        if (score < bestScore) {
+          bestScore = score;
+          best = [dx, dy];
+          bestBox = box;
         }
+        if (ov === 0 && outPen === 0) break;
       }
-      if (!placed.length || (chosen[0] === 0 && chosen[1] === 0)) {
-        const box = { x1: pt.x - bw / 2, x2: pt.x + bw / 2, y1: pt.y - bh, y2: pt.y };
-        if (!placed.some((o) => hit(box, o))) placed.push(box);
-      }
-      p.body.style.transform = (chosen[0] || chosen[1]) ? `translate(${chosen[0]}px, ${chosen[1]}px)` : '';
-      p.el.classList.toggle('shifted', Math.abs(chosen[0]) > 10 || Math.abs(chosen[1]) > 10);
+      if (bestBox) placed.push(bestBox);
+      p.body.style.transform = (best[0] || best[1]) ? `translate(${best[0]}px, ${best[1]}px)` : '';
+      p.el.classList.toggle('shifted', Math.abs(best[0]) > 10 || Math.abs(best[1]) > 10);
     });
 
     st.mlZoneMeta.forEach((z) => {
-      const pt = st.map.project([z.lng, z.lat]);
-      const box = { x1: pt.x - 42, x2: pt.x + 42, y1: pt.y - 12, y2: pt.y + 12 };
-      const collide = placed.some((o) => hit(box, o));
+      const r = z.el.getBoundingClientRect();
+      const box = { x1: r.left - cr.left - 4, x2: r.right - cr.left + 4, y1: r.top - cr.top - 4, y2: r.bottom - cr.top + 4 };
+      const collide = placed.some((o) => overlapArea(box, o) > 0);
       z.el.style.opacity = collide ? '0' : '1';
     });
   }
@@ -665,7 +693,7 @@
         if (body) st.mlPinMeta.push({ el, body, lng: s.lng, lat: s.lat, active });
       });
       renderNearbyShops3D();
-      requestAnimationFrame(() => declutterPins3D());
+      requestAnimationFrame(() => requestAnimationFrame(() => declutterPins3D()));
     } else if (st.lfLayers.markers) {
       st.lfLayers.markers.clearLayers();
       list.forEach((s) => {
